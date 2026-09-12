@@ -1,0 +1,208 @@
+import type { ChoiceContract, StepContract } from "../contracts/presentation";
+import type {
+  AllocationSafetyResult,
+  InitiationDenialResult,
+  PipelineResult,
+  RealTimeResult,
+} from "@domain/scheduling/schedulingService";
+
+export type BankerAlgorithm = "alloc" | "init";
+
+const bankerRegistryValue = {
+  defaults: {
+    processCount: 3,
+    resourceCount: 3,
+    resources: "6 8 5",
+    claimByProcess: [2, 3, 3],
+    allocationByProcess: [2, 1, 1],
+  },
+  example: {
+    processCount: 3,
+    resourceCount: 3,
+    resources: "6 8 5",
+    claims: [[2, 3, 1], [3, 2, 3], [3, 2, 2]],
+    allocations: [[2, 0, 0], [1, 1, 3], [1, 2, 2]],
+  },
+  limits: { processMin: 1, processMax: 8, resourceMin: 1, resourceMax: 6 },
+  algorithms: [
+    { value: "alloc", label: "Resource allocation denial (Banker's safety)" },
+    { value: "init", label: "Process initiation denial" },
+  ] satisfies readonly ChoiceContract[],
+  text: {
+    configuration: "System configuration",
+    processCount: "Number of processes",
+    resourceCount: "Number of resource types",
+    algorithm: "Algorithm",
+    resourceVector: "Resource vector R (space separated)",
+    claim: "Claim C",
+    allocation: "Allocation A",
+    run: "Run algorithm",
+    loadExample: "Load Test 2 example",
+    result: "Result",
+  },
+} as const;
+
+export function bankerError(resourceCount: number): string {
+  return `R vector must have ${resourceCount} values`;
+}
+
+export function formatAllocationResult(result: AllocationSafetyResult) {
+  return {
+    availableTitle: "Available vector V = R − sum(A)",
+    available: `(${result.available.join(", ")})`,
+    needTitle: "Q = C − A (remaining need)",
+    needs: result.remainingNeed.map((need, index) => `P${index + 1}: (${need.join(", ")})`),
+    state: result.safeSequences.length > 0 ? "SAFE STATE" : "UNSAFE STATE",
+    safe: result.safeSequences.length > 0,
+    summary:
+      result.safeSequences.length > 0
+        ? `${result.safeSequences.length} safe sequence(s) found:`
+        : "No safe sequence exists — deadlock risk",
+    sequences: result.safeSequences.map((sequence) =>
+      sequence.map((processIndex) => `P${processIndex + 1}`).join(" → "),
+    ),
+  };
+}
+
+export function formatInitiationResult(result: InitiationDenialResult) {
+  return {
+    title: "Process initiation denial",
+    admissions: result.admissions.map((admission) => ({
+      text: `P${admission.processIndex + 1}: claim (${admission.claim.join(",")}) ≤ R (${result.resources.join(",")}) ?`,
+      admitted: admission.admitted,
+      status: admission.admitted ? "ADMIT" : "DENY",
+    })),
+    total: `Sum of all claims: (${result.totalClaim.join(", ")})`,
+    allAdmissible: result.allAdmissible,
+    status: result.allAdmissible
+      ? "All admissible simultaneously"
+      : "Cannot admit all — total claim exceeds R",
+  };
+}
+
+const pipelineRegistryValue = {
+  defaults: { stageTimes: "0.2, 0.2, 0.3", sequentialTime: "0.6", operationCount: "", requiredSpeedup: "1.8" },
+  input: { sequentialStep: "0.01", speedupStep: "0.1", operationPlaceholder: "e.g. 12" },
+  text: {
+    parameters: "Pipeline parameters",
+    stageTimes: "Stage times (ms, comma separated)",
+    sequentialTime: "Sequential time per operation (ms)",
+    operationCount: "Number of operations n (leave blank to find minimum)",
+    requiredSpeedup: "Required speedup ratio (for minimum n)",
+    calculate: "Calculate",
+    results: "Results",
+    error: "Enter stage times and sequential time",
+  },
+} as const;
+
+export function formatPipelineSteps(result: PipelineResult): StepContract[] {
+  const steps: StepContract[] = [
+    { label: "Stage times", value: `[${result.stageTimes.join(", ")}] ms`, tone: "accent" },
+    { label: "Clock cycle = max stage", value: `${result.clockCycle} ms`, tone: "accent", note: "Slowest stage determines cycle time" },
+    { label: "Sequential time per op", value: `${result.sequentialTime} ms`, note: "Without pipeline" },
+  ];
+  if (result.operationCount !== null && result.pipelineTime !== null && result.totalSequentialTime !== null && result.speedup !== null) {
+    steps.push(
+      {
+        label: `Pipeline time for n=${result.operationCount} ops`,
+        value: `(${result.operationCount}-1)×${result.clockCycle}+${result.stageTimeSum} = ${result.pipelineTime.toFixed(3)} ms`,
+        tone: "ok",
+        note: "(n-1)×clock + sum_stages",
+      },
+      {
+        label: `Sequential time for n=${result.operationCount} ops`,
+        value: `${result.operationCount}×${result.sequentialTime} = ${result.totalSequentialTime.toFixed(3)} ms`,
+      },
+      {
+        label: "Speedup ratio",
+        value: result.speedup.toFixed(4),
+        tone: "ok",
+        note: `${result.totalSequentialTime.toFixed(3)} / ${result.pipelineTime.toFixed(3)}`,
+      },
+    );
+  }
+  steps.push({
+    label: `Minimum n for speedup ≥ ${result.requiredSpeedup}`,
+    value: `Solving: n×T / ((n-1)×clock + sumStages) ≥ ${result.requiredSpeedup}`,
+    tone: "warn",
+    note: "Rearrange: n(T - ratio×clock) ≥ ratio×sumStages",
+  });
+  if (result.minimumExact === null) {
+    steps.push({
+      label: "Target speedup unreachable",
+      value: "No finite n can satisfy the requested ratio",
+      tone: "bad",
+      note: `As n grows, maximum speedup approaches T/clock = ${result.maximumSpeedup.toFixed(4)}, which is below or equal to the requested ${result.requiredSpeedup}`,
+    });
+  } else {
+    steps.push({
+      label: "Minimum n",
+      value: `n ≥ ${result.minimumExact.toFixed(4)} → minimum n = ${result.minimumOperations}`,
+      tone: "ok",
+      note: "Smallest integer satisfying the inequality",
+    });
+  }
+  return steps;
+}
+
+const realTimeRegistryValue = {
+  defaults: { taskCount: 2, task: { period: 30, execution: 14, deadline: 30 } },
+  example: [
+    { period: 20, execution: 10, deadline: 20 },
+    { period: 30, execution: 14, deadline: 30 },
+  ],
+  limits: { taskMin: 1, taskMax: 6, valueMin: 1 },
+  headings: ["Task", "Period P", "Execution E", "Deadline D"],
+  text: {
+    periodicTasks: "Periodic tasks",
+    taskCount: "Number of tasks",
+    check: "Check schedulability",
+    loadExample: "Load Test 2 example",
+    result: "Result",
+  },
+} as const;
+
+export function formatRealTimeSteps(result: RealTimeResult): StepContract[] {
+  const steps: StepContract[] = result.tasks.map((task, index) => ({
+    label: `T${index + 1} utilisation`,
+    value: `E/P = ${task.execution}/${task.period} = ${result.utilisations[index].toFixed(4)}`,
+    tone: "accent",
+  }));
+  const fraction = result.tasks.map((task) => `${task.execution}/${task.period}`).join(" + ");
+  steps.push(
+    {
+      label: `Total utilisation = ${fraction}`,
+      value: result.totalUtilisation.toFixed(4),
+      note: `${fraction} = ${result.totalUtilisation.toFixed(4)}`,
+    },
+    {
+      label: "CPU capacity check",
+      value: `${result.totalUtilisation.toFixed(4)} ${result.underCapacity ? "≤ 1 ✓" : "> 1 ✗"}`,
+      tone: result.underCapacity ? "ok" : "bad",
+      note: result.underCapacity
+        ? "Necessary capacity check passed"
+        : "Impossible on one CPU: utilisation exceeds 100%",
+    },
+    result.underCapacity
+      ? {
+          label: "Conclusion",
+          value: "Capacity check only — scheduler-specific test still required",
+          tone: "warn",
+          note: "U≤1 alone does not prove schedulability for arbitrary fixed-priority scheduling. For EDF with implicit deadlines (D=P), U≤1 is sufficient.",
+        }
+      : {
+          label: "Conclusion",
+          value: "Not schedulable on one CPU",
+          tone: "bad",
+          note: "Total execution demand exceeds available CPU time",
+        },
+  );
+  return steps;
+}
+
+
+export const bankerRegistry: typeof bankerRegistryValue = bankerRegistryValue;
+
+export const realTimeRegistry: typeof realTimeRegistryValue = realTimeRegistryValue;
+
+export const pipelineRegistry: typeof pipelineRegistryValue = pipelineRegistryValue;

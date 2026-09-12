@@ -1,0 +1,185 @@
+import type { StepContract } from "@lib/contracts/presentation";
+import { formatHex, parseHex, RandomSource } from "../shared/numbers";
+import type {
+  AddressingAnswer,
+  AddressingGrade,
+  AddressingKind,
+  AddressingQuestion,
+  AddressingQuestionDefinition,
+  AddressingResult,
+  RegisterPartChange,
+} from "./types";
+
+export interface AddressingCopy {
+  readonly invalidRax: string;
+  readonly gradeMissing: string;
+  readonly gradeCorrect: (mode: string) => string;
+  readonly gradeWrong: (selected: string, correct: string) => string;
+  readonly decodeLabel: string;
+  readonly decodeNote: string;
+  readonly stepText: Readonly<Record<AddressingKind, readonly StepContract[] | ((context: ExecutionContext) => readonly StepContract[])>>;
+  readonly memorySteps: (context: MemoryExecutionContext) => readonly StepContract[];
+}
+
+export interface ExecutionContext {
+  readonly question: AddressingQuestion;
+  readonly before: bigint;
+  readonly bx: number;
+  readonly di: number;
+  readonly ds: number;
+}
+
+export interface MemoryExecutionContext extends ExecutionContext {
+  readonly effectiveAddress: number;
+  readonly physicalAddress: number;
+  readonly bytes: number;
+  readonly value: number;
+}
+
+interface ExecutionOutcome {
+  readonly after: bigint;
+  readonly steps: readonly StepContract[];
+}
+
+interface AddressingStrategy {
+  execute(context: ExecutionContext, copy: AddressingCopy): ExecutionOutcome;
+}
+
+function hexByBits(value: number, bits: number): string {
+  return `${formatHex(value, bits / 4)}H`;
+}
+
+/** Factory Method: creates a complete randomized Question from a registry definition. */
+export class AddressingQuestionFactory {
+  constructor(
+    private readonly definitions: readonly AddressingQuestionDefinition[],
+    private readonly random: RandomSource,
+  ) {}
+
+  create(): AddressingQuestion {
+    const definition = this.definitions[this.random.int(0, this.definitions.length - 1)];
+    if (!definition) throw new Error("Addressing question registry must not be empty");
+
+    const immediate8 = this.random.int(0, 0xff);
+    let immediate16 = this.random.int(0, 0xffff);
+    let immediate32 = this.random.int(0, 0xffffffff) >>> 0;
+    const displacement = this.random.int(0, 0x1f);
+    if (definition.kind === "overflow8") immediate16 = this.random.int(0x100, 0xffff);
+    if (definition.kind === "overflow16") immediate32 = this.random.int(0x10000, 0xffffff);
+
+    const source = definition.sourceTemplate
+      .replace("IMM8", hexByBits(immediate8, 8))
+      .replace("IMM16_BAD", hexByBits(immediate16, 16))
+      .replace("IMM32_BAD", hexByBits(immediate32, 32))
+      .replace("IMM16", hexByBits(immediate16, 16))
+      .replace("IMM32", hexByBits(immediate32, 32))
+      .replace("DISP", hexByBits(displacement, 16));
+
+    return {
+      ...definition,
+      immediate8,
+      immediate16,
+      immediate32,
+      displacement,
+      instruction: `MOV ${definition.destination}, ${source}`,
+    };
+  }
+}
+
+class ConfiguredStrategy implements AddressingStrategy {
+  constructor(private readonly update: (context: ExecutionContext) => bigint) {}
+
+  execute(context: ExecutionContext, copy: AddressingCopy): ExecutionOutcome {
+    const configured = copy.stepText[context.question.kind];
+    return {
+      after: this.update(context),
+      steps: typeof configured === "function" ? configured(context) : configured,
+    };
+  }
+}
+
+class MemoryStrategy implements AddressingStrategy {
+  constructor(private readonly address: (context: ExecutionContext) => { effectiveAddress: number; bytes: number }) {}
+
+  execute(context: ExecutionContext, copy: AddressingCopy): ExecutionOutcome {
+    const { effectiveAddress, bytes } = this.address(context);
+    const physicalAddress = (context.ds * 0x10 + effectiveAddress) & 0xfffff;
+    const low = physicalAddress & 0xff;
+    const high = (physicalAddress >>> 8) & 0xff;
+    const value = bytes === 1 ? low : low | (high << 8);
+    const mask = bytes === 1 ? ~0xffn : ~0xffffn;
+    const details = { ...context, effectiveAddress, physicalAddress, bytes, value };
+    return { after: (context.before & mask) | BigInt(value), steps: copy.memorySteps(details) };
+  }
+}
+
+const strategies: Readonly<Record<AddressingKind, AddressingStrategy>> = {
+  overflow8: new ConfiguredStrategy(({ before }) => before),
+  overflow16: new ConfiguredStrategy(({ before }) => before),
+  imm16: new ConfiguredStrategy(({ before, question }) => (before & ~0xffffn) | BigInt(question.immediate16)),
+  imm8: new ConfiguredStrategy(({ before, question }) => (before & ~0xffn) | BigInt(question.immediate8)),
+  ah8: new ConfiguredStrategy(({ before, question }) => (before & ~(0xffn << 8n)) | (BigInt(question.immediate8) << 8n)),
+  eax32: new ConfiguredStrategy(({ question }) => BigInt(question.immediate32 >>> 0)),
+  reg16: new ConfiguredStrategy(({ before, bx }) => (before & ~0xffffn) | BigInt(bx)),
+  reg8: new ConfiguredStrategy(({ before, question }) => {
+    if (question.sourceValue === undefined) throw new Error("Register source value is required");
+    return (before & ~0xffn) | BigInt(question.sourceValue);
+  }),
+  direct8: new MemoryStrategy(({ question }) => ({ effectiveAddress: question.displacement, bytes: 1 })),
+  direct16: new MemoryStrategy(({ question }) => ({ effectiveAddress: question.displacement, bytes: 2 })),
+  based16: new MemoryStrategy(({ question, bx }) => ({ effectiveAddress: (bx + question.displacement) & 0xffff, bytes: 2 })),
+  index16: new MemoryStrategy(({ question, di }) => ({ effectiveAddress: (di + question.displacement) & 0xffff, bytes: 2 })),
+  bidx16: new MemoryStrategy(({ bx, di }) => ({ effectiveAddress: (bx + di) & 0xffff, bytes: 2 })),
+};
+
+/** Strategy pattern: delegates each instruction kind to its pure execution strategy. */
+export class AddressingAssessmentService {
+  constructor(private readonly copy: AddressingCopy) {}
+
+  answer(question: AddressingQuestion, answer: AddressingAnswer): AddressingResult | { error: string } {
+    const rawRax = answer.rax.replace(/^0x/i, "").trim();
+    if (!/^[0-9a-fA-F]{1,16}$/.test(rawRax)) return { error: this.copy.invalidRax };
+
+    const before = BigInt(`0x${rawRax}`);
+    const context: ExecutionContext = {
+      question,
+      before,
+      bx: parseHex(answer.bx) & 0xffff,
+      di: parseHex(answer.di) & 0xffff,
+      ds: parseHex(answer.ds) & 0xffff,
+    };
+    const outcome = strategies[question.kind].execute(context, this.copy);
+    const grade = this.grade(question, answer.selectedMode);
+    return {
+      grade,
+      steps: [{ label: this.copy.decodeLabel, value: question.instruction, tone: "accent", note: this.copy.decodeNote }, ...outcome.steps],
+      beforeRax: this.formatRax(before),
+      afterRax: this.formatRax(outcome.after),
+      registerParts: this.parts(before, outcome.after),
+    };
+  }
+
+  private grade(question: AddressingQuestion, selected: AddressingAnswer["selectedMode"]): AddressingGrade {
+    if (!selected) return { tone: "bad", message: this.copy.gradeMissing };
+    if (selected === question.mode) return { tone: "ok", message: this.copy.gradeCorrect(question.mode) };
+    return { tone: "bad", message: this.copy.gradeWrong(selected, question.mode) };
+  }
+
+  private formatRax(value: bigint): string {
+    return value.toString(16).toUpperCase().padStart(16, "0");
+  }
+
+  private parts(before: bigint, after: bigint): readonly RegisterPartChange[] {
+    return [
+      { name: "EAX", width: 32, mask: 0xffffffffn, shift: 0n, digits: 8 },
+      { name: "AX", width: 16, mask: 0xffffn, shift: 0n, digits: 4 },
+      { name: "AH", width: 8, mask: 0xffn, shift: 8n, digits: 2 },
+      { name: "AL", width: 8, mask: 0xffn, shift: 0n, digits: 2 },
+    ].map(({ name, width, mask, shift, digits }) => ({
+      name: name as RegisterPartChange["name"],
+      width,
+      before: formatHex(Number((before >> shift) & mask), digits),
+      after: formatHex(Number((after >> shift) & mask), digits),
+    }));
+  }
+}
