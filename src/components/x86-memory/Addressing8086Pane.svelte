@@ -13,6 +13,7 @@
   let output = $state<ReturnType<AddressingCommandService["execute"]> | null>(null);
   let animatedSteps = $state<readonly AddressingStep[]>([]);
   let resultVisible = $state(false);
+  let lastMode = $state<AddressingModeId>("immediate");
 
   function updateRegister(name: (typeof editableRegisters)[number], value: string): void {
     registers = { ...registers, [name]: Number.parseInt(value, 16) || 0 };
@@ -24,11 +25,15 @@
     registers = { ...repository.getRegisters() };
     animatedSteps = output.steps;
     resultVisible = true;
+    lastMode = mode;
   }
 
   $effect(() => {
+    if (mode === lastMode) return;
     run();
   });
+
+  const memoryHighlight = $derived(output?.steps.find((step) => step.memoryAddress !== undefined));
 </script>
 
 <div class="grid2" style="margin-bottom:1rem">
