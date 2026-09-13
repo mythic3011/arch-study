@@ -39,9 +39,9 @@
 </script>
 
 <header>
-  <h1>EIE3343 Study Tool</h1>
+  <h1>Study Tool</h1>
   <span>Computer Systems Principles</span>
-  <span>PolyU EIE</span>
+
 </header>
 
 <div class="nav">
