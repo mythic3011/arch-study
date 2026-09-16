@@ -4,6 +4,7 @@
   import { RandomSource } from "@domain/shared/numbers";
   import { EndianFakeOutService, type EndianAnswerResult, type EndianQuestion } from "@domain/endian/EndianFakeOutService";
   import { endianContent as content, endianMessages, endianQuestionRanges, endianQuestionStrategies } from "@lib/registries/endian";
+  import RegisterLayer from "@lib/ui/RegisterLayer.svelte";
 
   const service = new EndianFakeOutService(new RandomSource(), endianQuestionStrategies, endianQuestionRanges, endianMessages);
   let question = $state<EndianQuestion | null>(null);
@@ -30,7 +31,7 @@
   <div class={tw.card}>
     <div class={tw.cardTitle}>{content.visualTitle}</div><div class={tw.instr}>{content.visualHeading}</div>
     <div class={tw.memoryLane}>{#each content.coreCells as cell, index (cell.address)}<div class={tw.memCell}><div class={tw.memAddr}>{cell.address}</div><div class={tw.memByte}>{cell.value}</div><div class={tw.memRole}>{cell.role}</div></div>{#if index === 0}<div class={tw.memArrow}>+</div>{/if}{/each}</div>
-    <div class={tw.flowArrow}>{content.flow}</div><div class="{tw.regSplit}">{#each content.registerBytes as byte (byte.name)}<div class="{tw.regLayer} min-h-[72px]"><span class="font-mono font-bold">{byte.name}</span><b class="font-mono text-[11px] text-ok-ink">{byte.value}</b><small class="text-[10px] text-ink-dim">{byte.role}</small></div>{/each}</div>
+    <div class={tw.flowArrow}>{content.flow}</div><div class="{tw.regSplit}">{#each content.registerBytes as byte (byte.name)}<RegisterLayer name={byte.name} width={byte.value} note={byte.role} minHeight={true} />{/each}</div>
     <div class={tw.result}><div class={tw.resultL}>{content.result.label}</div><div class={tw.resultV}>{content.result.value}</div></div>
   </div>
 </div>

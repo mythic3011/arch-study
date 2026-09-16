@@ -2,9 +2,12 @@
   import { tw } from "@lib/ui/tw";
 
   import { AddressingCommandService, X86MemoryRepository, type AddressingModeId, type AddressingStep } from "@domain/x86-memory/services";
+  import { parseHex } from "@domain/shared/numbers";
   import { addressingModes, editableRegisters, initialMemory, initialRegisters, memoryRows, registerNames } from "@lib/registries/x86Memory";
+  import Field from "@lib/ui/Field.svelte";
   import StepList from "@lib/ui/StepList.svelte";
   import { formatHex } from "@domain/shared/numbers";
+  import { hexString, parseWith } from "@lib/validation";
 
   const repository = new X86MemoryRepository();
   const service = new AddressingCommandService(repository);
@@ -15,9 +18,16 @@
   let animatedSteps = $state<readonly AddressingStep[]>([]);
   let resultVisible = $state(false);
   let lastMode = $state<AddressingModeId>("immediate");
+  let registerError = $state("");
 
   function updateRegister(name: (typeof editableRegisters)[number], value: string): void {
-    registers = { ...registers, [name]: Number.parseInt(value, 16) || 0 };
+    const parsed = parseWith(hexString, value);
+    if (!parsed.ok) {
+      registerError = `${name}: ${parsed.error}`;
+      return;
+    }
+    registerError = "";
+    registers = { ...registers, [name]: parseHex(parsed.value) };
     repository.setRegister(name, registers[name]);
   }
 
@@ -50,10 +60,9 @@
     <div class={tw.cardTitle}>Edit registers</div>
     <div class={tw.row3}>
       {#each editableRegisters as name (name)}
-        <div class={tw.field}>
-          <label for="addr-{name}">{name}</label>
+        <Field id="addr-{name}" label={name} error={registerError.startsWith(name + ":") ? registerError.slice(name.length + 2) : ""}>
           <input id="addr-{name}" value={formatHex(registers[name])} oninput={(event) => updateRegister(name, event.currentTarget.value)} />
-        </div>
+        </Field>
       {/each}
     </div>
   </div>

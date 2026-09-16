@@ -1,11 +1,14 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
 
-  import { numberBases } from "@lib/registries/measurement";
+  import { nibbleBitField } from "@domain/measurement/bit-field";
   import { MeasurementService } from "@domain/measurement/services";
-  import StepList from "@lib/ui/StepList.svelte";
+  import { numberBases } from "@lib/registries/measurement";
   import BitField from "@lib/ui/BitField.svelte";
-  import type { BitFieldContract } from "@lib/contracts/binary";
+  import Field from "@lib/ui/Field.svelte";
+  import KvRow from "@lib/ui/KvRow.svelte";
+  import StepList from "@lib/ui/StepList.svelte";
+  import { digitsForBase, parseWith, radix } from "@lib/validation";
 
   const service = new MeasurementService();
 
@@ -15,14 +18,26 @@
   let error = $state("");
 
   function convert(): void {
-    const result = service.convertNumber(value, Number.parseInt(base, 10));
+    const parsedBase = parseWith(radix, base);
+    if (!parsedBase.ok) {
+      error = parsedBase.error;
+      output = null;
+      return;
+    }
+    const parsedDigits = parseWith(digitsForBase(parsedBase.value), value);
+    if (!parsedDigits.ok) {
+      error = parsedDigits.error;
+      output = null;
+      return;
+    }
+    const result = service.convertNumber(parsedDigits.value, parsedBase.value);
     if ("error" in result) {
       error = result.error;
       output = null;
-    } else {
-      error = "";
-      output = result;
+      return;
     }
+    error = "";
+    output = result;
   }
 
   $effect(() => {
@@ -31,46 +46,25 @@
     convert();
   });
 
-  const bitField = $derived<BitFieldContract | null>(buildBitField(output));
-
-  function buildBitField(result: typeof output): BitFieldContract | null {
-    if (!result || "error" in result) return null;
-    let position = 0;
-    const ranges = result.nibbles.map((nibble) => {
-      const range = { start: position, end: position + nibble.length, className: position / 4 % 2 === 0 ? "c0" : "c1" };
-      position += nibble.length;
-      return range;
-    });
-    return {
-      bits: result.bits,
-      ranges,
-      legends: [
-        { className: "c0", label: "nibble (even)" },
-        { className: "c1", label: "nibble (odd)" },
-      ],
-    };
-  }
+  const bitField = $derived(output && !("error" in output) ? nibbleBitField(output) : null);
 </script>
 
 <div class={tw.grid2}>
   <div class={tw.card}>
     <div class={tw.cardTitle}>Input</div>
     <div class={tw.row2}>
-      <div class={tw.field}>
-        <label for="base-value">Value</label>
+      <Field id="base-value" label="Value" {error}>
         <input id="base-value" placeholder="FF" bind:value oninput={convert} />
-      </div>
-      <div class={tw.field}>
-        <label for="base-radix">Base</label>
+      </Field>
+      <Field id="base-radix" label="Base">
         <select id="base-radix" bind:value={base} onchange={convert}>
           {#each numberBases as option (option.id)}
             <option value={option.id}>{option.label}</option>
           {/each}
         </select>
-      </div>
+      </Field>
     </div>
     <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={convert}>Convert</button></div>
-    {#if error}<div class={tw.err}>{error}</div>{/if}
   </div>
 
   <div class={tw.card}>
@@ -78,10 +72,7 @@
     {#if output && !("error" in output)}
       <div class="flex flex-col gap-1.5">
         {#each output.representations as representation (representation.label)}
-          <div class="flex justify-between rounded border border-line bg-raised px-2 py-1">
-            <span class="text-xs text-ink-dim">{representation.label}</span>
-            <span class="font-mono text-[13px] font-semibold text-ink">{representation.value}</span>
-          </div>
+          <KvRow label={representation.label} value={representation.value} />
         {/each}
       </div>
     {/if}

@@ -1,18 +1,29 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
 
-  import { storageUnits, measurementHints, type StorageUnit } from "@lib/registries/measurement";
   import { MeasurementService } from "@domain/measurement/services";
+  import { measurementHints, storageUnits, type StorageUnit } from "@lib/registries/measurement";
+  import Field from "@lib/ui/Field.svelte";
+  import KvRow from "@lib/ui/KvRow.svelte";
   import StepList from "@lib/ui/StepList.svelte";
+  import { parseWith, storageValue } from "@lib/validation";
 
   const service = new MeasurementService();
 
   let value = $state("1");
   let unit = $state<StorageUnit>("byte");
   let output = $state<ReturnType<MeasurementService["convertUnits"]>>(null);
+  let error = $state("");
 
   function recalculate(): void {
-    output = service.convertUnits(Number.parseFloat(value), unit);
+    const parsed = parseWith(storageValue, value);
+    if (!parsed.ok) {
+      error = parsed.error;
+      output = null;
+      return;
+    }
+    error = "";
+    output = service.convertUnits(parsed.value, unit);
   }
 
   $effect(() => {
@@ -26,18 +37,16 @@
   <div class={tw.card}>
     <div class={tw.cardTitle}>Data size conversion</div>
     <div class={tw.row2}>
-      <div class={tw.field}>
-        <label for="unit-value">Value</label>
+      <Field id="unit-value" label="Value" {error}>
         <input id="unit-value" type="number" min="0" placeholder="1" bind:value oninput={recalculate} />
-      </div>
-      <div class={tw.field}>
-        <label for="unit-from">From unit</label>
+      </Field>
+      <Field id="unit-from" label="From unit">
         <select id="unit-from" bind:value={unit} onchange={recalculate}>
           {#each storageUnits as option (option.id)}
             <option value={option.id}>{option.label}</option>
           {/each}
         </select>
-      </div>
+      </Field>
     </div>
     <div class={tw.hint}>{measurementHints.conversion}</div>
   </div>
@@ -47,10 +56,7 @@
     {#if output}
       <div class="flex flex-col gap-1.5">
         {#each output.results as result (result.unit)}
-          <div class="flex justify-between rounded border border-line bg-raised px-2 py-1">
-            <span class="text-xs text-ink-dim">{result.unit}</span>
-            <span class="font-mono text-[13px] font-semibold {result.exact ? 'text-ok-ink' : 'text-ink'}">{result.display}</span>
-          </div>
+          <KvRow label={result.unit} value={result.display} tone={result.exact ? "ok" : "ink"} />
         {/each}
       </div>
     {/if}

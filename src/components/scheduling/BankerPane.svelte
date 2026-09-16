@@ -15,9 +15,19 @@
     formatInitiationResult,
     type BankerAlgorithm,
   } from "@lib/registries/scheduling";
+  import Field from "@lib/ui/Field.svelte";
+  import NumberMatrix from "@lib/ui/NumberMatrix.svelte";
+  import { bankerCounts, nonNegativeIntMatrix, numberVector, parseWith } from "@lib/validation";
+  import { makeMatrix } from "./banker-matrix";
 
   const allocationCalculator = new SchedulingCalculator(new AllocationSafetyStrategy());
   const initiationCalculator = new SchedulingCalculator(new InitiationDenialStrategy());
+  const countsSchema = bankerCounts(
+    bankerRegistry.limits.processMin,
+    bankerRegistry.limits.processMax,
+    bankerRegistry.limits.resourceMin,
+    bankerRegistry.limits.resourceMax,
+  );
 
   let processCount = $state<number>(bankerRegistry.defaults.processCount);
   let resourceCount = $state<number>(bankerRegistry.defaults.resourceCount);
@@ -36,15 +46,14 @@
   let formattedAllocation = $derived(allocationResult ? formatAllocationResult(allocationResult) : null);
   let formattedInitiation = $derived(initiationResult ? formatInitiationResult(initiationResult) : null);
 
-  function makeMatrix(rows: number, columns: number, rowDefaults: readonly number[]): number[][] {
-    return Array.from({ length: rows }, (_, row) =>
-      Array.from({ length: columns }, () => rowDefaults[row] ?? rowDefaults[rowDefaults.length - 1] ?? 0),
-    );
-  }
-
   function rebuildInputs(): void {
-    processCount = Number(processCount) || Number(bankerRegistry.defaults.processCount);
-    resourceCount = Number(resourceCount) || Number(bankerRegistry.defaults.resourceCount);
+    const parsed = parseWith(countsSchema, { processCount, resourceCount });
+    if (!parsed.ok) {
+      error = parsed.error;
+      return;
+    }
+    processCount = parsed.value.processCount;
+    resourceCount = parsed.value.resourceCount;
     claims = makeMatrix(processCount, resourceCount, bankerRegistry.defaults.claimByProcess);
     allocations = makeMatrix(processCount, resourceCount, bankerRegistry.defaults.allocationByProcess);
     clearResult();
@@ -67,20 +76,29 @@
 
   function run(): void {
     clearResult();
-    const resources = resourceVector.trim().split(/\s+/).map(Number);
-    const normalizeMatrix = (matrix: readonly (readonly number[])[]): number[][] =>
-      matrix.map((row) => row.map((value) => Number.parseInt(String(value), 10) || 0));
+    const counts = parseWith(countsSchema, { processCount, resourceCount });
+    if (!counts.ok) { error = counts.error; return; }
+    const resources = parseWith(numberVector, resourceVector);
+    if (!resources.ok) { error = resources.error; return; }
+    if (resources.value.length !== counts.value.resourceCount) {
+      error = bankerError(counts.value.resourceCount);
+      return;
+    }
+    const parsedClaims = parseWith(nonNegativeIntMatrix, claims);
+    const parsedAllocations = parseWith(nonNegativeIntMatrix, allocations);
+    if (!parsedClaims.ok) { error = parsedClaims.error; return; }
+    if (!parsedAllocations.ok) { error = parsedAllocations.error; return; }
     const input = {
-      resources,
-      resourceCount: Number(resourceCount) || bankerRegistry.defaults.resourceCount,
-      claims: normalizeMatrix(claims),
-      allocations: normalizeMatrix(allocations),
+      resources: resources.value,
+      resourceCount: counts.value.resourceCount,
+      claims: parsedClaims.value,
+      allocations: parsedAllocations.value,
     };
     const result = algorithm === "alloc"
       ? allocationCalculator.execute(input)
       : initiationCalculator.execute(input);
     if (!result.ok) {
-      error = bankerError(resourceCount);
+      error = bankerError(counts.value.resourceCount);
     } else if (result.value.kind === "allocation-safety") {
       allocationResult = result.value;
     } else {
@@ -92,56 +110,30 @@
 <div class="{tw.card} mb-4">
   <div class={tw.cardTitle}>{bankerRegistry.text.configuration}</div>
   <div class={tw.row3}>
-    <div class={tw.field}>
-      <label for="bProc">{bankerRegistry.text.processCount}</label>
+    <Field id="bProc" label={bankerRegistry.text.processCount}>
       <input id="bProc" type="number" min={bankerRegistry.limits.processMin} max={bankerRegistry.limits.processMax} bind:value={processCount} onchange={rebuildInputs} />
-    </div>
-    <div class={tw.field}>
-      <label for="bRes">{bankerRegistry.text.resourceCount}</label>
+    </Field>
+    <Field id="bRes" label={bankerRegistry.text.resourceCount}>
       <input id="bRes" type="number" min={bankerRegistry.limits.resourceMin} max={bankerRegistry.limits.resourceMax} bind:value={resourceCount} onchange={rebuildInputs} />
-    </div>
-    <div class={tw.field}>
-      <label for="bAlgo">{bankerRegistry.text.algorithm}</label>
+    </Field>
+    <Field id="bAlgo" label={bankerRegistry.text.algorithm}>
       <select id="bAlgo" bind:value={algorithm}>
         {#each bankerRegistry.algorithms as option (option.value)}
           <option value={option.value}>{option.label}</option>
         {/each}
       </select>
-    </div>
+    </Field>
   </div>
-  <div class={tw.field}>
-    <label for="bR">{bankerRegistry.text.resourceVector}</label>
+  <Field id="bR" label={bankerRegistry.text.resourceVector} {error}>
     <input id="bR" bind:value={resourceVector} />
-  </div>
-  <div>
-    <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="mb-1 grid gap-1.5 text-[11px] text-ink-dim">
-      <div>{bankerRegistry.text.claim}</div>
-      {#each { length: resourceCount } as _, resourceIndex ("resource-header-" + resourceIndex)}<div class="text-center">R{resourceIndex + 1}</div>{/each}
-    </div>
-    {#each claims as _, processIndex ("claim-row-" + processIndex)}
-      <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="mb-1 grid gap-1.5">
-        <div class="flex items-center text-xs text-ink-muted">P{processIndex + 1}</div>
-        {#each { length: resourceCount } as _, resourceIndex ("claim-cell-" + processIndex + "-" + resourceIndex)}
-          <input type="number" min="0" class="text-center" aria-label={`P${processIndex + 1} claim R${resourceIndex + 1}`} bind:value={claims[processIndex][resourceIndex]} />
-        {/each}
-      </div>
-    {/each}
-    <div class={tw.sep}></div>
-    <div class="mb-1 text-[11px] text-ink-dim">{bankerRegistry.text.allocation}</div>
-    {#each allocations as _, processIndex ("allocation-row-" + processIndex)}
-      <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="mb-1 grid gap-1.5">
-        <div class="flex items-center text-xs text-ink-muted">P{processIndex + 1}</div>
-        {#each { length: resourceCount } as _, resourceIndex ("allocation-cell-" + processIndex + "-" + resourceIndex)}
-          <input type="number" min="0" class="text-center" aria-label={`P${processIndex + 1} allocation R${resourceIndex + 1}`} bind:value={allocations[processIndex][resourceIndex]} />
-        {/each}
-      </div>
-    {/each}
-  </div>
+  </Field>
+  <NumberMatrix firstHeader={bankerRegistry.text.claim} rowPrefix="P" columnPrefix="R" values={claims} />
+  <div class={tw.sep}></div>
+  <NumberMatrix title={bankerRegistry.text.allocation} rowPrefix="P" columnPrefix="R" values={allocations} />
   <div class={tw.btnRow}>
     <button class="{tw.btn} {tw.btnPrimary}" onclick={run}>{bankerRegistry.text.run}</button>
     <button class={tw.btn} onclick={loadExample}>{bankerRegistry.text.loadExample}</button>
   </div>
-  <div class={tw.err}>{error}</div>
 </div>
 
 <div class={tw.card}>
@@ -167,4 +159,3 @@
     <div class="mt-1 mb-2"><span class="{tw.tag} {formattedInitiation.allAdmissible ? tw.tagOk : tw.tagBad}">{formattedInitiation.status}</span></div>
   {/if}
 </div>
-

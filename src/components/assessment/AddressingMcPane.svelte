@@ -5,7 +5,10 @@
   import { RandomSource } from "@domain/shared/numbers";
   import type { AddressingMode, AddressingQuestion, AddressingResult } from "@domain/assessment/types";
   import { addressingCopy, addressingModeChoices, addressingQuestionDefinitions, assessmentUi } from "@lib/registries/assessment";
+  import Field from "@lib/ui/Field.svelte";
+  import RegisterLayer from "@lib/ui/RegisterLayer.svelte";
   import StepList from "@lib/ui/StepList.svelte";
+  import { hexString, parseWith } from "@lib/validation";
 
   interface Props { random?: () => number }
   let { random = Math.random }: Props = $props();
@@ -34,6 +37,14 @@
 
   function run(): void {
     if (!question) { generate(); return; }
+    for (const [label, value] of [["RAX", rax], ["BX", bx], ["DI", di], ["DS", ds]] as const) {
+      const parsed = parseWith(hexString, value);
+      if (!parsed.ok) {
+        error = `${label}: ${parsed.error}`;
+        result = null;
+        return;
+      }
+    }
     const answer = service.answer(question, { selectedMode, rax, bx, di, ds });
     if ("error" in answer) { error = answer.error; result = null; return; }
     error = "";
@@ -50,12 +61,11 @@
   <div class={tw.card}>
     <div class={tw.cardTitle}>{ui.questionTitle}</div>
     <div class={tw.instr}>{question?.instruction ?? ui.emptyInstruction}</div>
-    <div class={tw.field}>
-      <label for="assessment-addressing-choice">{ui.choiceLabel}</label>
+    <Field id="assessment-addressing-choice" label={ui.choiceLabel}>
       <select id="assessment-addressing-choice" bind:value={selectedMode}>
         {#each addressingModeChoices as choice (choice.value)}<option value={choice.value}>{choice.label}</option>{/each}
       </select>
-    </div>
+    </Field>
     <div class={tw.btnRow}>
       <button class="{tw.btn} {tw.btnPrimary}" onclick={generate}>{ui.generate}</button>
       <button class={tw.btn} onclick={run}>{ui.run}</button>
@@ -63,12 +73,11 @@
     <div class={tw.sep}></div>
     <div class={tw.cardTitle}>{ui.cpuTitle}</div>
     <div class={tw.row2}>
-      <div class={tw.field}><label for="assessment-rax">{ui.fields.rax}</label><input id="assessment-rax" bind:value={rax} /></div>
-      <div class={tw.field}><label for="assessment-bx">{ui.fields.bx}</label><input id="assessment-bx" bind:value={bx} /></div>
-      <div class={tw.field}><label for="assessment-di">{ui.fields.di}</label><input id="assessment-di" bind:value={di} /></div>
-      <div class={tw.field}><label for="assessment-ds">{ui.fields.ds}</label><input id="assessment-ds" bind:value={ds} /></div>
+      <Field id="assessment-rax" label={ui.fields.rax}><input id="assessment-rax" bind:value={rax} /></Field>
+      <Field id="assessment-bx" label={ui.fields.bx}><input id="assessment-bx" bind:value={bx} /></Field>
+      <Field id="assessment-di" label={ui.fields.di}><input id="assessment-di" bind:value={di} /></Field>
+      <Field id="assessment-ds" label={ui.fields.ds} error={error}><input id="assessment-ds" bind:value={ds} /></Field>
     </div>
-    {#if error}<div class={tw.err}>{error}</div>{/if}
   </div>
 
   <div class={tw.card}>
@@ -76,11 +85,11 @@
     <div class={tw.regFamily}>
       {#each family.slice(0, 3) as register (register.name)}
         {#if register.transition}<div class={tw.regDown}>{register.transition}</div>{/if}
-        <div class={tw.regLayer}><span class="font-mono font-bold">{register.name}</span><b class="font-mono text-[11px] text-ok-ink">{register.width}</b><small class="text-[10px] text-ink-dim">{register.note}</small></div>
+        <RegisterLayer name={register.name} width={register.width} note={register.note} />
       {/each}
       <div class={tw.regSplit}>
         {#each family.slice(3) as register (register.name)}
-          <div class={tw.regLayer}><span class="font-mono font-bold">{register.name}</span><b class="font-mono text-[11px] text-ok-ink">{register.width}</b><small class="text-[10px] text-ink-dim">{register.note}</small></div>
+          <RegisterLayer name={register.name} width={register.width} note={register.note} />
         {/each}
       </div>
     </div>

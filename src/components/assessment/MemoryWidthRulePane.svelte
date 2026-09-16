@@ -4,7 +4,9 @@
   import { MemoryWidthAssessmentService } from "@domain/assessment/memory-width";
   import type { MemoryRegister, MemoryWidthAnswer } from "@domain/assessment/types";
   import { assessmentUi, memoryWidthCopy, memoryWidthStrategies } from "@lib/registries/assessment";
+  import Field from "@lib/ui/Field.svelte";
   import StepList from "@lib/ui/StepList.svelte";
+  import { hexByteList, hexString, parseWith } from "@lib/validation";
 
   const ui = assessmentUi.memory;
   const service = new MemoryWidthAssessmentService(memoryWidthStrategies, memoryWidthCopy);
@@ -17,7 +19,11 @@
   let error = $state("");
 
   function run(): void {
-    const answer = service.answer({ register, startAddress: address, memoryBytes: bytes });
+    const addressCheck = parseWith(hexString, address);
+    if (!addressCheck.ok) { error = addressCheck.error; result = null; return; }
+    const bytesCheck = parseWith(hexByteList, bytes);
+    if (!bytesCheck.ok) { error = bytesCheck.error; result = null; return; }
+    const answer = service.answer({ register, startAddress: addressCheck.value, memoryBytes: bytesCheck.value });
     if ("error" in answer) { error = answer.error; result = null; return; }
     error = "";
     result = answer;
@@ -70,16 +76,18 @@
 <div class={tw.card}>
   <div class={tw.cardTitle}>{ui.testerTitle}</div>
   <div class={tw.row3}>
-    <div class={tw.field}>
-      <label for="assessment-memory-register">{ui.registerLabel}</label>
+    <Field id="assessment-memory-register" label={ui.registerLabel}>
       <select id="assessment-memory-register" bind:value={register}>
         {#each registers as name (name)}<option value={name}>{ui.registerOption(name, memoryWidthStrategies[name].bytes * 8)}</option>{/each}
       </select>
-    </div>
-    <div class={tw.field}><label for="assessment-memory-address">{ui.addressLabel}</label><input id="assessment-memory-address" bind:value={address} /></div>
-    <div class={tw.field}><label for="assessment-memory-bytes">{ui.bytesLabel}</label><input id="assessment-memory-bytes" bind:value={bytes} /></div>
+    </Field>
+    <Field id="assessment-memory-address" label={ui.addressLabel}>
+      <input id="assessment-memory-address" bind:value={address} />
+    </Field>
+    <Field id="assessment-memory-bytes" label={ui.bytesLabel} {error}>
+      <input id="assessment-memory-bytes" bind:value={bytes} />
+    </Field>
   </div>
   <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={run}>{ui.run}</button></div>
-  {#if error}<div class={tw.err}>{error}</div>{/if}
   {#if result}<StepList steps={result.steps} />{/if}
 </div>

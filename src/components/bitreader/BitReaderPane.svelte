@@ -8,6 +8,9 @@
     type BitNumberingMode,
     type BitReaderExampleId,
   } from "@lib/registries/bitreader";
+  import Field from "@lib/ui/Field.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
+  import { binaryBits, parseWith } from "@lib/validation";
 
   const service = new BitReaderService();
   const { copy } = bitReaderRegistry;
@@ -19,7 +22,13 @@
   let error = $state("");
 
   function makeReadable(): void {
-    const result = service.read(binary, groupSize, numberingMode);
+    const parsed = parseWith(binaryBits, binary);
+    if (!parsed.ok) {
+      error = parsed.error;
+      output = null;
+      return;
+    }
+    const result = service.read(parsed.value, groupSize, numberingMode);
     if ("error" in result) {
       error = result.error;
       output = null;
@@ -47,28 +56,25 @@
   <div class={tw.card}>
     <div class={tw.cardTitle}>{copy.title}</div>
 
-    <div class={tw.field}>
-      <label for="brInput">{copy.binaryLabel}</label>
+    <Field id="brInput" label={copy.binaryLabel} {error}>
       <input id="brInput" bind:value={binary} inputmode="numeric" placeholder={copy.binaryPlaceholder} />
-    </div>
+    </Field>
 
     <div class={tw.row2}>
-      <div class={tw.field}>
-        <label for="brGroup">{copy.groupSizeLabel}</label>
+      <Field id="brGroup" label={copy.groupSizeLabel}>
         <select id="brGroup" bind:value={groupSize}>
           {#each bitReaderRegistry.groupSizes as option (option.value)}
             <option value={option.value}>{option.label}</option>
           {/each}
         </select>
-      </div>
-      <div class={tw.field}>
-        <label for="brDir">{copy.numberingLabel}</label>
+      </Field>
+      <Field id="brDir" label={copy.numberingLabel}>
         <select id="brDir" bind:value={numberingMode}>
           {#each bitReaderRegistry.numberingModes as option (option.value)}
             <option value={option.value}>{option.label}</option>
           {/each}
         </select>
-      </div>
+      </Field>
     </div>
 
     <div class={tw.btnRow}>
@@ -76,8 +82,6 @@
       <button class={tw.btn} onclick={() => loadExample("16")}>{copy.example16Label}</button>
       <button class={tw.btn} onclick={() => loadExample("32")}>{copy.example32Label}</button>
     </div>
-
-    {#if error}<div class={tw.err}>{error}</div>{/if}
 
     <div class={tw.hint}>
       {copy.hintLead}
@@ -108,9 +112,9 @@
         {/each}
       </div>
       <div class={tw.summaryGrid}>
-        <div class={tw.metric}><div class={tw.metricL}>{copy.widthLabel}</div><div class={tw.metricV}>{output.width}</div></div>
-        <div class={tw.metric}><div class={tw.metricL}>{copy.hexLabel}</div><div class={tw.metricV}>{output.hexadecimal}</div></div>
-        <div class={tw.metric}><div class={tw.metricL}>{copy.decimalLabel}</div><div class={tw.metricV}>{output.decimal}</div></div>
+        <Metric label={copy.widthLabel} value={output.width} />
+        <Metric label={copy.hexLabel} value={output.hexadecimal} />
+        <Metric label={copy.decimalLabel} value={output.decimal} />
       </div>
       <div class={tw.hint}>
         {copy.byteViewLabel} <span class="font-mono">{output.bytes}</span><br />
