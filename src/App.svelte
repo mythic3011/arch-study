@@ -36,8 +36,8 @@
 
     <main class="mx-auto w-full max-w-[1180px] px-5 py-5 max-study:px-3 max-study:py-3 narrow:px-2.5">
       <div class="mb-4 hidden items-center justify-between gap-3 study:flex">
-        <h2 class="text-lg font-semibold text-ink">{activeLabel}</h2>
-        <span class="rounded-md border border-line bg-surface px-2.5 py-1 text-[11px] uppercase tracking-[0.06em] text-ink-dim">
+        <h2 class="text-lg font-semibold tracking-tight text-ink">{activeLabel}</h2>
+        <span class="rounded-full border border-accent/30 bg-accent-soft px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] text-accent">
           {activeGroupLabel}
         </span>
       </div>

@@ -1,43 +1,60 @@
 @import "tailwindcss";
 
 @theme {
-  --color-canvas: #0f1117;
-  --color-surface: #171a23;
-  --color-raised: #1e2130;
-  --color-raised-2: #252840;
-  --color-line: #2e3250;
-  --color-line-strong: #3d4270;
-  --color-ink: #e8eaf6;
-  --color-ink-muted: #9fa8da;
-  --color-ink-dim: #5c6bc0;
-  --color-accent: #5c6bc0;
-  --color-accent-fill: #3d4270;
-  --color-accent-ink: #e8eaf6;
-  --color-ok: #1b5e20;
-  --color-ok-strong: #2e7d32;
-  --color-ok-ink: #a5d6a7;
-  --color-warn: #e65100;
-  --color-warn-strong: #bf360c;
-  --color-warn-ink: #ffcc80;
-  --color-bad: #b71c1c;
-  --color-bad-ink: #ef9a9a;
-  --color-bit-0: #1a237e;
-  --color-bit-0-line: #3949ab;
-  --color-bit-0-ink: #90caf9;
-  --color-bit-1: #1b5e20;
-  --color-bit-1-line: #2e7d32;
-  --color-bit-1-ink: #a5d6a7;
-  --color-bit-2: #e65100;
-  --color-bit-2-line: #bf360c;
-  --color-bit-2-ink: #ffcc80;
-  --color-bit-3: #4a148c;
-  --color-bit-3-line: #6a1b9a;
-  --color-bit-3-ink: #ce93d8;
-  --font-sans: "Segoe UI", system-ui, sans-serif;
-  --font-mono: "Courier New", monospace;
-  --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
+  /* Surfaces */
+  --color-canvas: #0b0f17;
+  --color-surface: #121826;
+  --color-raised: #1a2234;
+  --color-raised-2: #243049;
+  --color-line: #2d3a55;
+  --color-line-strong: #42567a;
+
+  /* Text */
+  --color-ink: #eef2ff;
+  --color-ink-muted: #a9b4cf;
+  --color-ink-dim: #7d8bab;
+
+  /* Accent / interactive */
+  --color-accent: #6ea8fe;
+  --color-accent-fill: #1f4fbf;
+  --color-accent-ink: #f5f9ff;
+  --color-accent-soft: #17356f;
+
+  /* Status */
+  --color-ok: #123d28;
+  --color-ok-strong: #1f7a45;
+  --color-ok-ink: #9be7b5;
+  --color-warn: #5a2d08;
+  --color-warn-strong: #c26a12;
+  --color-warn-ink: #ffd29a;
+  --color-bad: #5c1418;
+  --color-bad-strong: #d6454b;
+  --color-bad-ink: #ffb4b7;
+
+  /* Bit field legend */
+  --color-bit-0: #1a2f73;
+  --color-bit-0-line: #4d79ff;
+  --color-bit-0-ink: #b7ccff;
+  --color-bit-1: #13452d;
+  --color-bit-1-line: #2f9e5d;
+  --color-bit-1-ink: #9be7b5;
+  --color-bit-2: #5a2d08;
+  --color-bit-2-line: #d98a2b;
+  --color-bit-2-ink: #ffd29a;
+  --color-bit-3: #3a1a63;
+  --color-bit-3-line: #9a5bff;
+  --color-bit-3-ink: #dfc2ff;
+
+  /* Type */
+  --font-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Courier New", monospace;
+
+  /* Shape + motion */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --shadow-chip: 0 8px 24px rgba(8, 14, 28, 0.35);
+  --shadow-shell: 0 1px 0 rgba(255, 255, 255, 0.04);
   --ease-study: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-study-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
   --breakpoint-study: 51.25rem;
@@ -73,20 +90,28 @@
 @layer base {
   html {
     @apply scroll-smooth motion-reduce:scroll-auto;
+    color-scheme: dark;
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply min-h-screen overflow-x-hidden bg-canvas font-sans text-sm text-ink;
+    @apply min-h-screen overflow-x-hidden bg-canvas font-sans text-sm text-ink antialiased;
     padding-bottom: env(safe-area-inset-bottom);
+    background-image:
+      radial-gradient(1200px 500px at 10% -10%, rgba(110, 168, 254, 0.12), transparent 60%),
+      radial-gradient(900px 420px at 90% 0%, rgba(154, 91, 255, 0.08), transparent 55%);
+    background-attachment: fixed;
+  }
+  ::selection {
+    @apply bg-accent/30 text-ink;
   }
   label {
     @apply mb-0.5 block text-[11px] text-ink-muted max-study:mb-1.5 max-study:text-xs;
   }
   input, select, textarea {
-    @apply w-full rounded-md border border-line bg-raised px-2.5 py-1.5 font-mono text-[13px] text-ink outline-none focus:border-accent max-study:min-h-[42px] max-study:rounded-[10px] max-study:px-3 max-study:py-2.5 max-study:text-base;
+    @apply w-full rounded-md border border-line bg-raised px-2.5 py-1.5 font-mono text-[13px] text-ink shadow-shell outline-none transition duration-150 ease-study placeholder:text-ink-dim/70 focus:border-accent focus:ring-2 focus:ring-accent/25 max-study:min-h-[42px] max-study:rounded-[10px] max-study:px-3 max-study:py-2.5 max-study:text-base;
   }
   select option {
-    @apply bg-raised;
+    @apply bg-raised text-ink;
   }
 }
 
