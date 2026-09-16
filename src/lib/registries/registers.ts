@@ -45,6 +45,10 @@ export const movLab = Object.freeze({
   initialPreset: "axbx" as MovPresetId,
   fields: { ax: { label: "AX", value: "0005" }, bx: { label: "BX", value: "000C" }, dl: { label: "DL", value: "34" }, immediate: { label: "Immediate", value: "12" } },
   hintPrefix: "Think:", hintStrong: "mov local, remote", hintSuffix: "= clone/copy remote/source value into local/destination. Source is not deleted.",
+  animationTitle: "Registers",
+  sourceRole: "source",
+  destinationRole: "destination",
+  copyArrow: "copy →",
 });
 
 export const memoryIpLab = Object.freeze({

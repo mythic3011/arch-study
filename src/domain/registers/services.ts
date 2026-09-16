@@ -79,6 +79,19 @@ export interface MemoryLabResult {
   readonly remainingAddresses: number;
 }
 
+export interface MovRegisterFrame {
+  readonly name: string;
+  readonly role: "source" | "destination";
+  readonly before: string;
+  readonly after: string;
+}
+
+export interface MovLabResult {
+  readonly instruction: string;
+  readonly steps: readonly StepContract[];
+  readonly registers: readonly MovRegisterFrame[];
+}
+
 export interface ModeComparisonResult {
   readonly index: number;
   readonly table: "GDT" | "LDT";
@@ -138,7 +151,7 @@ export class RegistersMediator {
     };
   }
 
-  runMov(id: MovPresetId, values: { readonly ax: string; readonly bx: string; readonly dl: string; readonly immediate: string }): { readonly instruction: string; readonly steps: readonly StepContract[] } {
+  runMov(id: MovPresetId, values: { readonly ax: string; readonly bx: string; readonly dl: string; readonly immediate: string }): MovLabResult {
     const preset = this.repository.movPreset(id);
     const ax = asWord16(parseHex(values.ax));
     const bx = asWord16(parseHex(values.bx));
@@ -148,8 +161,27 @@ export class RegistersMediator {
     const result = id === "aldl" ? (ax & 0xff00) | dl : sourceValue;
     const source = id === "axbx" ? `BX = ${formatHex(bx)}H` : id === "aximm" ? `Immediate = ${formatHex(immediate)}H` : `DL = ${formatHex(dl, 2)}H`;
     const text = this.repository.stepText;
+    const ah = formatHex((ax >> 8) & 0xff, 2);
+    const al = formatHex(ax & 0xff, 2);
+    const registers: MovRegisterFrame[] =
+      id === "aldl"
+        ? [
+            { name: "DL", role: "source", before: formatHex(dl, 2), after: formatHex(dl, 2) },
+            { name: "AH", role: "destination", before: ah, after: ah },
+            { name: "AL", role: "destination", before: al, after: formatHex(dl, 2) },
+          ]
+        : [
+            {
+              name: id === "axbx" ? "BX" : "IMM",
+              role: "source",
+              before: formatHex(sourceValue),
+              after: formatHex(sourceValue),
+            },
+            { name: "AX", role: "destination", before: formatHex(ax), after: formatHex(result) },
+          ];
     return {
       instruction: preset.instruction,
+      registers,
       steps: [
         { label: text.movSource, value: source, tone: "accent", note: text.movSourceNote },
         { label: text.movCopy, value: `source → ${preset.destination}`, note: text.movCopyNote },
