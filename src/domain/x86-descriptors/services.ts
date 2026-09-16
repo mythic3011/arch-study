@@ -6,10 +6,13 @@ import {
 } from "@lib/registries/x86Descriptors";
 import { formatBinary, formatHex, isHex, normalizeHex, parseHex } from "@domain/shared/numbers";
 
+export type DescriptorGeneration = "286" | "386";
+
 export interface DescriptorInput {
   readonly segmentRegister: string;
   readonly descriptor: string;
   readonly offset: string;
+  readonly generation: DescriptorGeneration;
 }
 
 export interface PagingInput {
@@ -36,6 +39,7 @@ export class Descriptor80286Service {
     const segmentValue = normalizeHex(input.segmentRegister);
     const descriptorValue = descriptorHex(input.descriptor);
     const offsetValue = normalizeHex(input.offset);
+    const generation = input.generation;
 
     if (!isHex(segmentValue)) return { error: x86DescriptorMessages.segmentHex };
 
@@ -71,8 +75,6 @@ export class Descriptor80286Service {
 
     const bytes = Array.from({ length: 8 }, (_, index) =>
       Number.parseInt(descriptorValue.slice(index * 2, index * 2 + 2), 16));
-    const base = ((bytes[7] << 24) | (bytes[6] << 16) | (bytes[4] << 8) | bytes[3]) >>> 0;
-    const limit = (bytes[1] << 8) | bytes[0];
     const access = bytes[5];
     const present = (access >> 7) & 1;
     const privilege = (access >> 5) & 3;
@@ -80,11 +82,55 @@ export class Descriptor80286Service {
     const type = (access >> 1) & 7;
     const accessed = access & 1;
     const typeDescription = descriptorTypeDescriptions[type];
+    const baseLow = (bytes[3] << 8) | bytes[2];
+    const baseMid = bytes[4];
+
+    steps.push({ label: "Descriptor raw", value: descriptorValue.toUpperCase(), note: generation === "286" ? "8-byte 80286 descriptor (B6–B7 reserved)" : "8-byte 80386+ descriptor" });
+
+    let base: number;
+    let limit: number;
+    let scaledLimit: number;
+    if (generation === "286") {
+      base = ((baseMid << 16) | baseLow) >>> 0;
+      limit = (bytes[1] << 8) | bytes[0];
+      scaledLimit = limit;
+      steps.push(
+        { label: "Base address (B4:B3:B2)", value: `${formatHex(base, 6)}H`, tone: "accent", note: "24-bit base — any location in 16MB" },
+        { label: "Limit (B1:B0)", value: `${formatHex(limit, 4)}H = ${limit} decimal`, note: "80286 segment size 1–64KB" },
+      );
+    } else {
+      base = ((bytes[7] << 24) | (baseMid << 16) | baseLow) >>> 0;
+      limit = (((bytes[6] & 0x0f) << 16) | (bytes[1] << 8) | bytes[0]) >>> 0;
+      const granularity = (bytes[6] >> 7) & 1;
+      const defaultSize = (bytes[6] >> 6) & 1;
+      const available = (bytes[6] >> 4) & 1;
+      scaledLimit = granularity ? ((limit << 12) | 0xfff) >>> 0 : limit;
+      steps.push(
+        { label: "Base address (B7:B4:B3:B2)", value: `${formatHex(base, 8)}H`, tone: "accent", note: "32-bit base — any location in 4GB" },
+        { label: "Limit 19–0 (B6[3:0]:B1:B0)", value: `${formatHex(limit, 5)}H`, note: "20-bit raw limit" },
+        { label: "G bit (B6 bit 7)", value: `G = ${granularity} → ${granularity ? "limit × 4KB, append FFF" : "byte granularity"}`, tone: "accent", note: granularity ? "Segment 4KB–4GB" : "Segment 1B–1MB" },
+        { label: "Effective limit", value: `${formatHex(scaledLimit, 8)}H`, tone: "ok", note: granularity ? `${formatHex(limit, 5)}H << 12 | FFFH` : "G=0 so effective limit = raw limit" },
+        { label: "D bit (B6 bit 6)", value: `D = ${defaultSize} → ${defaultSize ? "32-bit instructions" : "16-bit 8086–80286 compatible"}` },
+        { label: "AV bit (B6 bit 4)", value: `AV = ${available} → ${available ? "segment available" : "not available"}` },
+      );
+      bitFields.push({
+        bits: formatBinary(bytes[6], 8),
+        ranges: [
+          { start: 0, end: 1, className: "c0" },
+          { start: 1, end: 2, className: "c1" },
+          { start: 2, end: 4, className: "c2" },
+          { start: 4, end: 8, className: "c3" },
+        ],
+        legends: [
+          { className: "c0", label: "G" },
+          { className: "c1", label: "D" },
+          { className: "c2", label: "AV / 0" },
+          { className: "c3", label: "Limit 19–16" },
+        ],
+      });
+    }
 
     steps.push(
-      { label: "Descriptor raw", value: descriptorValue.toUpperCase(), note: "8 bytes from descriptor table" },
-      { label: "Base address (B7<<24|B6<<16|B4<<8|B3)", value: `${formatHex(base, 6)}H`, tone: "accent", note: "24-bit segment base" },
-      { label: "Limit (B1<<8|B0)", value: `${formatHex(limit, 4)}H = ${limit} decimal`, note: "Segment size − 1" },
       { label: "Access rights byte", value: `${formatHex(access, 2)}H = ${formatBinary(access, 8)}B`, note: `P=${present} DPL=${privilege} S=${segmentKind} Type=${formatBinary(type, 3)}(${typeDescription}) A=${accessed}` },
       { label: "P (bit 7)", value: `P = ${present} → ${present ? "Segment present" : "Not present"}`, tone: present ? "ok" : "bad" },
       { label: "DPL (bits 6–5)", value: `Level ${privilege}`, note: privilege === 0 ? "Kernel level" : "User/intermediate level" },
@@ -93,15 +139,18 @@ export class Descriptor80286Service {
     );
 
     if (offsetValue && isHex(offsetValue)) {
-      const offset = parseHex(offsetValue);
-      steps.push({ label: "Offset register", value: `${formatHex(offset, 4)}H`, note: "Instruction pointer into segment" });
-      if (offset > limit) {
-        steps.push({ label: `Limit check: ${formatHex(offset, 4)}H > ${formatHex(limit, 4)}H`, value: "SEGMENT VIOLATION", tone: "bad", note: "#GP fault — offset exceeds segment limit, access denied" });
+      const offset = parseHex(offsetValue) >>> 0;
+      const offsetWidth = generation === "286" ? 4 : 8;
+      steps.push({ label: "Offset register", value: `${formatHex(offset, offsetWidth)}H`, note: "Offset into the segment" });
+      if (offset > scaledLimit) {
+        steps.push({ label: `Limit check: ${formatHex(offset, offsetWidth)}H > ${formatHex(scaledLimit, offsetWidth)}H`, value: "SEGMENT VIOLATION", tone: "bad", note: "#GP fault — offset exceeds segment limit, access denied" });
       } else {
         const linear = (base + offset) >>> 0;
+        const end = (base + scaledLimit) >>> 0;
         steps.push(
-          { label: `Limit check: ${formatHex(offset, 4)}H ≤ ${formatHex(limit, 4)}H`, value: "Access permitted", tone: "ok" },
-          { label: "Linear address = base + offset", value: `${formatHex(base, 6)}H + ${formatHex(offset, 4)}H = ${formatHex(linear, 8)}H`, tone: "ok", note: "Fed to paging unit if paging enabled" },
+          { label: `Limit check: ${formatHex(offset, offsetWidth)}H ≤ ${formatHex(scaledLimit, offsetWidth)}H`, value: "Access permitted", tone: "ok" },
+          { label: "Starting / ending locations", value: `${formatHex(base, 8)}H … ${formatHex(end, 8)}H`, tone: "ok", note: "Base through base + effective limit" },
+          { label: "Linear address = base + offset", value: `${formatHex(base, 8)}H + ${formatHex(offset, offsetWidth)}H = ${formatHex(linear, 8)}H`, tone: "ok", note: generation === "286" ? "80286 has no paging unit" : "Fed to paging unit if PG=1 on 80386 and above" },
         );
       }
     }

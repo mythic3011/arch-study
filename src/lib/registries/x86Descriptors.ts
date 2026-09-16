@@ -1,8 +1,14 @@
-export const descriptorExample = Object.freeze({
-  segmentRegister: "ACBD",
-  descriptor: "00009201FF0000D0",
-  offset: "02",
+export const descriptorGenerations = Object.freeze([
+  { id: "286", label: "80286" },
+  { id: "386", label: "80386 and above" },
+] as const);
+
+export const descriptorExamples = Object.freeze({
+  "286": { segmentRegister: "ACBD", descriptor: "FF000000F0920000", offset: "02" },
+  "386": { segmentRegister: "0105", descriptor: "FFFF000000920001", offset: "02" },
 });
+
+export const descriptorExample = descriptorExamples["386"];
 
 export const pagingExample = Object.freeze({
   linearAddress: "000CA004",
@@ -25,16 +31,22 @@ export const descriptorTypeDescriptions = Object.freeze([
 export const descriptorPane = Object.freeze({
   inputTitle: "Input",
   resultTitle: "Step-by-step decode",
+  generationLabel: "CPU generation",
+  initialGeneration: "386" as const,
   segmentLabel: "Segment register (hex, 16-bit)",
-  segmentPlaceholder: "ACBD",
-  descriptorLabel: "Descriptor (16 hex chars = 8 bytes)",
-  descriptorPlaceholder: "00009201FF0000D0",
+  segmentPlaceholder: "0105",
+  descriptorLabel: "Descriptor (16 hex chars = 8 bytes, B0…B7)",
+  descriptorPlaceholder: "FFFF000000920001",
   offsetLabel: "Offset register (hex)",
   offsetPlaceholder: "02",
   submitLabel: "Decode",
-  exampleLabel: "Load Test 1 example",
-  hint: "Descriptor byte layout (80286): [B7=Base31-24][B6=0][B5=AccessRights][B4=Base23-16][B3-B2=Base15-0][B1-B0=Limit15-0]",
+  exampleLabel: "Load lecture example",
+  hints: {
+    "286": "80286: 8 bytes. Base is 24-bit (B4:B3:B2), limit is 16-bit (B1:B0), access is B5, B6–B7 reserved. Segment size 1–64KB in 16MB.",
+    "386": "80386+: Base is 32-bit (B7:B4:B3:B2), limit is 20-bit (B6[3:0]:B1:B0). G=1 multiplies the limit by 4KB and appends FFF (1B–1MB if G=0, 4KB–4GB if G=1). D selects 16 vs 32-bit ops. Paging is a later 80386 step.",
+  },
   accessBitsTitle: "Access rights byte bits",
+  flagsBitsTitle: "80386+ flag byte (B6)",
 });
 
 export const pagingPane = Object.freeze({

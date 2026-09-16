@@ -40,7 +40,7 @@
 </Card>
 
 {#if view === "diff"}
-  <div class={tw.grid2}>
+  <div class={tw.grid3}>
     {#each modeComparison.cards as card (card.id)}
       <Card title={card.title}>
         <div class={tw.instr}>{card.subtitle}</div>
@@ -65,13 +65,14 @@
         <div class={tw.diffLine}>
           <div class="{tw.diffCell} bg-raised font-sans font-semibold text-ink-dim study:bg-transparent study:font-normal">{row[0]}</div>
           <div class="{tw.diffCell} {tw.minus}">{row[1]}</div>
-          <div class="{tw.diffCell} {tw.plus}">{row[2]}</div>
+          <div class={tw.diffCell}>{row[2]}</div>
+          <div class="{tw.diffCell} {tw.plus}">{row[3]}</div>
         </div>
       {/each}
     </div>
   </Card>
 {:else if view === "flow"}
-  <div class={tw.grid2}>
+  <div class={tw.grid3}>
     {#each modeComparison.flows as flow (flow.title)}
       <Card title={flow.title}>
         <div class={tw.flowStack}>
@@ -129,11 +130,12 @@
       <div class={tw.examQ}>{modeComparison.exam.question}</div>
       <div class={tw.examA}>
         <b>{modeComparison.exam.realLabel}</b> {modeComparison.exam.real}<br /><br />
-        <b>{modeComparison.exam.protectedLabel}</b> {modeComparison.exam.protected}
+        <b>{modeComparison.exam.protectedLabel}</b> {modeComparison.exam.protected}<br /><br />
+        <b>{modeComparison.exam.extraLabel}</b> {modeComparison.exam.extra}
       </div>
     </div>
     <PaneHint>
-      {modeComparison.exam.hookPrefix} <b>{modeComparison.exam.hookReal}</b> · <b>{modeComparison.exam.hookProtected}</b>
+      {modeComparison.exam.hookPrefix} <b>{modeComparison.exam.hookReal}</b> · <b>{modeComparison.exam.hookProtected}</b> · <b>{modeComparison.exam.hookExtra}</b>
     </PaneHint>
   </Card>
 {/if}

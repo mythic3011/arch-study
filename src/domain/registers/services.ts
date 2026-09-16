@@ -66,6 +66,12 @@ export interface RegistersDomainCatalog {
     readonly compareProtectedNote: string;
     readonly compareNext: string;
     readonly compareNextNote: string;
+    readonly compare286: string;
+    readonly compare286Note: string;
+    readonly compare386: string;
+    readonly compare386Note: string;
+    readonly comparePaging: string;
+    readonly comparePagingNote: string;
   };
 }
 
@@ -269,7 +275,9 @@ export class RegistersMediator {
         { label: text.compareInput, value: `${formatHex(segment)}H : ${formatHex(offset)}H`, tone: "accent", note: text.compareInputNote },
         { label: text.compareReal, value: `segment=${formatHex(segment)}H → base=${formatHex(realBase, 5)}H → physical=${formatHex(realPhysical, 5)}H`, tone: "ok", note: text.compareRealNote },
         { label: text.compareProtected, value: `selector=${formatHex(segment)}H → index=${index}, TI=${ti}, RPL=${rpl}`, tone: "warn", note: text.compareProtectedNote },
-        { label: text.compareNext, value: `${table}[${index}] → descriptor → base/limit/access-right checks`, tone: "accent", note: text.compareNextNote },
+        { label: text.compare286, value: `${table}[${index}] → 24-bit base + 16-bit limit (max 64KB), no paging`, tone: "accent", note: text.compare286Note },
+        { label: text.compare386, value: `${table}[${index}] → 32-bit base + 20-bit limit; G scales by 4KB`, tone: "ok", note: text.compare386Note },
+        { label: text.comparePaging, value: `linear → dir(10) | page(10) | offset(12) if CR0.PG=1`, tone: "ok", note: text.comparePagingNote },
       ],
     };
   }
