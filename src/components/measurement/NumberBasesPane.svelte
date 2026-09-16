@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tw } from "@lib/ui/tw";
+
   import { numberBases } from "@lib/registries/measurement";
   import { MeasurementService } from "@domain/measurement/services";
   import StepList from "@lib/ui/StepList.svelte";
@@ -50,15 +52,15 @@
   }
 </script>
 
-<div class="grid2">
-  <div class="card">
-    <div class="card-title">Input</div>
-    <div class="row2">
-      <div class="field">
+<div class={tw.grid2}>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>Input</div>
+    <div class={tw.row2}>
+      <div class={tw.field}>
         <label for="base-value">Value</label>
         <input id="base-value" placeholder="FF" bind:value oninput={convert} />
       </div>
-      <div class="field">
+      <div class={tw.field}>
         <label for="base-radix">Base</label>
         <select id="base-radix" bind:value={base} onchange={convert}>
           {#each numberBases as option (option.id)}
@@ -67,18 +69,18 @@
         </select>
       </div>
     </div>
-    <div class="btn-row"><button class="btn primary" onclick={convert}>Convert</button></div>
-    {#if error}<div class="err">{error}</div>{/if}
+    <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={convert}>Convert</button></div>
+    {#if error}<div class={tw.err}>{error}</div>{/if}
   </div>
 
-  <div class="card">
-    <div class="card-title">All representations</div>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>All representations</div>
     {#if output && !("error" in output)}
-      <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="flex flex-col gap-1.5">
         {#each output.representations as representation (representation.label)}
-          <div style="display:flex;justify-content:space-between;padding:4px 8px;background:var(--bg3);border-radius:4px;border:1px solid var(--border)">
-            <span style="color:var(--text3);font-size:12px">{representation.label}</span>
-            <span style="font-family:var(--mono);font-size:13px;font-weight:600;color:var(--text)">{representation.value}</span>
+          <div class="flex justify-between rounded border border-line bg-raised px-2 py-1">
+            <span class="text-xs text-ink-dim">{representation.label}</span>
+            <span class="font-mono text-[13px] font-semibold text-ink">{representation.value}</span>
           </div>
         {/each}
       </div>
@@ -86,13 +88,13 @@
   </div>
 </div>
 
-<div class="card" style="margin-top:1rem">
-  <div class="card-title">Step-by-step + bit visual</div>
+<div class={tw.card}>
+  <div class={tw.cardTitle}>Step-by-step + bit visual</div>
   {#if output && !("error" in output)}
     <StepList steps={output.steps} />
     {#if bitField}
-      <div style="margin-top:.5rem">
-        <div style="font-size:11px;color:var(--text3);margin-bottom:4px">Bit visual — nibble groups</div>
+      <div class="mt-2">
+        <div class="mb-1 text-[11px] text-ink-dim">Bit visual — nibble groups</div>
         <BitField field={bitField} />
       </div>
     {/if}

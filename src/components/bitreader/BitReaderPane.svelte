@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tw } from "@lib/ui/tw";
+
   import { BitReaderService, type BitReaderResult } from "@domain/bitreader/service";
   import {
     bitReaderRegistry,
@@ -41,17 +43,17 @@
   });
 </script>
 
-<div class="grid2">
-  <div class="card">
-    <div class="card-title">{copy.title}</div>
+<div class={tw.grid2}>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>{copy.title}</div>
 
-    <div class="field">
+    <div class={tw.field}>
       <label for="brInput">{copy.binaryLabel}</label>
       <input id="brInput" bind:value={binary} inputmode="numeric" placeholder={copy.binaryPlaceholder} />
     </div>
 
-    <div class="row2">
-      <div class="field">
+    <div class={tw.row2}>
+      <div class={tw.field}>
         <label for="brGroup">{copy.groupSizeLabel}</label>
         <select id="brGroup" bind:value={groupSize}>
           {#each bitReaderRegistry.groupSizes as option (option.value)}
@@ -59,7 +61,7 @@
           {/each}
         </select>
       </div>
-      <div class="field">
+      <div class={tw.field}>
         <label for="brDir">{copy.numberingLabel}</label>
         <select id="brDir" bind:value={numberingMode}>
           {#each bitReaderRegistry.numberingModes as option (option.value)}
@@ -69,73 +71,73 @@
       </div>
     </div>
 
-    <div class="btn-row">
-      <button class="btn primary" onclick={makeReadable}>{copy.submitLabel}</button>
-      <button class="btn" onclick={() => loadExample("16")}>{copy.example16Label}</button>
-      <button class="btn" onclick={() => loadExample("32")}>{copy.example32Label}</button>
+    <div class={tw.btnRow}>
+      <button class="{tw.btn} {tw.btnPrimary}" onclick={makeReadable}>{copy.submitLabel}</button>
+      <button class={tw.btn} onclick={() => loadExample("16")}>{copy.example16Label}</button>
+      <button class={tw.btn} onclick={() => loadExample("32")}>{copy.example32Label}</button>
     </div>
 
-    {#if error}<div class="err">{error}</div>{/if}
+    {#if error}<div class={tw.err}>{error}</div>{/if}
 
-    <div class="hint">
+    <div class={tw.hint}>
       {copy.hintLead}
       {copy.hintBeforeEmphasis}<b>{copy.hintEmphasis}</b>{copy.hintAfterEmphasis}
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-title">{copy.outputTitle}</div>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>{copy.outputTitle}</div>
     {#if output}
-      <div class="step done">
-        <div class="step-l">{copy.unreadableLabel}</div>
-        <div class="step-v bad">{output.raw}</div>
-        <div class="step-note">{copy.continuousNote}</div>
+      <div class={tw.step}>
+        <div class={tw.stepL}>{copy.unreadableLabel}</div>
+        <div class="{tw.stepV} text-bad-ink">{output.raw}</div>
+        <div class={tw.stepNote}>{copy.continuousNote}</div>
       </div>
-      <div class="step done">
-        <div class="step-l">{copy.readableLabel}</div>
-        <div class="binary-spaced">{output.grouped}</div>
-        <div class="step-note">{output.groupedNote}</div>
+      <div class={tw.step}>
+        <div class={tw.stepL}>{copy.readableLabel}</div>
+        <div class={tw.binarySpaced}>{output.grouped}</div>
+        <div class={tw.stepNote}>{output.groupedNote}</div>
       </div>
-      <div class="binary-group-row">
+      <div class={tw.binaryRow}>
         {#each output.groups as group, index (`${group.bits}-${index}`)}
-          <div class="binary-group">
-            <div class="bits4">{group.bits}</div>
-            {#if group.hexadecimal}<div class="hex1">{bitReaderRegistry.templates.hexGroup(group.hexadecimal)}</div>{/if}
-            <div class="idx">{group.positionLabel}</div>
+          <div class={tw.binaryGroup}>
+            <div class="font-mono text-base font-bold tracking-[0.12em]">{group.bits}</div>
+            {#if group.hexadecimal}<div class="mt-0.5 font-mono text-xs text-ok-ink">{bitReaderRegistry.templates.hexGroup(group.hexadecimal)}</div>{/if}
+            <div class="mt-0.5 text-[9px] text-ink-dim">{group.positionLabel}</div>
           </div>
         {/each}
       </div>
-      <div class="summary-grid">
-        <div class="metric"><div class="metric-l">{copy.widthLabel}</div><div class="metric-v">{output.width}</div></div>
-        <div class="metric"><div class="metric-l">{copy.hexLabel}</div><div class="metric-v">{output.hexadecimal}</div></div>
-        <div class="metric"><div class="metric-l">{copy.decimalLabel}</div><div class="metric-v">{output.decimal}</div></div>
+      <div class={tw.summaryGrid}>
+        <div class={tw.metric}><div class={tw.metricL}>{copy.widthLabel}</div><div class={tw.metricV}>{output.width}</div></div>
+        <div class={tw.metric}><div class={tw.metricL}>{copy.hexLabel}</div><div class={tw.metricV}>{output.hexadecimal}</div></div>
+        <div class={tw.metric}><div class={tw.metricL}>{copy.decimalLabel}</div><div class={tw.metricV}>{output.decimal}</div></div>
       </div>
-      <div class="hint" style="margin-top:.75rem">
-        {copy.byteViewLabel} <span style="font-family:var(--mono)">{output.bytes}</span><br />
+      <div class={tw.hint}>
+        {copy.byteViewLabel} <span class="font-mono">{output.bytes}</span><br />
         {copy.relationshipHint}
       </div>
     {/if}
   </div>
 </div>
 
-<div class="card" style="margin-top:1rem">
-  <div class="card-title">{copy.mappingTitle}</div>
-  <div class="nibble-cheat">
+<div class={tw.card}>
+  <div class={tw.cardTitle}>{copy.mappingTitle}</div>
+  <div class={tw.nibbleCheat}>
     {#each bitReaderRegistry.nibbleMapping as mapping (mapping.binary)}
-      <div><span>{mapping.binary}</span><b>{mapping.hexadecimal}</b></div>
+      <div class={tw.nibbleCell}><span class="font-mono text-[11px] text-ink-muted">{mapping.binary}</span><b class="font-mono text-ok-ink">{mapping.hexadecimal}</b></div>
     {/each}
   </div>
 </div>
 
-<div class="card" style="margin-top:1rem">
-  <div class="card-title">{copy.rulesTitle}</div>
-  <div class="steps">
+<div class={tw.card}>
+  <div class={tw.cardTitle}>{copy.rulesTitle}</div>
+  <div class={tw.steps}>
     {#each bitReaderRegistry.rules as rule, index (rule.id)}
-      <div class="step done">
-        <div class="step-n">{copy.rulePrefix} {index + 1}</div>
-        <div class="step-l">{rule.label}</div>
-        <div class="step-v">{rule.value}</div>
-        <div class="step-note">{rule.note}</div>
+      <div class={tw.step}>
+        <div class={tw.stepN}>{copy.rulePrefix} {index + 1}</div>
+        <div class={tw.stepL}>{rule.label}</div>
+        <div class={tw.stepV}>{rule.value}</div>
+        <div class={tw.stepNote}>{rule.note}</div>
       </div>
     {/each}
   </div>

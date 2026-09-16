@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tw } from "@lib/ui/tw";
+
   import { X86DescriptorsFacade, type CalculationOutput } from "@domain/x86-descriptors/services";
   import { descriptorExample, descriptorPane } from "@lib/registries/x86Descriptors";
   import BitField from "@lib/ui/BitField.svelte";
@@ -29,29 +31,29 @@
   }
 </script>
 
-<div class="card" style="margin-bottom:1rem">
-  <div class="card-title">{descriptorPane.inputTitle}</div>
-  <div class="row3">
-    <div class="field"><label for="s286">{descriptorPane.segmentLabel}</label><input id="s286" placeholder={descriptorPane.segmentPlaceholder} bind:value={segmentRegister} /></div>
-    <div class="field"><label for="d286">{descriptorPane.descriptorLabel}</label><input id="d286" placeholder={descriptorPane.descriptorPlaceholder} bind:value={descriptor} /></div>
-    <div class="field"><label for="o286">{descriptorPane.offsetLabel}</label><input id="o286" placeholder={descriptorPane.offsetPlaceholder} bind:value={offset} /></div>
+<div class="{tw.card} mb-4">
+  <div class={tw.cardTitle}>{descriptorPane.inputTitle}</div>
+  <div class={tw.row3}>
+    <div class={tw.field}><label for="s286">{descriptorPane.segmentLabel}</label><input id="s286" placeholder={descriptorPane.segmentPlaceholder} bind:value={segmentRegister} /></div>
+    <div class={tw.field}><label for="d286">{descriptorPane.descriptorLabel}</label><input id="d286" placeholder={descriptorPane.descriptorPlaceholder} bind:value={descriptor} /></div>
+    <div class={tw.field}><label for="o286">{descriptorPane.offsetLabel}</label><input id="o286" placeholder={descriptorPane.offsetPlaceholder} bind:value={offset} /></div>
   </div>
-  <div class="btn-row">
-    <button class="btn primary" onclick={decode}>{descriptorPane.submitLabel}</button>
-    <button class="btn" onclick={loadExample}>{descriptorPane.exampleLabel}</button>
+  <div class={tw.btnRow}>
+    <button class="{tw.btn} {tw.btnPrimary}" onclick={decode}>{descriptorPane.submitLabel}</button>
+    <button class={tw.btn} onclick={loadExample}>{descriptorPane.exampleLabel}</button>
   </div>
-  {#if error}<div class="err">{error}</div>{/if}
+  {#if error}<div class={tw.err}>{error}</div>{/if}
 </div>
-<div class="card">
-  <div class="card-title">{descriptorPane.resultTitle}</div>
+<div class={tw.card}>
+  <div class={tw.cardTitle}>{descriptorPane.resultTitle}</div>
   {#if output}
     <StepList steps={output.steps} />
     {#each output.bitFields as field, index (index)}
-      <div style="margin-top:.5rem">
-        {#if index === 1}<div style="font-size:11px;color:var(--text3);margin-bottom:4px">{descriptorPane.accessBitsTitle}</div>{/if}
+      <div class="mt-2">
+        {#if index === 1}<div class="mb-1 text-[11px] text-ink-dim">{descriptorPane.accessBitsTitle}</div>{/if}
         <BitField {field} />
       </div>
     {/each}
   {/if}
 </div>
-<div class="hint" style="margin-top:.75rem">{descriptorPane.hint}</div>
+<div class={tw.hint}>{descriptorPane.hint}</div>

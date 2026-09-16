@@ -21,19 +21,19 @@
   };
 </script>
 
-<div class="motion-bits my-1.5 flex flex-nowrap gap-0.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+<div class="my-1.5 flex flex-nowrap gap-0.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
   {#each field.bits as bit, index (index)}
     {@const range = field.ranges.find((item) => index >= item.start && index < item.end)?.className ?? ""}
     <div
-      class="motion-bit flex size-5 shrink-0 items-center justify-center rounded-[3px] border font-mono text-[10px] {rangeClass[range] ?? 'border-line bg-raised text-ink-dim'}"
-      style={`--motion-delay: ${Math.min(index, 16) * 14}ms`}
+      class="animate-bit-in motion-reduce:animate-none flex size-5 shrink-0 items-center justify-center rounded-[3px] border font-mono text-[10px] {rangeClass[range] ?? 'border-line bg-raised text-ink-dim'}"
+      style={`animation-delay: ${Math.min(index, 16) * 14}ms`}
     >
       {bit}
     </div>
   {/each}
 </div>
 {#if field.legends.length > 0}
-  <div class="motion-legend mt-1 flex flex-wrap gap-2">
+  <div class="mt-1 flex flex-wrap gap-2">
     {#each field.legends as legend (legend.className)}
       <div class="flex items-center gap-1 text-[10px] text-ink-muted">
         <div class="size-2.5 rounded-sm {legendClass[legend.className] ?? 'bg-line'}"></div>

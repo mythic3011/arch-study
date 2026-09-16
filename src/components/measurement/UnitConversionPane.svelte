@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tw } from "@lib/ui/tw";
+
   import { storageUnits, measurementHints, type StorageUnit } from "@lib/registries/measurement";
   import { MeasurementService } from "@domain/measurement/services";
   import StepList from "@lib/ui/StepList.svelte";
@@ -20,15 +22,15 @@
   });
 </script>
 
-<div class="grid2">
-  <div class="card">
-    <div class="card-title">Data size conversion</div>
-    <div class="row2">
-      <div class="field">
+<div class={tw.grid2}>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>Data size conversion</div>
+    <div class={tw.row2}>
+      <div class={tw.field}>
         <label for="unit-value">Value</label>
         <input id="unit-value" type="number" min="0" placeholder="1" bind:value oninput={recalculate} />
       </div>
-      <div class="field">
+      <div class={tw.field}>
         <label for="unit-from">From unit</label>
         <select id="unit-from" bind:value={unit} onchange={recalculate}>
           {#each storageUnits as option (option.id)}
@@ -37,17 +39,17 @@
         </select>
       </div>
     </div>
-    <div class="hint">{measurementHints.conversion}</div>
+    <div class={tw.hint}>{measurementHints.conversion}</div>
   </div>
 
-  <div class="card">
-    <div class="card-title">Results</div>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>Results</div>
     {#if output}
-      <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="flex flex-col gap-1.5">
         {#each output.results as result (result.unit)}
-          <div style="display:flex;justify-content:space-between;padding:4px 8px;background:var(--bg3);border-radius:4px;border:1px solid var(--border)">
-            <span style="color:var(--text3);font-size:12px">{result.unit}</span>
-            <span style="font-family:var(--mono);font-size:13px;font-weight:600;color:{result.exact ? 'var(--green-t)' : 'var(--text)'}">{result.display}</span>
+          <div class="flex justify-between rounded border border-line bg-raised px-2 py-1">
+            <span class="text-xs text-ink-dim">{result.unit}</span>
+            <span class="font-mono text-[13px] font-semibold {result.exact ? 'text-ok-ink' : 'text-ink'}">{result.display}</span>
           </div>
         {/each}
       </div>
@@ -55,7 +57,7 @@
   </div>
 </div>
 
-<div class="card" style="margin-top:1rem">
-  <div class="card-title">Step-by-step working</div>
+<div class={tw.card}>
+  <div class={tw.cardTitle}>Step-by-step working</div>
   {#if output}<StepList steps={output.steps} />{/if}
 </div>

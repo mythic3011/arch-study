@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tw } from "@lib/ui/tw";
+
   import { AddressingCommandService, X86MemoryRepository, type AddressingModeId, type AddressingStep } from "@domain/x86-memory/services";
   import { addressingModes, editableRegisters, initialMemory, initialRegisters, memoryRows, registerNames } from "@lib/registries/x86Memory";
   import StepList from "@lib/ui/StepList.svelte";
@@ -35,20 +37,20 @@
   const memoryHighlight = $derived(output?.steps.find((step) => step.memoryAddress !== undefined));
 </script>
 
-<div class="grid2" style="margin-bottom:1rem">
-  <div class="card">
-    <div class="card-title">Registers</div>
-    <div class="reg-grid">
+<div class={tw.grid2}>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>Registers</div>
+    <div class={tw.regGrid}>
       {#each registerNames as name (name)}
-        <div class="reg"><div class="reg-n">{name}</div><div class="reg-v">{formatHex(registers[name])}</div></div>
+        <div class={tw.reg}><div class={tw.regN}>{name}</div><div class={tw.regV}>{formatHex(registers[name])}</div></div>
       {/each}
     </div>
   </div>
-  <div class="card">
-    <div class="card-title">Edit registers</div>
-    <div class="row3">
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>Edit registers</div>
+    <div class={tw.row3}>
       {#each editableRegisters as name (name)}
-        <div class="field">
+        <div class={tw.field}>
           <label for="addr-{name}">{name}</label>
           <input id="addr-{name}" value={formatHex(registers[name])} oninput={(event) => updateRegister(name, event.currentTarget.value)} />
         </div>
@@ -57,45 +59,46 @@
   </div>
 </div>
 
-<div class="card" style="margin-bottom:1rem">
-  <div class="card-title">Addressing mode</div>
-  <div class="mode-row">
+<div class={tw.card}>
+  <div class={tw.cardTitle}>Addressing mode</div>
+  <div class={tw.modeRow}>
     {#each addressingModes as option (option.id)}
-      <button class="mode-btn" class:on={mode === option.id} onclick={() => { mode = option.id as AddressingModeId; run(); }}>{option.label}</button>
+      <button class="{tw.modeBtn} {mode === option.id ? tw.modeBtnOn : ''}" onclick={() => { mode = option.id as AddressingModeId; run(); }}>{option.label}</button>
     {/each}
   </div>
-  <div class="instr-display">{output?.instruction ?? "MOV AX, F231H"}</div>
-  <button class="btn primary" onclick={run}>▶ Run animation</button>
+  <div class={tw.instr}>{output?.instruction ?? "MOV AX, F231H"}</div>
+  <button class="{tw.btn} {tw.btnPrimary}" onclick={run}>▶ Run animation</button>
 </div>
 
-<div class="grid2">
-  <div class="card">
-    <div class="card-title">Steps</div>
+<div class={tw.grid2}>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>Steps</div>
     <StepList steps={animatedSteps} />
     {#if output && resultVisible}
-      <div class="result">
-        <div class="result-l">Result</div>
-        <div class="result-v">{output.result.value}</div>
-        <div class="result-n">{output.result.note}</div>
+      <div class={tw.result}>
+        <div class={tw.resultL}>Result</div>
+        <div class={tw.resultV}>{output.result.value}</div>
+        <div class={tw.resultN}>{output.result.note}</div>
       </div>
     {/if}
   </div>
-  <div class="card">
-    <div class="card-title">Memory — Test 1 table</div>
-    <div class="mem-wrap">
-      <table class="mem">
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>Memory — Test 1 table</div>
+    <div class={tw.scrollX}>
+      <table class={tw.tableMem}>
         <thead>
-          <tr><th>Addr</th><th>+0</th><th>+1</th><th>+2</th><th>+3</th><th>+4</th><th>+5</th><th>+6</th><th>+7</th></tr>
+          <tr><th class={tw.tableMemHead}>Addr</th><th class={tw.tableMemHead}>+0</th><th class={tw.tableMemHead}>+1</th><th class={tw.tableMemHead}>+2</th><th class={tw.tableMemHead}>+3</th><th class={tw.tableMemHead}>+4</th><th class={tw.tableMemHead}>+5</th><th class={tw.tableMemHead}>+6</th><th class={tw.tableMemHead}>+7</th></tr>
         </thead>
         <tbody>
           {#each memoryRows as base (base)}
             <tr>
-              <td class="addr">{formatHex(base, 5)}H</td>
+              <td class="{tw.tableMemCell} bg-raised text-left font-medium text-accent-ink">{formatHex(base, 5)}H</td>
               {#each Array.from({ length: 8 }, (_, offset) => base + offset) as address (address)}
-                <td class:hit={memoryHighlight?.memoryAddress === address}
-                    class:lo={Boolean(memoryHighlight?.word && memoryHighlight.memoryAddress === address - 1)}>
-                  {formatHex(initialMemory[address] ?? 0xff, 2)}
-                </td>
+                <td class="{tw.tableMemCell} {memoryHighlight?.memoryAddress === address
+                  ? 'bg-ok-strong font-bold text-ok-ink'
+                  : memoryHighlight?.word && memoryHighlight.memoryAddress === address - 1
+                    ? 'bg-accent-fill font-bold text-accent-ink'
+                    : ''}">{formatHex(initialMemory[address] ?? 0xff, 2)}</td>
               {/each}
             </tr>
           {/each}

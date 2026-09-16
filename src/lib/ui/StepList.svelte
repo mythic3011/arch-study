@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { StepContract } from "@lib/contracts/presentation";
+  import { tw } from "@lib/ui/tw";
 
   interface Props {
     steps: readonly StepContract[];
@@ -15,19 +16,14 @@
   };
 </script>
 
-<div class="mt-3 flex flex-col gap-1.5">
+<div class={tw.steps}>
   {#each steps as step, index (step.label)}
-    <div
-      class="motion-step step done rounded-r-md border-l-2 border-ok-strong bg-raised py-1.5 pr-3 pl-2.5 break-words"
-      style={`--motion-delay: ${Math.min(index, 6) * 42}ms`}
-    >
-      <div class="text-[10px] uppercase tracking-[0.04em] text-ink-dim">step {index + 1}</div>
-      <div class="mt-px text-[11px] text-ink-muted">{step.label}</div>
-      <div class="mt-0.5 font-mono text-[13px] font-semibold [overflow-wrap:anywhere] {toneClass[step.tone ?? ''] ?? 'text-ink'}">
-        {step.value}
-      </div>
+    <div class="{tw.step} animate-step-in motion-reduce:animate-none" style={`animation-delay: ${Math.min(index, 6) * 42}ms`}>
+      <div class={tw.stepN}>step {index + 1}</div>
+      <div class={tw.stepL}>{step.label}</div>
+      <div class="{tw.stepV} {toneClass[step.tone ?? ''] ?? 'text-ink'}">{step.value}</div>
       {#if step.note}
-        <div class="mt-0.5 font-mono text-[11px] text-ink-dim [overflow-wrap:anywhere]">{step.note}</div>
+        <div class={tw.stepNote}>{step.note}</div>
       {/if}
     </div>
   {/each}

@@ -10,9 +10,7 @@
 
 {#if result}
   <div
-    class="motion-result mt-3 rounded-md border px-3.5 py-2.5 {result.tone === 'bad'
-      ? 'border-bad bg-bad'
-      : 'border-ok-strong bg-ok'}"
+    class="animate-result-in motion-reduce:animate-none mt-3 rounded-md border px-3.5 py-2.5 {result.tone === 'bad' ? 'border-bad bg-bad' : 'border-ok-strong bg-ok'}"
   >
     <div class="text-[11px] {result.tone === 'bad' ? 'text-bad-ink' : 'text-ok-ink'}">{result.label}</div>
     <div class="font-mono text-[15px] font-semibold [overflow-wrap:anywhere] {result.tone === 'bad' ? 'text-bad-ink' : 'text-ok-ink'}">

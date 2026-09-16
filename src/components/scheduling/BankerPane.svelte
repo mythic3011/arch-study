@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tw } from "@lib/ui/tw";
+
   import {
     AllocationSafetyStrategy,
     InitiationDenialStrategy,
@@ -87,18 +89,18 @@
   }
 </script>
 
-<div class="card" style="margin-bottom:1rem">
-  <div class="card-title">{bankerRegistry.text.configuration}</div>
-  <div class="row3">
-    <div class="field">
+<div class="{tw.card} mb-4">
+  <div class={tw.cardTitle}>{bankerRegistry.text.configuration}</div>
+  <div class={tw.row3}>
+    <div class={tw.field}>
       <label for="bProc">{bankerRegistry.text.processCount}</label>
       <input id="bProc" type="number" min={bankerRegistry.limits.processMin} max={bankerRegistry.limits.processMax} bind:value={processCount} onchange={rebuildInputs} />
     </div>
-    <div class="field">
+    <div class={tw.field}>
       <label for="bRes">{bankerRegistry.text.resourceCount}</label>
       <input id="bRes" type="number" min={bankerRegistry.limits.resourceMin} max={bankerRegistry.limits.resourceMax} bind:value={resourceCount} onchange={rebuildInputs} />
     </div>
-    <div class="field">
+    <div class={tw.field}>
       <label for="bAlgo">{bankerRegistry.text.algorithm}</label>
       <select id="bAlgo" bind:value={algorithm}>
         {#each bankerRegistry.algorithms as option (option.value)}
@@ -107,82 +109,62 @@
       </select>
     </div>
   </div>
-  <div class="field">
+  <div class={tw.field}>
     <label for="bR">{bankerRegistry.text.resourceVector}</label>
     <input id="bR" bind:value={resourceVector} />
   </div>
-  <div style="margin-top:.75rem">
-    <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="bank-grid bank-header">
+  <div>
+    <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="mb-1 grid gap-1.5 text-[11px] text-ink-dim">
       <div>{bankerRegistry.text.claim}</div>
-      {#each { length: resourceCount } as _, resourceIndex ("resource-header-" + resourceIndex)}<div class="center">R{resourceIndex + 1}</div>{/each}
+      {#each { length: resourceCount } as _, resourceIndex ("resource-header-" + resourceIndex)}<div class="text-center">R{resourceIndex + 1}</div>{/each}
     </div>
     {#each claims as _, processIndex ("claim-row-" + processIndex)}
-      <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="bank-grid">
-        <div class="row-label">P{processIndex + 1}</div>
+      <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="mb-1 grid gap-1.5">
+        <div class="flex items-center text-xs text-ink-muted">P{processIndex + 1}</div>
         {#each { length: resourceCount } as _, resourceIndex ("claim-cell-" + processIndex + "-" + resourceIndex)}
-          <input type="number" min="0" aria-label={`P${processIndex + 1} claim R${resourceIndex + 1}`} bind:value={claims[processIndex][resourceIndex]} />
+          <input type="number" min="0" class="text-center" aria-label={`P${processIndex + 1} claim R${resourceIndex + 1}`} bind:value={claims[processIndex][resourceIndex]} />
         {/each}
       </div>
     {/each}
-    <div class="sep"></div>
-    <div class="bank-header allocation-title">{bankerRegistry.text.allocation}</div>
+    <div class={tw.sep}></div>
+    <div class="mb-1 text-[11px] text-ink-dim">{bankerRegistry.text.allocation}</div>
     {#each allocations as _, processIndex ("allocation-row-" + processIndex)}
-      <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="bank-grid">
-        <div class="row-label">P{processIndex + 1}</div>
+      <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="mb-1 grid gap-1.5">
+        <div class="flex items-center text-xs text-ink-muted">P{processIndex + 1}</div>
         {#each { length: resourceCount } as _, resourceIndex ("allocation-cell-" + processIndex + "-" + resourceIndex)}
-          <input type="number" min="0" aria-label={`P${processIndex + 1} allocation R${resourceIndex + 1}`} bind:value={allocations[processIndex][resourceIndex]} />
+          <input type="number" min="0" class="text-center" aria-label={`P${processIndex + 1} allocation R${resourceIndex + 1}`} bind:value={allocations[processIndex][resourceIndex]} />
         {/each}
       </div>
     {/each}
   </div>
-  <div class="btn-row">
-    <button class="btn primary" onclick={run}>{bankerRegistry.text.run}</button>
-    <button class="btn" onclick={loadExample}>{bankerRegistry.text.loadExample}</button>
+  <div class={tw.btnRow}>
+    <button class="{tw.btn} {tw.btnPrimary}" onclick={run}>{bankerRegistry.text.run}</button>
+    <button class={tw.btn} onclick={loadExample}>{bankerRegistry.text.loadExample}</button>
   </div>
-  <div class="err">{error}</div>
+  <div class={tw.err}>{error}</div>
 </div>
 
-<div class="card">
-  <div class="card-title">{bankerRegistry.text.result}</div>
+<div class={tw.card}>
+  <div class={tw.cardTitle}>{bankerRegistry.text.result}</div>
   {#if formattedAllocation}
-    <div class="card result-card">
-      <div class="card-title">{formattedAllocation.availableTitle}</div>
-      <div class="available">{formattedAllocation.available}</div>
-      <div class="need-title">{formattedAllocation.needTitle}</div>
-      {#each formattedAllocation.needs as need, index (`${index}-${need}`)}<div class="need">{need}</div>{/each}
+    <div class="{tw.card} mb-3">
+      <div class={tw.cardTitle}>{formattedAllocation.availableTitle}</div>
+      <div class="font-mono text-[13px] text-accent-ink">{formattedAllocation.available}</div>
+      <div class="mt-1 text-[11px] text-ink-dim">{formattedAllocation.needTitle}</div>
+      {#each formattedAllocation.needs as need, index (`${index}-${need}`)}<div class="font-mono text-xs text-ink-muted">{need}</div>{/each}
     </div>
-    <div class="state"><span class:green={formattedAllocation.safe} class:red={!formattedAllocation.safe} class="tag">{formattedAllocation.state}</span></div>
-    <div class:safe-summary={formattedAllocation.safe} class:unsafe-summary={!formattedAllocation.safe} class="summary">{formattedAllocation.summary}</div>
-    {#each formattedAllocation.sequences as sequence, index (`${index}-${sequence}`)}<div class="sequence">{sequence}</div>{/each}
+    <div class="mt-1 mb-2"><span class="{tw.tag} {formattedAllocation.safe ? tw.tagOk : tw.tagBad}">{formattedAllocation.state}</span></div>
+    <div class="mt-2 text-xs {formattedAllocation.safe ? 'mb-2 text-ink-muted' : 'text-bad-ink'}">{formattedAllocation.summary}</div>
+    {#each formattedAllocation.sequences as sequence, index (`${index}-${sequence}`)}<div class="py-0.5 font-mono text-[13px] text-ok-ink">{sequence}</div>{/each}
   {:else if formattedInitiation}
-    <div class="card result-card">
-      <div class="card-title">{formattedInitiation.title}</div>
+    <div class="{tw.card} mb-3">
+      <div class={tw.cardTitle}>{formattedInitiation.title}</div>
       {#each formattedInitiation.admissions as admission, index (`${index}-${admission.text}`)}
-        <div class="admission">{admission.text}<span class:green={admission.admitted} class:red={!admission.admitted} class="tag">{admission.status}</span></div>
+        <div class="py-1 font-mono text-[13px]">{admission.text}<span class="{tw.tag} ml-2 {admission.admitted ? tw.tagOk : tw.tagBad}">{admission.status}</span></div>
       {/each}
     </div>
-    <div class="total">{formattedInitiation.total}</div>
-    <div class="state"><span class:green={formattedInitiation.allAdmissible} class:red={!formattedInitiation.allAdmissible} class="tag">{formattedInitiation.status}</span></div>
+    <div class="mt-2 text-xs text-ink-muted">{formattedInitiation.total}</div>
+    <div class="mt-1 mb-2"><span class="{tw.tag} {formattedInitiation.allAdmissible ? tw.tagOk : tw.tagBad}">{formattedInitiation.status}</span></div>
   {/if}
 </div>
 
-<style>
-  .bank-grid { display:grid; gap:6px; margin-bottom:4px; }
-  .bank-grid input { text-align:center; }
-  .bank-header { font-size:11px; color:var(--text3); margin-bottom:.5rem; }
-  .center { text-align:center; }
-  .row-label { font-size:12px; color:var(--text2); display:flex; align-items:center; }
-  .allocation-title { margin-bottom:.25rem; }
-  .result-card { margin-bottom:.75rem; }
-  .available { font-family:var(--mono); font-size:13px; color:var(--acc-t); }
-  .need-title { font-size:11px; color:var(--text3); margin-top:4px; }
-  .need, .sequence { font-family:var(--mono); font-size:13px; }
-  .need { font-size:12px; color:var(--text2); }
-  .sequence { color:var(--green-t); padding:3px 0; }
-  .state { margin-top:4px; margin-bottom:.5rem; }
-  .summary, .total { font-size:12px; color:var(--text2); margin-top:.5rem; }
-  .safe-summary { margin-bottom:.5rem; }
-  .unsafe-summary { color:var(--red-t); }
-  .admission { padding:4px 0; font-family:var(--mono); font-size:13px; }
-  .admission .tag { margin-left:8px; }
-</style>

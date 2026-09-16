@@ -8,6 +8,6 @@
   let { active = false, id, children }: Props = $props();
 </script>
 
-<section class="pane" class:on={active} {id} aria-hidden={!active}>
+<section class={active ? "block animate-pane-in motion-reduce:animate-none" : "hidden"} {id} aria-hidden={!active}>
   {@render children?.()}
 </section>

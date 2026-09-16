@@ -1,4 +1,6 @@
 <script lang="ts">
+  import { tw } from "@lib/ui/tw";
+
   import { AddressingAssessmentService, AddressingQuestionFactory } from "@domain/assessment/addressing";
   import { RandomSource } from "@domain/shared/numbers";
   import type { AddressingMode, AddressingQuestion, AddressingResult } from "@domain/assessment/types";
@@ -39,74 +41,74 @@
   }
 </script>
 
-<div class="card" style="margin-bottom:1rem">
-  <div class="card-title">{ui.title}</div>
-  <div class="hint">{ui.intro}</div>
+<div class="{tw.card} mb-4">
+  <div class={tw.cardTitle}>{ui.title}</div>
+  <div class={tw.hint}>{ui.intro}</div>
 </div>
 
-<div class="grid2">
-  <div class="card">
-    <div class="card-title">{ui.questionTitle}</div>
-    <div class="instr-display">{question?.instruction ?? ui.emptyInstruction}</div>
-    <div class="field">
+<div class={tw.grid2}>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>{ui.questionTitle}</div>
+    <div class={tw.instr}>{question?.instruction ?? ui.emptyInstruction}</div>
+    <div class={tw.field}>
       <label for="assessment-addressing-choice">{ui.choiceLabel}</label>
       <select id="assessment-addressing-choice" bind:value={selectedMode}>
         {#each addressingModeChoices as choice (choice.value)}<option value={choice.value}>{choice.label}</option>{/each}
       </select>
     </div>
-    <div class="btn-row">
-      <button class="btn primary" onclick={generate}>{ui.generate}</button>
-      <button class="btn" onclick={run}>{ui.run}</button>
+    <div class={tw.btnRow}>
+      <button class="{tw.btn} {tw.btnPrimary}" onclick={generate}>{ui.generate}</button>
+      <button class={tw.btn} onclick={run}>{ui.run}</button>
     </div>
-    <div class="sep"></div>
-    <div class="card-title">{ui.cpuTitle}</div>
-    <div class="row2">
-      <div class="field"><label for="assessment-rax">{ui.fields.rax}</label><input id="assessment-rax" bind:value={rax} /></div>
-      <div class="field"><label for="assessment-bx">{ui.fields.bx}</label><input id="assessment-bx" bind:value={bx} /></div>
-      <div class="field"><label for="assessment-di">{ui.fields.di}</label><input id="assessment-di" bind:value={di} /></div>
-      <div class="field"><label for="assessment-ds">{ui.fields.ds}</label><input id="assessment-ds" bind:value={ds} /></div>
+    <div class={tw.sep}></div>
+    <div class={tw.cardTitle}>{ui.cpuTitle}</div>
+    <div class={tw.row2}>
+      <div class={tw.field}><label for="assessment-rax">{ui.fields.rax}</label><input id="assessment-rax" bind:value={rax} /></div>
+      <div class={tw.field}><label for="assessment-bx">{ui.fields.bx}</label><input id="assessment-bx" bind:value={bx} /></div>
+      <div class={tw.field}><label for="assessment-di">{ui.fields.di}</label><input id="assessment-di" bind:value={di} /></div>
+      <div class={tw.field}><label for="assessment-ds">{ui.fields.ds}</label><input id="assessment-ds" bind:value={ds} /></div>
     </div>
-    {#if error}<div class="err">{error}</div>{/if}
+    {#if error}<div class={tw.err}>{error}</div>{/if}
   </div>
 
-  <div class="card">
-    <div class="card-title">{ui.familyTitle}</div>
-    <div class="reg-family">
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>{ui.familyTitle}</div>
+    <div class={tw.regFamily}>
       {#each family.slice(0, 3) as register (register.name)}
-        {#if register.transition}<div class="reg-down">{register.transition}</div>{/if}
-        <div class="reg-layer"><span>{register.name}</span><b>{register.width}</b><small>{register.note}</small></div>
+        {#if register.transition}<div class={tw.regDown}>{register.transition}</div>{/if}
+        <div class={tw.regLayer}><span class="font-mono font-bold">{register.name}</span><b class="font-mono text-[11px] text-ok-ink">{register.width}</b><small class="text-[10px] text-ink-dim">{register.note}</small></div>
       {/each}
-      <div class="reg-split">
+      <div class={tw.regSplit}>
         {#each family.slice(3) as register (register.name)}
-          <div class="reg-layer"><span>{register.name}</span><b>{register.width}</b><small>{register.note}</small></div>
+          <div class={tw.regLayer}><span class="font-mono font-bold">{register.name}</span><b class="font-mono text-[11px] text-ok-ink">{register.width}</b><small class="text-[10px] text-ink-dim">{register.note}</small></div>
         {/each}
       </div>
     </div>
-    <div class="hint">{ui.familyHint}</div>
+    <div class={tw.hint}>{ui.familyHint}</div>
   </div>
 </div>
 
-<div class="grid2" style="margin-top:1rem">
-  <div class="card">
-    <div class="card-title">{ui.mcTitle}</div>
+<div class={tw.grid2}>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>{ui.mcTitle}</div>
     {#if result}
-      <div class="mc-banner {result.grade.tone}">{result.grade.message}</div>
-      <div class="hint">{ui.gradeHint}</div>
+      <div class="{tw.mcBanner} {result.grade.tone === 'ok' ? tw.mcOk : tw.mcBad}">{result.grade.message}</div>
+      <div class={tw.hint}>{ui.gradeHint}</div>
     {/if}
   </div>
-  <div class="card">
-    <div class="card-title">{ui.executionTitle}</div>
+  <div class={tw.card}>
+    <div class={tw.cardTitle}>{ui.executionTitle}</div>
     {#if result}<StepList steps={result.steps} />{/if}
   </div>
 </div>
 
-<div class="card" style="margin-top:1rem">
-  <div class="card-title">{ui.registerTitle}</div>
+<div class={tw.card}>
+  <div class={tw.cardTitle}>{ui.registerTitle}</div>
   {#if result}
-    <div class="instr-display">{ui.raxTransition(result.beforeRax, result.afterRax)}</div>
-    <div class="width-map">
+    <div class={tw.instr}>{ui.raxTransition(result.beforeRax, result.afterRax)}</div>
+    <div class={tw.widthMap}>
       {#each result.registerParts as part (part.name)}
-        <div class="width-cell"><div class="wn">{ui.partName(part.name, part.width)}</div><div class="wv">{ui.valueTransition(part.before, part.after)}</div></div>
+        <div class={tw.widthCell}><div class="text-[10px] text-ink-dim">{ui.partName(part.name, part.width)}</div><div class="font-mono text-xs font-bold">{ui.valueTransition(part.before, part.after)}</div></div>
       {/each}
     </div>
   {/if}

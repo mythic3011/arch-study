@@ -1,22 +1,24 @@
 <script lang="ts">
+  import { tw } from "@lib/ui/tw";
+
   import { hardwareTaxonomy } from "@lib/registries/hardware";
 </script>
 
-<div class="card">
-  <div class="card-title">{hardwareTaxonomy.title}</div>
-  <div class="scroll-x">
-    <table class="data">
+<div class={tw.card}>
+  <div class={tw.cardTitle}>{hardwareTaxonomy.title}</div>
+  <div class={tw.scrollX}>
+    <table class={tw.tableData}>
       <thead>
-        <tr>{#each hardwareTaxonomy.headers as header (header)}<th>{header}</th>{/each}</tr>
+        <tr>{#each hardwareTaxonomy.headers as header (header)}<th class={tw.tableHead}>{header}</th>{/each}</tr>
       </thead>
       <tbody>
         {#each hardwareTaxonomy.rows as row (row.term)}
           <tr>
-            <td>{row.term}</td><td>{row.meaning}</td><td>{row.infrastructureAnalogy}</td><td>{row.example}</td>
+            <td class={tw.tableCell}>{row.term}</td><td class={tw.tableCell}>{row.meaning}</td><td class={tw.tableCell}>{row.infrastructureAnalogy}</td><td class={tw.tableCell}>{row.example}</td>
           </tr>
         {/each}
       </tbody>
     </table>
   </div>
-  <div class="hint">{hardwareTaxonomy.hint}</div>
+  <div class={tw.hint}>{hardwareTaxonomy.hint}</div>
 </div>
