@@ -11,6 +11,8 @@ import type {
   AddressingQuestion,
   AddressingQuestionDefinition,
   AddressingResult,
+  AddressingSource,
+  MemoryOperandForm,
   RegisterPartChange,
 } from "./types";
 
@@ -53,6 +55,36 @@ function hexByBits(value: number, bits: number): string {
   return `${formatHex(value, bits / 4)}H`;
 }
 
+interface OperandValues {
+  readonly immediate8: number;
+  readonly immediate16: number;
+  readonly immediate32: number;
+  readonly displacement: number;
+}
+
+function immediateValue(sourceBits: 8 | 16 | 32, values: OperandValues): number {
+  if (sourceBits === 8) return values.immediate8;
+  if (sourceBits === 16) return values.immediate16;
+  return values.immediate32;
+}
+
+function memoryOperand(form: MemoryOperandForm, displacement: number): string {
+  const disp = hexByBits(displacement, 16);
+  const templates: Record<MemoryOperandForm, string> = {
+    disp: `[${disp}]`,
+    "bx+disp": `[BX + ${disp}]`,
+    "di+disp": `[DI + ${disp}]`,
+    "bx+di": "[BX + DI]",
+  };
+  return templates[form];
+}
+
+function formatOperand(source: AddressingSource, values: OperandValues): string {
+  if (source.type === "immediate") return hexByBits(immediateValue(source.bits, values), source.bits);
+  if (source.type === "register") return source.name;
+  return memoryOperand(source.form, values.displacement);
+}
+
 /** Factory Method: creates a complete randomized Question from a registry definition. */
 export class AddressingQuestionFactory {
   constructor(
@@ -68,24 +100,16 @@ export class AddressingQuestionFactory {
     let immediate16 = this.random.int(0, 0xffff);
     let immediate32 = this.random.int(0, 0xffffffff) >>> 0;
     const displacement = this.random.int(0, 0x1f);
-    if (definition.kind === "overflow8") immediate16 = this.random.int(0x100, 0xffff);
-    if (definition.kind === "overflow16") immediate32 = this.random.int(0x10000, 0xffffff);
+    if (definition.source.type === "immediate" && definition.source.overflow) {
+      if (definition.source.bits === 16) immediate16 = this.random.int(0x100, 0xffff);
+      if (definition.source.bits === 32) immediate32 = this.random.int(0x10000, 0xffffff);
+    }
 
-    const source = definition.sourceTemplate
-      .replace("IMM8", hexByBits(immediate8, 8))
-      .replace("IMM16_BAD", hexByBits(immediate16, 16))
-      .replace("IMM32_BAD", hexByBits(immediate32, 32))
-      .replace("IMM16", hexByBits(immediate16, 16))
-      .replace("IMM32", hexByBits(immediate32, 32))
-      .replace("DISP", hexByBits(displacement, 16));
-
+    const values = { immediate8, immediate16, immediate32, displacement };
     return {
       ...definition,
-      immediate8,
-      immediate16,
-      immediate32,
-      displacement,
-      instruction: `MOV ${definition.destination}, ${source}`,
+      ...values,
+      instruction: `MOV ${definition.destination}, ${formatOperand(definition.source, values)}`,
     };
   }
 }
