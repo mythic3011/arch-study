@@ -48,7 +48,7 @@ export const CACHE_TEXT = {
 export interface CacheFormatStep {
   readonly label: string;
   readonly value: string;
-  readonly tone: "acc" | "ok";
+  readonly tone: "accent" | "ok";
   readonly note: string;
 }
 
@@ -57,13 +57,13 @@ export function cacheFormatSteps(format: AddressFormat): readonly CacheFormatSte
     {
       label: "Block size → byte field",
       value: `log₂(${format.blockSize}) = ${format.byteBits} bits`,
-      tone: "acc",
+      tone: "accent",
       note: "Bits needed to address within a block",
     },
     {
       label: "Cache blocks → set field",
       value: `log₂(${format.cacheBlocks}) = ${format.setBits} bits`,
-      tone: "acc",
+      tone: "accent",
       note: "Bits to select which cache slot",
     },
     {

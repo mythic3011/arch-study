@@ -17,7 +17,7 @@
       {result.value}
     </div>
     {#if result.note}
-      <div class="mt-0.5 font-mono text-[11px] [overflow-wrap:anywhere] {result.tone === 'bad' ? 'text-bad-ink' : 'text-[#81c784]'}">
+      <div class="mt-0.5 font-mono text-[11px] [overflow-wrap:anywhere] {result.tone === 'bad' ? 'text-bad-ink' : 'text-ok-muted'}">
         {result.note}
       </div>
     {/if}

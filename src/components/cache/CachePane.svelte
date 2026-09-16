@@ -108,7 +108,7 @@
             <div class={tw.step}>
               <div class={tw.stepN}>{CACHE_TEXT.stepPrefix} {index + 1}</div>
               <div class={tw.stepL}>{step.label}</div>
-              <div class="{tw.stepV} {step.tone === 'acc' ? 'text-bit-0-ink' : step.tone === 'ok' ? 'text-ok-ink' : 'text-ink'}">{step.value}</div>
+              <div class="{tw.stepV} {step.tone === 'accent' ? 'text-bit-0-ink' : step.tone === 'ok' ? 'text-ok-ink' : 'text-ink'}">{step.value}</div>
               <div class={tw.stepNote}>{step.note}</div>
             </div>
           {/each}

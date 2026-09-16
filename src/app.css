@@ -1,48 +1,49 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surfaces */
-  --color-canvas: #0b0f17;
-  --color-surface: #121826;
-  --color-raised: #1a2234;
-  --color-raised-2: #243049;
-  --color-line: #2d3a55;
-  --color-line-strong: #42567a;
+  /* Surfaces — clearer elevation ladder on cool navy */
+  --color-canvas: #070b14;
+  --color-surface: #0e1524;
+  --color-raised: #162033;
+  --color-raised-2: #1e2b42;
+  --color-line: #2a3954;
+  --color-line-strong: #3f5375;
 
   /* Text */
-  --color-ink: #eef2ff;
-  --color-ink-muted: #a9b4cf;
-  --color-ink-dim: #7d8bab;
+  --color-ink: #eef3ff;
+  --color-ink-muted: #b4bfd8;
+  --color-ink-dim: #8b98b8;
 
-  /* Accent / interactive */
-  --color-accent: #6ea8fe;
-  --color-accent-fill: #1f4fbf;
-  --color-accent-ink: #f5f9ff;
-  --color-accent-soft: #17356f;
+  /* Accent / interactive — one blue family */
+  --color-accent: #7eb6ff;
+  --color-accent-fill: #2a5fd4;
+  --color-accent-ink: #f7faff;
+  --color-accent-soft: #152a58;
 
   /* Status */
-  --color-ok: #123d28;
-  --color-ok-strong: #1f7a45;
+  --color-ok: #0f3324;
+  --color-ok-strong: #24965a;
   --color-ok-ink: #9be7b5;
-  --color-warn: #5a2d08;
-  --color-warn-strong: #c26a12;
+  --color-ok-muted: #6fbf91;
+  --color-warn: #4a280a;
+  --color-warn-strong: #d07a1c;
   --color-warn-ink: #ffd29a;
-  --color-bad: #5c1418;
-  --color-bad-strong: #d6454b;
+  --color-bad: #4e1216;
+  --color-bad-strong: #e04b52;
   --color-bad-ink: #ffb4b7;
 
   /* Bit field legend */
   --color-bit-0: #1a2f73;
-  --color-bit-0-line: #4d79ff;
-  --color-bit-0-ink: #b7ccff;
+  --color-bit-0-line: #5b86ff;
+  --color-bit-0-ink: #c2d4ff;
   --color-bit-1: #13452d;
   --color-bit-1-line: #2f9e5d;
   --color-bit-1-ink: #9be7b5;
   --color-bit-2: #5a2d08;
   --color-bit-2-line: #d98a2b;
   --color-bit-2-ink: #ffd29a;
-  --color-bit-3: #3a1a63;
-  --color-bit-3-line: #9a5bff;
+  --color-bit-3: #2f1a5c;
+  --color-bit-3-line: #8f6cff;
   --color-bit-3-ink: #dfc2ff;
 
   /* Type */
@@ -53,8 +54,8 @@
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --shadow-chip: 0 8px 24px rgba(8, 14, 28, 0.35);
-  --shadow-shell: 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-chip: 0 10px 28px rgba(5, 10, 22, 0.45);
+  --shadow-shell: 0 1px 0 rgba(255, 255, 255, 0.05);
   --ease-study: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-study-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
   --breakpoint-study: 51.25rem;
@@ -97,8 +98,8 @@
     @apply min-h-screen overflow-x-hidden bg-canvas font-sans text-sm text-ink antialiased;
     padding-bottom: env(safe-area-inset-bottom);
     background-image:
-      radial-gradient(1200px 500px at 10% -10%, rgba(110, 168, 254, 0.12), transparent 60%),
-      radial-gradient(900px 420px at 90% 0%, rgba(154, 91, 255, 0.08), transparent 55%);
+      radial-gradient(1100px 480px at 8% -12%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 62%),
+      radial-gradient(800px 380px at 92% 0%, color-mix(in srgb, var(--color-accent-fill) 16%, transparent), transparent 58%);
     background-attachment: fixed;
   }
   ::selection {
@@ -108,7 +109,7 @@
     @apply mb-0.5 block text-[11px] text-ink-muted max-study:mb-1.5 max-study:text-xs;
   }
   input, select, textarea {
-    @apply w-full rounded-md border border-line bg-raised px-2.5 py-1.5 font-mono text-[13px] text-ink shadow-shell outline-none transition duration-150 ease-study placeholder:text-ink-dim/70 focus:border-accent focus:ring-2 focus:ring-accent/25 max-study:min-h-[42px] max-study:rounded-[10px] max-study:px-3 max-study:py-2.5 max-study:text-base;
+    @apply w-full rounded-md border border-line bg-raised px-2.5 py-1.5 font-mono text-[13px] text-ink shadow-shell outline-none transition duration-150 ease-study placeholder:text-ink-dim/80 focus:border-accent focus:bg-raised-2 focus:ring-2 focus:ring-accent/30 max-study:min-h-[42px] max-study:rounded-[10px] max-study:px-3 max-study:py-2.5 max-study:text-base;
   }
   select option {
     @apply bg-raised text-ink;
