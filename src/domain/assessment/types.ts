@@ -1,6 +1,8 @@
 import type { StepContract } from "@lib/contracts/presentation";
+import type { AddressingModeId } from "@domain/shared/addressing-modes";
+import type { MemoryWidthRegister, RegisterFamilyName } from "@domain/shared/register-family";
 
-export type AddressingMode = "immediate" | "register" | "direct" | "based" | "index" | "based-index";
+export type AddressingMode = AddressingModeId;
 
 export type AddressingKind =
   | "imm16"
@@ -47,7 +49,7 @@ export interface AddressingGrade {
 }
 
 export interface RegisterPartChange {
-  readonly name: "EAX" | "AX" | "AH" | "AL";
+  readonly name: Exclude<RegisterFamilyName, "RAX">;
   readonly width: number;
   readonly before: string;
   readonly after: string;
@@ -61,7 +63,7 @@ export interface AddressingResult {
   readonly registerParts: readonly RegisterPartChange[];
 }
 
-export type MemoryRegister = "AL" | "AX" | "EAX" | "RAX";
+export type MemoryRegister = MemoryWidthRegister;
 
 export interface MemoryWidthQuestion {
   readonly register: MemoryRegister;

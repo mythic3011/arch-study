@@ -1,3 +1,4 @@
+import { CACHE_LIMITS } from "@lib/registries/cache";
 import { z } from "zod";
 
 const digits = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
@@ -74,9 +75,9 @@ export const numberVector = numberList("Enter numbers only");
 export const nonNegativeIntMatrix = z.array(z.array(z.coerce.number().int().nonnegative()));
 
 export const cacheParameters = z.object({
-  addressBits: intInRange(4, 32),
-  cacheBlocks: positiveInt,
-  blockSize: positiveInt,
+  addressBits: intInRange(CACHE_LIMITS.addressBits.min, CACHE_LIMITS.addressBits.max),
+  cacheBlocks: z.coerce.number({ error: "Enter a whole number" }).int("Must be a whole number").min(CACHE_LIMITS.cacheBlocks.min, `Must be at least ${CACHE_LIMITS.cacheBlocks.min}`),
+  blockSize: z.coerce.number({ error: "Enter a whole number" }).int("Must be a whole number").min(CACHE_LIMITS.blockSize.min, `Must be at least ${CACHE_LIMITS.blockSize.min}`),
   hitTime: nonNegativeNumber,
   missTime: nonNegativeNumber,
 });

@@ -97,10 +97,3 @@ export class DirectMappedCacheSimulation {
   }
 }
 
-export function parseCacheTrace(value: string): readonly number[] {
-  return value
-    .trim()
-    .split(/[\s,]+/)
-    .map(Number)
-    .filter((entry) => !Number.isNaN(entry));
-}

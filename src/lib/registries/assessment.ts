@@ -1,3 +1,6 @@
+import { ADDRESSING_MODES } from "@domain/shared/addressing-modes";
+import { memoryWidthRegisters, REGISTER_FAMILY } from "@domain/shared/register-family";
+import { demoCpuDefaults } from "@lib/registries/x86Memory";
 import type { ChoiceContract, StepContract } from "@lib/contracts/presentation";
 import { formatHex } from "@domain/shared/numbers";
 import type { AddressingCopy, MemoryExecutionContext } from "@domain/assessment/addressing";
@@ -24,12 +27,7 @@ export const addressingQuestionDefinitions: readonly AddressingQuestionDefinitio
 
 export const addressingModeChoices: readonly ChoiceContract[] = [
   { value: "", label: "— Select —" },
-  { value: "immediate", label: "Immediate" },
-  { value: "register", label: "Register" },
-  { value: "direct", label: "Direct" },
-  { value: "based", label: "Based" },
-  { value: "index", label: "Index" },
-  { value: "based-index", label: "Based-Index" },
+  ...ADDRESSING_MODES.map((mode) => ({ value: mode.id, label: mode.label })),
 ];
 
 const immediateSteps = (
@@ -94,9 +92,9 @@ export const addressingCopy: AddressingCopy = {
   ],
 };
 
-export const memoryWidthStrategies: Readonly<Record<MemoryRegister, { readonly bytes: number }>> = {
-  AL: { bytes: 1 }, AX: { bytes: 2 }, EAX: { bytes: 4 }, RAX: { bytes: 8 },
-};
+export const memoryWidthStrategies: Readonly<Record<MemoryRegister, { readonly bytes: number }>> = Object.freeze(
+  Object.fromEntries(memoryWidthRegisters.map((member) => [member.register, { bytes: member.byteWidth }])) as Record<MemoryRegister, { readonly bytes: number }>,
+);
 
 export const memoryWidthCopy: MemoryWidthCopy = {
   invalidAddress: "Start address must be hex",
@@ -126,15 +124,19 @@ export const assessmentUi = {
     questionTitle: "Random question", emptyInstruction: "Press Generate Question", choiceLabel: "Your addressing mode",
     generate: "Generate Question", run: "Run + Check", cpuTitle: "CPU state",
     fields: { rax: "RAX", bx: "BX", di: "DI", ds: "DS" },
-    defaults: { rax: "1122334455667788", bx: "0006", di: "000C", ds: "2000" },
+    defaults: { ...demoCpuDefaults },
     familyTitle: "Register family — big → small",
-    family: [
-      { name: "RAX", width: "64-bit", note: "full register" },
-      { name: "EAX", width: "32-bit", note: "write clears upper 32 bits in x86-64", transition: "↓ lower 32 bits" },
-      { name: "AX", width: "16-bit", note: "contains AH + AL", transition: "↓ lower 16 bits" },
-      { name: "AH", width: "8-bit", note: "bits 15–8" },
-      { name: "AL", width: "8-bit", note: "bits 7–0" },
-    ],
+    family: REGISTER_FAMILY.filter((member) => member.inFamilyDiagram).map((member) => {
+      const notes: Record<string, { note: string; transition?: string }> = {
+        RAX: { note: "full register" },
+        EAX: { note: "write clears upper 32 bits in x86-64", transition: "↓ lower 32 bits" },
+        AX: { note: "contains AH + AL", transition: "↓ lower 16 bits" },
+        AH: { note: "bits 15–8" },
+        AL: { note: "bits 7–0" },
+      };
+      const copy = notes[member.name];
+      return { name: member.name, width: `${member.widthBits}-bit`, note: copy.note, ...(copy.transition ? { transition: copy.transition } : {}) };
+    }),
     familyHint: "Think Docker partial update: RAX = whole container state. AX/AH/AL update only a slice. EAX is special in x86-64: writing it zeroes the upper half of RAX.",
     mcTitle: "MC result", executionTitle: "Execution trace", registerTitle: "Register result",
     raxTransition: (before: string, after: string) => `RAX: ${before} → ${after}`,
@@ -168,12 +170,14 @@ export const assessmentUi = {
       { label: "Read only one byte", value: "AL = 69H", tone: "ok", note: "No need to read 1868H." },
     ] satisfies readonly StepContract[],
     ruleTitle: "General rule — 8 / 16 / 32 / 64-bit destination",
-    rules: [
-      { register: "AL", width: "8-bit", bytes: "1 byte", range: "read [addr]" },
-      { register: "AX", width: "16-bit", bytes: "2 bytes", range: "read [addr]..[addr+1]" },
-      { register: "EAX", width: "32-bit", bytes: "4 bytes", range: "read [addr]..[addr+3]" },
-      { register: "RAX", width: "64-bit", bytes: "8 bytes", range: "read [addr]..[addr+7]" },
-    ],
+    rules: memoryWidthRegisters.map((member) => ({
+      register: member.register,
+      width: `${member.widthBits}-bit`,
+      bytes: `${member.byteWidth} byte${member.byteWidth > 1 ? "s" : ""}`,
+      range: member.byteWidth === 1
+        ? "read [addr]"
+        : `read [addr]..[addr+${member.byteWidth - 1}]`,
+    })),
     ruleHint: "Networking mental model: destination width is like asking for a packet containing N bytes. If one address stores one byte, the CPU walks through consecutive addresses until it has all N bytes.",
     testerTitle: "Interactive rule tester", registerLabel: "Destination register", addressLabel: "Start address (hex)",
     bytesLabel: "Memory bytes (hex, low → high address)", run: "Run read",

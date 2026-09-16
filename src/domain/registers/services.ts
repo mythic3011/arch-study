@@ -1,6 +1,9 @@
 import type { StepContract } from "@lib/contracts/presentation";
+import { formatHex, normalizeHex, parseHex } from "@domain/shared/numbers";
+import { physicalAddress20, segmentBase } from "@domain/shared/real-mode";
+import type { RegisterFamilyName } from "@domain/shared/register-family";
 
-export type RegisterTarget = "RAX" | "EAX" | "AX" | "AH" | "AL";
+export type RegisterTarget = RegisterFamilyName;
 export type MovPresetId = "axbx" | "aximm" | "aldl";
 
 export interface MovPreset {
@@ -180,8 +183,8 @@ export class RegistersMediator {
     const values = this.parseAddressPair(rawSegment, rawOffset);
     if ("error" in values) return values;
     const { segment, offset } = values;
-    const base = segment * 0x10;
-    const physical = (base + offset) & 0xfffff;
+    const base = segmentBase(segment);
+    const physical = physicalAddress20(segment, offset);
     const text = this.repository.stepText;
     return {
       physical,
@@ -198,8 +201,8 @@ export class RegistersMediator {
     const values = this.parseAddressPair(rawSegment, rawOffset);
     if ("error" in values) return values;
     const { segment, offset } = values;
-    const realBase = segment * 0x10;
-    const realPhysical = (realBase + offset) & 0xfffff;
+    const realBase = segmentBase(segment);
+    const realPhysical = physicalAddress20(segment, offset);
     const index = segment >> 3;
     const ti = (segment >> 2) & 1;
     const rpl = segment & 3;
@@ -222,18 +225,6 @@ export class RegistersMediator {
     if (!/^[0-9a-fA-F]+$/.test(segment) || !/^[0-9a-fA-F]+$/.test(offset)) return { error: this.repository.messages.hexOnly };
     return { segment: parseHex(segment) & 0xffff, offset: parseHex(offset) & 0xffff };
   }
-}
-
-function normalizeHex(value: string): string {
-  return value.replace(/^0x/i, "").replace(/h$/i, "").trim();
-}
-
-function parseHex(value: string): number {
-  return Number.parseInt(normalizeHex(value), 16) || 0;
-}
-
-function formatHex(value: number, width = 4): string {
-  return (value >>> 0).toString(16).toUpperCase().padStart(width, "0");
 }
 
 function formatBigHex(value: bigint, width: number): string {

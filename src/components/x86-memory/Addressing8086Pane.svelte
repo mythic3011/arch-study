@@ -3,7 +3,7 @@
 
   import { AddressingCommandService, X86MemoryRepository, type AddressingModeId, type AddressingStep } from "@domain/x86-memory/services";
   import { parseHex } from "@domain/shared/numbers";
-  import { addressingModes, editableRegisters, initialMemory, initialRegisters, memoryRows, registerNames } from "@lib/registries/x86Memory";
+  import { addressingModes, editableRegisters, immediateDemo, initialMemory, initialRegisters, memoryOffsetHeaders, memoryRows, MEMORY_ROW_STRIDE, registerNames } from "@lib/registries/x86Memory";
   import Field from "@lib/ui/Field.svelte";
   import StepList from "@lib/ui/StepList.svelte";
   import { formatHex } from "@domain/shared/numbers";
@@ -75,7 +75,7 @@
       <button class="{tw.modeBtn} {mode === option.id ? tw.modeBtnOn : ''}" onclick={() => { mode = option.id as AddressingModeId; run(); }}>{option.label}</button>
     {/each}
   </div>
-  <div class={tw.instr}>{output?.instruction ?? "MOV AX, F231H"}</div>
+  <div class={tw.instr}>{output?.instruction ?? immediateDemo.instruction}</div>
   <button class="{tw.btn} {tw.btnPrimary}" onclick={run}>▶ Run animation</button>
 </div>
 
@@ -96,13 +96,13 @@
     <div class={tw.scrollX}>
       <table class={tw.tableMem}>
         <thead>
-          <tr><th class={tw.tableMemHead}>Addr</th><th class={tw.tableMemHead}>+0</th><th class={tw.tableMemHead}>+1</th><th class={tw.tableMemHead}>+2</th><th class={tw.tableMemHead}>+3</th><th class={tw.tableMemHead}>+4</th><th class={tw.tableMemHead}>+5</th><th class={tw.tableMemHead}>+6</th><th class={tw.tableMemHead}>+7</th></tr>
+          <tr><th class={tw.tableMemHead}>Addr</th>{#each memoryOffsetHeaders() as header (header)}<th class={tw.tableMemHead}>{header}</th>{/each}</tr>
         </thead>
         <tbody>
           {#each memoryRows as base (base)}
             <tr>
               <td class="{tw.tableMemCell} bg-raised text-left font-medium text-accent-ink">{formatHex(base, 5)}H</td>
-              {#each Array.from({ length: 8 }, (_, offset) => base + offset) as address (address)}
+              {#each Array.from({ length: MEMORY_ROW_STRIDE }, (_, offset) => base + offset) as address (address)}
                 <td class="{tw.tableMemCell} {memoryHighlight?.memoryAddress === address
                   ? 'bg-ok-strong font-bold text-ok-ink'
                   : memoryHighlight?.word && memoryHighlight.memoryAddress === address - 1

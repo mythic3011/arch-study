@@ -1,3 +1,6 @@
+import { ADDRESSING_MODES, type AddressingModeId } from "@domain/shared/addressing-modes";
+import { formatHex } from "@domain/shared/numbers";
+
 function freezeRecord<T extends Record<string | number, number>>(value: T): Readonly<T> {
   return Object.freeze({ ...value });
 }
@@ -20,8 +23,15 @@ function buildMemoryRows(base: number, rowCount: number, stride: number): readon
   return Object.freeze(Array.from({ length: rowCount }, (_, index) => base + index * stride));
 }
 
-const MEMORY_BASE = 0x20000;
-const MEMORY_ROW_STRIDE = 8;
+export const MEMORY_BASE = 0x20000;
+export const MEMORY_ROW_STRIDE = 8;
+
+export const immediateDemo = Object.freeze({
+  value: 0xf231,
+  hexLabel: "F231H",
+  instruction: "MOV AX, F231H",
+});
+
 
 /** Compact little-endian demo image used by the 8086 addressing lab. */
 const MEMORY_BYTES = Object.freeze([
@@ -56,22 +66,18 @@ export const initialMemory = buildMemoryImage(MEMORY_BASE, MEMORY_BYTES);
 
 export const memoryRows = buildMemoryRows(MEMORY_BASE, MEMORY_BYTES.length / MEMORY_ROW_STRIDE, MEMORY_ROW_STRIDE);
 
-export interface AddressingModeDefinition {
-  readonly id: "immediate" | "register" | "direct" | "based" | "index" | "based-index";
-  readonly label: string;
+export type AddressingModeDefinition = { readonly id: AddressingModeId; readonly label: string };
+
+export const addressingModes: readonly AddressingModeDefinition[] = ADDRESSING_MODES;
+
+export function memoryOffsetHeaders(stride = MEMORY_ROW_STRIDE): readonly string[] {
+  return Object.freeze(Array.from({ length: stride }, (_, offset) => `+${offset}`));
 }
 
-function buildAddressingModes(
-  entries: ReadonlyArray<readonly [AddressingModeDefinition["id"], string]>,
-): readonly AddressingModeDefinition[] {
-  return Object.freeze(entries.map(([id, label]) => ({ id, label })));
-}
-
-export const addressingModes = buildAddressingModes([
-  ["immediate", "Immediate"],
-  ["register", "Register"],
-  ["direct", "Direct"],
-  ["based", "Based"],
-  ["index", "Index"],
-  ["based-index", "Based-Index"],
-]);
+/** Shared demo CPU hex defaults used by addressing MC and related panes. */
+export const demoCpuDefaults = Object.freeze({
+  rax: "1122334455667788",
+  bx: formatHex(initialRegisters.BX),
+  di: formatHex(initialRegisters.DI),
+  ds: formatHex(initialRegisters.DS),
+});

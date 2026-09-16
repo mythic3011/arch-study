@@ -32,7 +32,7 @@ export function isHex(value: string): boolean {
   return /^[0-9a-fA-F]+$/.test(normalizeHex(value));
 }
 
-function normalizeHex(value: string): string {
+export function normalizeHex(value: string): string {
   return value.replace(/^0x/i, "").replace(/h$/i, "").trim();
 }
 

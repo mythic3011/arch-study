@@ -1,9 +1,10 @@
+import { registerFamilyWidths, REGISTER_FAMILY } from "@domain/shared/register-family";
+import { demoCpuDefaults } from "@lib/registries/x86Memory";
 import type { MovPresetId, RegisterTarget, RegistersDomainCatalog } from "@domain/registers/services";
 
-export const registerTargets = Object.freeze([
-  { id: "RAX", label: "RAX" }, { id: "EAX", label: "EAX" }, { id: "AX", label: "AX" },
-  { id: "AH", label: "AH" }, { id: "AL", label: "AL" },
-] satisfies readonly { readonly id: RegisterTarget; readonly label: string }[]);
+export const registerTargets = Object.freeze(
+  REGISTER_FAMILY.map((member) => ({ id: member.name, label: member.name })),
+) satisfies readonly { readonly id: RegisterTarget; readonly label: string }[];
 
 export const movPresets = Object.freeze([
   { id: "axbx", label: "MOV AX, BX", instruction: "MOV AX, BX", destination: "AX", source: "BX" },
@@ -12,7 +13,7 @@ export const movPresets = Object.freeze([
 ] satisfies RegistersDomainCatalog["movPresets"]);
 
 export const registersDomainCatalog: RegistersDomainCatalog = Object.freeze({
-  registerWidths: { RAX: 64, EAX: 32, AX: 16, AH: 8, AL: 8 },
+  registerWidths: registerFamilyWidths,
   maxVisibleAddresses: 16,
   movPresets,
   messages: { hexOnly: "Hex values only", valueDoesNotFit: "New value does not fit", binaryAddress: "Binary address", addressId: "Address ID", pointsTo: "Points to" },
@@ -34,7 +35,7 @@ export const registersDomainCatalog: RegistersDomainCatalog = Object.freeze({
 
 export const registerExplorer = Object.freeze({
   title: "Register explorer — partial update", resultTitle: "Before / after", initialLabel: "RAX initial value (16 hex digits)",
-  targetLabel: "Target", newValueLabel: "New value (hex)", action: "Apply update", initialValue: "1122334455667788",
+  targetLabel: "Target", newValueLabel: "New value (hex)", action: "Apply update", initialValue: demoCpuDefaults.rax,
   initialTarget: "AL" as RegisterTarget, initialNewValue: "FF",
   hint: "Docker mental model: RAX = full container state. AX/AH/AL = update only one layer/field instead of replacing the whole state.",
 });

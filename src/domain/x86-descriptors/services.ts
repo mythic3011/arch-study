@@ -4,7 +4,7 @@ import {
   descriptorTypeDescriptions,
   x86DescriptorMessages,
 } from "@lib/registries/x86Descriptors";
-import { formatBinary, formatHex, isHex, parseHex } from "@domain/shared/numbers";
+import { formatBinary, formatHex, isHex, normalizeHex, parseHex } from "@domain/shared/numbers";
 
 export interface DescriptorInput {
   readonly segmentRegister: string;
@@ -25,10 +25,6 @@ export interface CalculationOutput {
 }
 
 export type CalculationResult = CalculationOutput | { readonly error: string };
-
-function normalizeHex(value: string): string {
-  return value.replace(/h$/i, "").trim();
-}
 
 function descriptorHex(value: string): string {
   return value.replace(/\s/g, "");

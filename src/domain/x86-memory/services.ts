@@ -1,9 +1,15 @@
-import { initialMemory, initialRegisters } from "@lib/registries/x86Memory";
 import { formatHex } from "@domain/shared/numbers";
+import { combineLittleEndianWord } from "@domain/shared/little-endian";
+import { segmentBase } from "@domain/shared/real-mode";
+import type { AddressingModeId } from "@domain/shared/addressing-modes";
 import type { StepContract } from "@lib/contracts/presentation";
+import {
+  immediateDemo,
+  initialMemory,
+  initialRegisters,
+} from "@lib/registries/x86Memory";
 
-export type AddressingModeId =
-  | "immediate" | "register" | "direct" | "based" | "index" | "based-index";
+export type { AddressingModeId } from "@domain/shared/addressing-modes";
 
 export interface AddressingStep extends StepContract {
   readonly memoryAddress?: number;
@@ -32,7 +38,7 @@ export class X86MemoryRepository {
   setRegister(name: string, value: number): void { this.registers[name] = value; }
   getRegisters(): Readonly<Record<string, number>> { return { ...this.registers }; }
   readByte(address: number): number { return this.memory[address] ?? 0xff; }
-  readWord(address: number): number { return this.readByte(address) | (this.readByte(address + 1) << 8); }
+  readWord(address: number): number { return combineLittleEndianWord(this.readByte(address), this.readByte(address + 1)); }
 }
 
 /**
@@ -45,18 +51,19 @@ export class AddressingCommandService {
   execute(mode: AddressingModeId): AddressingResult {
     const r = this.repository;
     const ds = r.getRegister("DS");
-    const base = ds * 0x10;
+    const base = segmentBase(ds);
 
     switch (mode) {
       case "immediate": {
+        const hex = immediateDemo.hexLabel;
         const steps: AddressingStep[] = [
-          { label: "Instruction", value: "MOV AX, F231H", note: "Value encoded directly in instruction — no memory access" },
+          { label: "Instruction", value: immediateDemo.instruction, note: "Value encoded directly in instruction — no memory access" },
           { label: "Operand type", value: "Immediate literal", tone: "accent", note: "EA calculation not required" },
-          { label: "Value to load", value: "F231H", tone: "accent", note: "Literal goes straight to destination register" },
-          { label: "AX ← F231H", value: "F231H", tone: "ok", note: "Register updated" },
+          { label: "Value to load", value: hex, tone: "accent", note: "Literal goes straight to destination register" },
+          { label: `AX ← ${hex}`, value: hex, tone: "ok", note: "Register updated" },
         ];
-        r.setRegister("AX", 0xf231);
-        return { instruction: "MOV AX, F231H", steps, result: { value: "AX = F231H", note: "Immediate — fastest mode, no memory access" } };
+        r.setRegister("AX", immediateDemo.value);
+        return { instruction: immediateDemo.instruction, steps, result: { value: `AX = ${hex}`, note: "Immediate — fastest mode, no memory access" } };
       }
       case "register": {
         const bx = r.getRegister("BX");

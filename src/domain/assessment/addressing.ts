@@ -1,5 +1,8 @@
 import type { StepContract } from "@lib/contracts/presentation";
 import { formatHex, parseHex, RandomSource } from "@domain/shared/numbers";
+import { combineLittleEndianWord } from "@domain/shared/little-endian";
+import { physicalAddress20 } from "@domain/shared/real-mode";
+import { registerPartSlices } from "@domain/shared/register-family";
 import type {
   AddressingAnswer,
   AddressingGrade,
@@ -103,10 +106,10 @@ class MemoryStrategy implements AddressingStrategy {
 
   execute(context: ExecutionContext, copy: AddressingCopy): ExecutionOutcome {
     const { effectiveAddress, bytes } = this.address(context);
-    const physicalAddress = (context.ds * 0x10 + effectiveAddress) & 0xfffff;
+    const physicalAddress = physicalAddress20(context.ds, effectiveAddress);
     const low = physicalAddress & 0xff;
     const high = (physicalAddress >>> 8) & 0xff;
-    const value = bytes === 1 ? low : low | (high << 8);
+    const value = bytes === 1 ? low : combineLittleEndianWord(low, high);
     const mask = bytes === 1 ? ~0xffn : ~0xffffn;
     const details = { ...context, effectiveAddress, physicalAddress, bytes, value };
     return { after: (context.before & mask) | BigInt(value), steps: copy.memorySteps(details) };
@@ -170,16 +173,11 @@ export class AddressingAssessmentService {
   }
 
   private parts(before: bigint, after: bigint): readonly RegisterPartChange[] {
-    return [
-      { name: "EAX", width: 32, mask: 0xffffffffn, shift: 0n, digits: 8 },
-      { name: "AX", width: 16, mask: 0xffffn, shift: 0n, digits: 4 },
-      { name: "AH", width: 8, mask: 0xffn, shift: 8n, digits: 2 },
-      { name: "AL", width: 8, mask: 0xffn, shift: 0n, digits: 2 },
-    ].map(({ name, width, mask, shift, digits }) => ({
-      name: name as RegisterPartChange["name"],
-      width,
-      before: formatHex(Number((before >> shift) & mask), digits),
-      after: formatHex(Number((after >> shift) & mask), digits),
+    return registerPartSlices.map((slice) => ({
+      name: slice.name as RegisterPartChange["name"],
+      width: slice.widthBits,
+      before: formatHex(Number((before >> slice.shift) & slice.mask), slice.digits),
+      after: formatHex(Number((after >> slice.shift) & slice.mask), slice.digits),
     }));
   }
 }

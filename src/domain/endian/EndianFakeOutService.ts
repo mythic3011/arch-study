@@ -1,4 +1,5 @@
 import { RandomSource } from "@domain/shared/numbers";
+import { combineLittleEndianWord } from "@domain/shared/little-endian";
 
 export interface EndianQuestionContext {
   readonly lowByte: number;
@@ -59,7 +60,7 @@ export class EndianFakeOutService {
     const lowByte = this.random.int(this.ranges.byteMin, this.ranges.byteMax);
     const highByte = this.random.int(this.ranges.byteMin, this.ranges.byteMax);
     const address = this.random.int(this.ranges.addressMin, this.ranges.addressMax);
-    const product = strategy.create({ lowByte, highByte, address, value: (highByte << 8) | lowByte });
+    const product = strategy.create({ lowByte, highByte, address, value: combineLittleEndianWord(lowByte, highByte) });
 
     return { ...product, kind: strategy.kind, options: this.shuffle(product.options) };
   }
