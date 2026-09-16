@@ -1,5 +1,5 @@
 import { initialMemory, initialRegisters } from "@lib/registries/x86Memory";
-import { formatHex } from "../shared/numbers";
+import { formatHex } from "@domain/shared/numbers";
 import type { StepContract } from "@lib/contracts/presentation";
 
 export type AddressingModeId =

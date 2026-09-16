@@ -49,9 +49,9 @@
   </div>
   <div class="task-table">
     <div class="task-row task-header">
-      {#each realTimeRegistry.headings as heading}<div>{heading}</div>{/each}
+      {#each realTimeRegistry.headings as heading (heading)}<div>{heading}</div>{/each}
     </div>
-    {#each tasks as _, index}
+    {#each tasks as _, index ("task-" + index)}
       <div class="task-row">
         <div class="task-label">T{index + 1}</div>
         <input type="number" min={realTimeRegistry.limits.valueMin} aria-label={`T${index + 1} period`} bind:value={tasks[index].period} />

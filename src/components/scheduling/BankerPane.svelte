@@ -114,22 +114,22 @@
   <div style="margin-top:.75rem">
     <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="bank-grid bank-header">
       <div>{bankerRegistry.text.claim}</div>
-      {#each { length: resourceCount } as _, resourceIndex}<div class="center">R{resourceIndex + 1}</div>{/each}
+      {#each { length: resourceCount } as _, resourceIndex ("resource-header-" + resourceIndex)}<div class="center">R{resourceIndex + 1}</div>{/each}
     </div>
-    {#each claims as _, processIndex}
+    {#each claims as _, processIndex ("claim-row-" + processIndex)}
       <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="bank-grid">
         <div class="row-label">P{processIndex + 1}</div>
-        {#each { length: resourceCount } as _, resourceIndex}
+        {#each { length: resourceCount } as _, resourceIndex ("claim-cell-" + processIndex + "-" + resourceIndex)}
           <input type="number" min="0" aria-label={`P${processIndex + 1} claim R${resourceIndex + 1}`} bind:value={claims[processIndex][resourceIndex]} />
         {/each}
       </div>
     {/each}
     <div class="sep"></div>
     <div class="bank-header allocation-title">{bankerRegistry.text.allocation}</div>
-    {#each allocations as _, processIndex}
+    {#each allocations as _, processIndex ("allocation-row-" + processIndex)}
       <div style:grid-template-columns={`repeat(${Math.min(resourceCount + 1, 7)}, 1fr)`} class="bank-grid">
         <div class="row-label">P{processIndex + 1}</div>
-        {#each { length: resourceCount } as _, resourceIndex}
+        {#each { length: resourceCount } as _, resourceIndex ("allocation-cell-" + processIndex + "-" + resourceIndex)}
           <input type="number" min="0" aria-label={`P${processIndex + 1} allocation R${resourceIndex + 1}`} bind:value={allocations[processIndex][resourceIndex]} />
         {/each}
       </div>
@@ -149,15 +149,15 @@
       <div class="card-title">{formattedAllocation.availableTitle}</div>
       <div class="available">{formattedAllocation.available}</div>
       <div class="need-title">{formattedAllocation.needTitle}</div>
-      {#each formattedAllocation.needs as need}<div class="need">{need}</div>{/each}
+      {#each formattedAllocation.needs as need, index (`${index}-${need}`)}<div class="need">{need}</div>{/each}
     </div>
     <div class="state"><span class:green={formattedAllocation.safe} class:red={!formattedAllocation.safe} class="tag">{formattedAllocation.state}</span></div>
     <div class:safe-summary={formattedAllocation.safe} class:unsafe-summary={!formattedAllocation.safe} class="summary">{formattedAllocation.summary}</div>
-    {#each formattedAllocation.sequences as sequence}<div class="sequence">{sequence}</div>{/each}
+    {#each formattedAllocation.sequences as sequence, index (`${index}-${sequence}`)}<div class="sequence">{sequence}</div>{/each}
   {:else if formattedInitiation}
     <div class="card result-card">
       <div class="card-title">{formattedInitiation.title}</div>
-      {#each formattedInitiation.admissions as admission}
+      {#each formattedInitiation.admissions as admission, index (`${index}-${admission.text}`)}
         <div class="admission">{admission.text}<span class:green={admission.admitted} class:red={!admission.admitted} class="tag">{admission.status}</span></div>
       {/each}
     </div>

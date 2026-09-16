@@ -1,13 +1,12 @@
 <script lang="ts">
   import { AddressingCommandService, X86MemoryRepository, type AddressingModeId, type AddressingStep } from "@domain/x86-memory/services";
-  import { addressingModes, initialMemory, initialRegisters, memoryRows, registerNames } from "@lib/registries/x86Memory";
+  import { addressingModes, editableRegisters, initialMemory, initialRegisters, memoryRows, registerNames } from "@lib/registries/x86Memory";
   import StepList from "@lib/ui/StepList.svelte";
   import { formatHex } from "@domain/shared/numbers";
 
   const repository = new X86MemoryRepository();
   const service = new AddressingCommandService(repository);
 
-  const editableRegisters = Object.freeze(["AX", "BX", "DS", "DI", "SI", "BP"] as const);
   let registers = $state({ ...initialRegisters });
   let mode = $state<AddressingModeId>("immediate");
   let output = $state<ReturnType<AddressingCommandService["execute"]> | null>(null);

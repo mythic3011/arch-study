@@ -1,6 +1,6 @@
-import type { ChoiceContract, StepContract } from "../contracts/presentation";
+import type { ChoiceContract, StepContract } from "@lib/contracts/presentation";
 import { formatHex } from "@domain/shared/numbers";
-import type { AddressingCopy, ExecutionContext, MemoryExecutionContext } from "@domain/assessment/addressing";
+import type { AddressingCopy, MemoryExecutionContext } from "@domain/assessment/addressing";
 import type { MemoryWidthCopy } from "@domain/assessment/memory-width";
 import type { AddressingQuestionDefinition, MemoryRegister } from "@domain/assessment/types";
 

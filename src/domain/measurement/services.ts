@@ -4,7 +4,7 @@ import {
   type StorageUnit,
 } from "@lib/registries/measurement";
 import type { StepContract } from "@lib/contracts/presentation";
-import { formatBinary } from "../shared/numbers";
+import { formatBinary } from "@domain/shared/numbers";
 
 export interface UnitConversionResult {
   readonly results: readonly {

@@ -32,15 +32,15 @@
   const bitField = $derived<BitFieldContract | null>(buildBitField(output));
 
   function buildBitField(result: typeof output): BitFieldContract | null {
-    if (!output || "error" in output) return null;
+    if (!result || "error" in result) return null;
     let position = 0;
-    const ranges = output.nibbles.map((nibble) => {
+    const ranges = result.nibbles.map((nibble) => {
       const range = { start: position, end: position + nibble.length, className: position / 4 % 2 === 0 ? "c0" : "c1" };
       position += nibble.length;
       return range;
     });
     return {
-      bits: output.bits,
+      bits: result.bits,
       ranges,
       legends: [
         { className: "c0", label: "nibble (even)" },

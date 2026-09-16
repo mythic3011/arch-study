@@ -1,4 +1,4 @@
-import type { ChoiceContract, StepContract } from "../contracts/presentation";
+import type { ChoiceContract, StepContract } from "@lib/contracts/presentation";
 import type {
   AllocationSafetyResult,
   InitiationDenialResult,

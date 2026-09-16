@@ -1,4 +1,4 @@
-import { RandomSource } from "../shared/numbers";
+import { RandomSource } from "@domain/shared/numbers";
 
 export interface EndianQuestionContext {
   readonly lowByte: number;

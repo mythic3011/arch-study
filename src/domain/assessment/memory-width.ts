@@ -1,5 +1,5 @@
 import type { StepContract } from "@lib/contracts/presentation";
-import { formatHex, isHex, parseHex } from "../shared/numbers";
+import { isHex, parseHex } from "@domain/shared/numbers";
 import type { AssessmentError, MemoryRegister, MemoryWidthAnswer, MemoryWidthQuestion } from "./types";
 
 export interface MemoryWidthCopy {

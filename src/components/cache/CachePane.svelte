@@ -85,7 +85,7 @@
         {#if formatResult && !formatResult.valid}
           <div class="err">{CACHE_TEXT.powerOfTwoError}</div>
         {:else}
-          {#each steps as step, index}
+          {#each steps as step, index (step.label)}
             <div class="step done">
               <div class="step-n">{CACHE_TEXT.stepPrefix} {index + 1}</div>
               <div class="step-l">{step.label}</div>
@@ -120,7 +120,7 @@
             <th>{CACHE_TEXT.tableHeaders[4]}</th><th>{CACHE_TEXT.tableHeaders[5]}</th>
           </tr></thead>
           <tbody>
-            {#each simulationResult.accesses as access}
+            {#each simulationResult.accesses as access, index (`${index}-${access.access}`)}
               <tr>
                 <td>{access.access}</td><td>{access.block}</td><td>{access.slot}</td><td>{access.tag}</td>
                 <td class:hit={access.hit} class:miss={!access.hit}>{access.hit ? CACHE_TEXT.hit : CACHE_TEXT.miss}</td>

@@ -4,7 +4,7 @@ import {
   descriptorTypeDescriptions,
   x86DescriptorMessages,
 } from "@lib/registries/x86Descriptors";
-import { formatBinary, formatHex, isHex, parseHex } from "../shared/numbers";
+import { formatBinary, formatHex, isHex, parseHex } from "@domain/shared/numbers";
 
 export interface DescriptorInput {
   readonly segmentRegister: string;

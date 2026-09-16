@@ -24,12 +24,12 @@
     <div class="sep"></div><div class="card-title">{card.mentalTitle}</div><div class="terminal-box">{card.mental}</div>
   </div>{/each}</div>
   <div class="card" style="margin-top:1rem"><div class="card-title">{modeComparison.diffTitle}</div><div class="diff-table">
-    <div class="diff-head">{#each modeComparison.diffHeaders as header}<div>{header}</div>{/each}</div>
+    <div class="diff-head">{#each modeComparison.diffHeaders as header (header)}<div>{header}</div>{/each}</div>
     {#each modeComparison.diffRows as row (row[0])}<div class="diff-line"><div>{row[0]}</div><div class="minus">{row[1]}</div><div class="plus">{row[2]}</div></div>{/each}
   </div></div>
 {:else if view === "flow"}
   <div class="grid2">{#each modeComparison.flows as flow (flow.title)}<div class="card"><div class="card-title">{flow.title}</div><div class="flow-stack">
-    {#each flow.nodes as node, index}<div class="flow-node {flow.tones[index]}">{node}</div>{#if flow.arrows[index]}<div class="flow-arrow">{flow.arrows[index]}</div>{/if}{/each}
+    {#each flow.nodes as node, index (`${index}-${node}`)}<div class="flow-node {flow.tones[index]}">{node}</div>{#if flow.arrows[index]}<div class="flow-arrow">{flow.arrows[index]}</div>{/if}{/each}
   </div></div>{/each}</div>
   <div class="card" style="margin-top:1rem"><div class="card-title">{modeComparison.compare.title}</div><div class="row2">
     <div class="field"><label for="cmpSeg">{modeComparison.compare.segmentLabel}</label><input id="cmpSeg" bind:value={segment} /></div>

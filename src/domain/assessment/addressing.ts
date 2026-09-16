@@ -1,5 +1,5 @@
 import type { StepContract } from "@lib/contracts/presentation";
-import { formatHex, parseHex, RandomSource } from "../shared/numbers";
+import { formatHex, parseHex, RandomSource } from "@domain/shared/numbers";
 import type {
   AddressingAnswer,
   AddressingGrade,

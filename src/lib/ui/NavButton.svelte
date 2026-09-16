@@ -8,4 +8,13 @@
   let { active = false, label, onclick }: Props = $props();
 </script>
 
-<button class="nav-btn" class:on={active} {onclick}>{label}</button>
+<button
+  type="button"
+  class="nav-btn"
+  class:on={active}
+  aria-pressed={active}
+  aria-current={active ? "page" : undefined}
+  {onclick}
+>
+  {label}
+</button>

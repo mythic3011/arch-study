@@ -6,34 +6,51 @@ export interface UnitDefinition {
   readonly bits: number;
 }
 
-export const storageUnits: readonly UnitDefinition[] = Object.freeze([
+function kibExponentBits(exponent: number): number {
+  return 8 * 1024 ** exponent;
+}
+
+function buildStorageUnits(
+  specs: ReadonlyArray<{ readonly id: StorageUnit; readonly label: string; readonly bits: number }>,
+): readonly UnitDefinition[] {
+  return Object.freeze(specs.map((spec) => ({ ...spec })));
+}
+
+export const storageUnits: readonly UnitDefinition[] = buildStorageUnits([
   { id: "bit", label: "bit", bits: 1 },
   { id: "byte", label: "byte", bits: 8 },
-  { id: "kb", label: "KB (×1024)", bits: 8 * 1024 },
-  { id: "mb", label: "MB (×1024²)", bits: 8 * 1024 ** 2 },
-  { id: "gb", label: "GB (×1024³)", bits: 8 * 1024 ** 3 },
-  { id: "tb", label: "TB (×1024⁴)", bits: 8 * 1024 ** 4 },
+  { id: "kb", label: "KB (×1024)", bits: kibExponentBits(1) },
+  { id: "mb", label: "MB (×1024²)", bits: kibExponentBits(2) },
+  { id: "gb", label: "GB (×1024³)", bits: kibExponentBits(3) },
+  { id: "tb", label: "TB (×1024⁴)", bits: kibExponentBits(4) },
 ]);
 
-export const unitNames: Readonly<Record<StorageUnit, string>> = Object.freeze({
-  bit: "bits",
-  byte: "bytes",
-  kb: "KB",
-  mb: "MB",
-  gb: "GB",
-  tb: "TB",
-});
+export const unitNames: Readonly<Record<StorageUnit, string>> = Object.freeze(
+  Object.fromEntries(
+    storageUnits.map((unit) => {
+      const plural =
+        unit.id === "bit" ? "bits" : unit.id === "byte" ? "bytes" : unit.id.toUpperCase();
+      return [unit.id, plural] as const;
+    }),
+  ) as Record<StorageUnit, string>,
+);
 
 export interface NumberBaseDefinition {
   readonly id: "16" | "10" | "2" | "8";
   readonly label: string;
 }
 
-export const numberBases: readonly NumberBaseDefinition[] = Object.freeze([
-  { id: "16", label: "Hex (base 16)" },
-  { id: "10", label: "Decimal (base 10)" },
-  { id: "2", label: "Binary (base 2)" },
-  { id: "8", label: "Octal (base 8)" },
+function buildNumberBases(
+  entries: ReadonlyArray<readonly [NumberBaseDefinition["id"], string]>,
+): readonly NumberBaseDefinition[] {
+  return Object.freeze(entries.map(([id, label]) => ({ id, label })));
+}
+
+export const numberBases: readonly NumberBaseDefinition[] = buildNumberBases([
+  ["16", "Hex (base 16)"],
+  ["10", "Decimal (base 10)"],
+  ["2", "Binary (base 2)"],
+  ["8", "Octal (base 8)"],
 ]);
 
 export const measurementHints = Object.freeze({

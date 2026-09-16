@@ -1,5 +1,5 @@
 <script lang="ts">
-  import type { StepContract } from "../contracts/presentation";
+  import type { StepContract } from "@lib/contracts/presentation";
 
   interface Props {
     steps: readonly StepContract[];
@@ -10,7 +10,7 @@
 
 <div class="steps">
   {#each steps as step, index (step.label)}
-    <div class="step done">
+    <div class="step motion-step done" style={`--motion-delay: ${Math.min(index, 6) * 42}ms`}>
       <div class="step-n">step {index + 1}</div>
       <div class="step-l">{step.label}</div>
       <div class="step-v {step.tone ?? ""}">{step.value}</div>
