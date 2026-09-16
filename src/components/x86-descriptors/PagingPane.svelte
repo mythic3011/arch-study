@@ -3,7 +3,12 @@
 
   import { X86DescriptorsFacade, type CalculationOutput } from "@domain/x86-descriptors/services";
   import { pagingExample, pagingPane } from "@lib/registries/x86Descriptors";
-  import BitField from "@lib/ui/BitField.svelte";
+  import BitFieldList from "@lib/ui/BitFieldList.svelte";
+  import Card from "@lib/ui/Card.svelte";
+  import ErrorText from "@lib/ui/ErrorText.svelte";
+  import Field from "@lib/ui/Field.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import StepList from "@lib/ui/StepList.svelte";
 
   const facade = new X86DescriptorsFacade();
@@ -33,29 +38,34 @@
   }
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{pagingPane.inputTitle}</div>
+<Card title={pagingPane.inputTitle} class="mb-4">
   <div class={tw.row2}>
-    <div class={tw.field}><label for="lin">{pagingPane.linearLabel}</label><input id="lin" placeholder={pagingPane.linearPlaceholder} bind:value={linearAddress} /></div>
-    <div class={tw.field}><label for="pdb">{pagingPane.directoryBaseLabel}</label><input id="pdb" placeholder={pagingPane.directoryBasePlaceholder} bind:value={pageDirectoryBase} /></div>
+    <Field id="lin" label={pagingPane.linearLabel}>
+      <input id="lin" placeholder={pagingPane.linearPlaceholder} bind:value={linearAddress} />
+    </Field>
+    <Field id="pdb" label={pagingPane.directoryBaseLabel}>
+      <input id="pdb" placeholder={pagingPane.directoryBasePlaceholder} bind:value={pageDirectoryBase} />
+    </Field>
   </div>
   <div class={tw.row2}>
-    <div class={tw.field}><label for="pde">{pagingPane.directoryEntryLabel}</label><input id="pde" placeholder={pagingPane.directoryEntryPlaceholder} bind:value={pageDirectoryEntry} /></div>
-    <div class={tw.field}><label for="pte">{pagingPane.tableEntryLabel}</label><input id="pte" placeholder={pagingPane.tableEntryPlaceholder} bind:value={pageTableEntry} /></div>
+    <Field id="pde" label={pagingPane.directoryEntryLabel}>
+      <input id="pde" placeholder={pagingPane.directoryEntryPlaceholder} bind:value={pageDirectoryEntry} />
+    </Field>
+    <Field id="pte" label={pagingPane.tableEntryLabel}>
+      <input id="pte" placeholder={pagingPane.tableEntryPlaceholder} bind:value={pageTableEntry} />
+    </Field>
   </div>
   <div class={tw.btnRow}>
-    <button class="{tw.btn} {tw.btnPrimary}" onclick={walk}>{pagingPane.submitLabel}</button>
-    <button class={tw.btn} onclick={loadExample}>{pagingPane.exampleLabel}</button>
+    <PrimaryButton label={pagingPane.submitLabel} onclick={walk} />
+    <button type="button" class={tw.btn} onclick={loadExample}>{pagingPane.exampleLabel}</button>
   </div>
-  {#if error}<div class={tw.err}>{error}</div>{/if}
-</div>
-<div class={tw.card}>
-  <div class={tw.cardTitle}>{pagingPane.resultTitle}</div>
+  <ErrorText {error} />
+</Card>
+
+<Card title={pagingPane.resultTitle}>
   {#if output}
     <StepList steps={output.steps} />
-    {#each output.bitFields as field, index (index)}
-      <div style:margin-top={index === 0 ? "0" : ".5rem"}><BitField {field} /></div>
-    {/each}
+    <BitFieldList fields={output.bitFields} />
   {/if}
-</div>
-<div class={tw.hint}>{pagingPane.hint}</div>
+</Card>
+<PaneHint>{pagingPane.hint}</PaneHint>

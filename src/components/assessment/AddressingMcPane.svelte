@@ -5,7 +5,11 @@
   import { RandomSource } from "@domain/shared/numbers";
   import type { AddressingMode, AddressingQuestion, AddressingResult } from "@domain/assessment/types";
   import { addressingCopy, addressingModeChoices, addressingQuestionDefinitions, assessmentUi } from "@lib/registries/assessment";
+  import Card from "@lib/ui/Card.svelte";
+  import ErrorText from "@lib/ui/ErrorText.svelte";
   import Field from "@lib/ui/Field.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import SelectField from "@lib/ui/SelectField.svelte";
   import RegisterLayer from "@lib/ui/RegisterLayer.svelte";
   import StepList from "@lib/ui/StepList.svelte";
   import { hexString, parseWith } from "@lib/validation";
@@ -52,23 +56,18 @@
   }
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{ui.title}</div>
+<Card title={ui.title} class="mb-4">
   <div class={tw.hint}>{ui.intro}</div>
-</div>
+</Card>
 
 <div class={tw.grid2}>
   <div class={tw.card}>
     <div class={tw.cardTitle}>{ui.questionTitle}</div>
     <div class={tw.instr}>{question?.instruction ?? ui.emptyInstruction}</div>
-    <Field id="assessment-addressing-choice" label={ui.choiceLabel}>
-      <select id="assessment-addressing-choice" bind:value={selectedMode}>
-        {#each addressingModeChoices as choice (choice.value)}<option value={choice.value}>{choice.label}</option>{/each}
-      </select>
-    </Field>
+    <SelectField id="assessment-addressing-choice" label={ui.choiceLabel} bind:value={selectedMode} options={addressingModeChoices} />
     <div class={tw.btnRow}>
-      <button class="{tw.btn} {tw.btnPrimary}" onclick={generate}>{ui.generate}</button>
-      <button class={tw.btn} onclick={run}>{ui.run}</button>
+      <PrimaryButton label={ui.generate} onclick={generate} />
+      <button type="button" class={tw.btn} onclick={run}>{ui.run}</button>
     </div>
     <div class={tw.sep}></div>
     <div class={tw.cardTitle}>{ui.cpuTitle}</div>

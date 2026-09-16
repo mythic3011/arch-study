@@ -10,6 +10,8 @@
   } from "@lib/registries/bitreader";
   import Field from "@lib/ui/Field.svelte";
   import Metric from "@lib/ui/Metric.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import SelectField from "@lib/ui/SelectField.svelte";
   import { binaryBits, parseWith } from "@lib/validation";
 
   const service = new BitReaderService();
@@ -61,24 +63,12 @@
     </Field>
 
     <div class={tw.row2}>
-      <Field id="brGroup" label={copy.groupSizeLabel}>
-        <select id="brGroup" bind:value={groupSize}>
-          {#each bitReaderRegistry.groupSizes as option (option.value)}
-            <option value={option.value}>{option.label}</option>
-          {/each}
-        </select>
-      </Field>
-      <Field id="brDir" label={copy.numberingLabel}>
-        <select id="brDir" bind:value={numberingMode}>
-          {#each bitReaderRegistry.numberingModes as option (option.value)}
-            <option value={option.value}>{option.label}</option>
-          {/each}
-        </select>
-      </Field>
+      <SelectField id="brGroup" label={copy.groupSizeLabel} bind:value={groupSize} options={bitReaderRegistry.groupSizes} />
+      <SelectField id="brDir" label={copy.numberingLabel} bind:value={numberingMode} options={bitReaderRegistry.numberingModes} />
     </div>
 
     <div class={tw.btnRow}>
-      <button class="{tw.btn} {tw.btnPrimary}" onclick={makeReadable}>{copy.submitLabel}</button>
+      <PrimaryButton label={copy.submitLabel} onclick={makeReadable} />
       <button class={tw.btn} onclick={() => loadExample("16")}>{copy.example16Label}</button>
       <button class={tw.btn} onclick={() => loadExample("32")}>{copy.example32Label}</button>
     </div>

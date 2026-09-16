@@ -4,6 +4,7 @@
   import { MeasurementService } from "@domain/measurement/services";
   import { measurementHints, storageUnits, type StorageUnit } from "@lib/registries/measurement";
   import Field from "@lib/ui/Field.svelte";
+  import SelectField from "@lib/ui/SelectField.svelte";
   import KvRow from "@lib/ui/KvRow.svelte";
   import StepList from "@lib/ui/StepList.svelte";
   import { parseWith, storageValue } from "@lib/validation";
@@ -40,13 +41,7 @@
       <Field id="unit-value" label="Value" {error}>
         <input id="unit-value" type="number" min="0" placeholder="1" bind:value oninput={recalculate} />
       </Field>
-      <Field id="unit-from" label="From unit">
-        <select id="unit-from" bind:value={unit} onchange={recalculate}>
-          {#each storageUnits as option (option.id)}
-            <option value={option.id}>{option.label}</option>
-          {/each}
-        </select>
-      </Field>
+      <SelectField id="unit-from" label="From unit" bind:value={unit} options={storageUnits} />
     </div>
     <div class={tw.hint}>{measurementHints.conversion}</div>
   </div>

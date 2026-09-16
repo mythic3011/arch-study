@@ -6,6 +6,7 @@
   import { numberBases } from "@lib/registries/measurement";
   import BitField from "@lib/ui/BitField.svelte";
   import Field from "@lib/ui/Field.svelte";
+  import SelectField from "@lib/ui/SelectField.svelte";
   import KvRow from "@lib/ui/KvRow.svelte";
   import StepList from "@lib/ui/StepList.svelte";
   import { digitsForBase, parseWith, radix } from "@lib/validation";
@@ -56,13 +57,7 @@
       <Field id="base-value" label="Value" {error}>
         <input id="base-value" placeholder="FF" bind:value oninput={convert} />
       </Field>
-      <Field id="base-radix" label="Base">
-        <select id="base-radix" bind:value={base} onchange={convert}>
-          {#each numberBases as option (option.id)}
-            <option value={option.id}>{option.label}</option>
-          {/each}
-        </select>
-      </Field>
+      <SelectField id="base-radix" label="Base" bind:value={base} options={numberBases} />
     </div>
     <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={convert}>Convert</button></div>
   </div>

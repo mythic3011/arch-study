@@ -16,6 +16,8 @@
     type BankerAlgorithm,
   } from "@lib/registries/scheduling";
   import Field from "@lib/ui/Field.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import SelectField from "@lib/ui/SelectField.svelte";
   import NumberMatrix from "@lib/ui/NumberMatrix.svelte";
   import { bankerCounts, nonNegativeIntMatrix, numberVector, parseWith } from "@lib/validation";
   import { makeMatrix } from "./banker-matrix";
@@ -116,13 +118,7 @@
     <Field id="bRes" label={bankerRegistry.text.resourceCount}>
       <input id="bRes" type="number" min={bankerRegistry.limits.resourceMin} max={bankerRegistry.limits.resourceMax} bind:value={resourceCount} onchange={rebuildInputs} />
     </Field>
-    <Field id="bAlgo" label={bankerRegistry.text.algorithm}>
-      <select id="bAlgo" bind:value={algorithm}>
-        {#each bankerRegistry.algorithms as option (option.value)}
-          <option value={option.value}>{option.label}</option>
-        {/each}
-      </select>
-    </Field>
+    <SelectField id="bAlgo" label={bankerRegistry.text.algorithm} bind:value={algorithm} options={bankerRegistry.algorithms} />
   </div>
   <Field id="bR" label={bankerRegistry.text.resourceVector} {error}>
     <input id="bR" bind:value={resourceVector} />
@@ -131,7 +127,7 @@
   <div class={tw.sep}></div>
   <NumberMatrix title={bankerRegistry.text.allocation} rowPrefix="P" columnPrefix="R" values={allocations} />
   <div class={tw.btnRow}>
-    <button class="{tw.btn} {tw.btnPrimary}" onclick={run}>{bankerRegistry.text.run}</button>
+    <PrimaryButton label={bankerRegistry.text.run} onclick={run} />
     <button class={tw.btn} onclick={loadExample}>{bankerRegistry.text.loadExample}</button>
   </div>
 </div>

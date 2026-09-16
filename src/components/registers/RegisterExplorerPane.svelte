@@ -1,34 +1,52 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
 
-  import { RegistersMediator, RegistersRepository, type RegisterTarget } from "@domain/registers/services";
-  import { registerExplorer, registerTargets, registersDomainCatalog } from "@lib/registries/registers";
+  import type { RegisterTarget } from "@domain/registers/services";
+  import { registerExplorer, registerTargets } from "@lib/registries/registers";
+  import Card from "@lib/ui/Card.svelte";
+  import ErrorText from "@lib/ui/ErrorText.svelte";
+  import Field from "@lib/ui/Field.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import SelectField from "@lib/ui/SelectField.svelte";
   import StepList from "@lib/ui/StepList.svelte";
+  import { createRegistersMediator } from "./createRegistersMediator";
 
-  const mediator = new RegistersMediator(new RegistersRepository(registersDomainCatalog));
+  const mediator = createRegistersMediator();
   let value = $state(registerExplorer.initialValue);
   let target = $state<RegisterTarget>(registerExplorer.initialTarget);
   let newValue = $state(registerExplorer.initialNewValue);
-  let output = $state<ReturnType<RegistersMediator["updateRegister"]> | null>(null);
+  let output = $state<ReturnType<typeof mediator.updateRegister> | null>(null);
 
-  function applyUpdate(): void { output = mediator.updateRegister(value, target, newValue); }
-  $effect(() => { applyUpdate(); });
+  function applyUpdate(): void {
+    output = mediator.updateRegister(value, target, newValue);
+  }
+
+  $effect(() => {
+    applyUpdate();
+  });
 </script>
 
 <div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{registerExplorer.title}</div>
-    <div class={tw.field}><label for="rxVal">{registerExplorer.initialLabel}</label><input id="rxVal" bind:value /></div>
+  <Card title={registerExplorer.title}>
+    <Field id="rxVal" label={registerExplorer.initialLabel}>
+      <input id="rxVal" bind:value />
+    </Field>
     <div class={tw.row2}>
-      <div class={tw.field}><label for="rxTarget">{registerExplorer.targetLabel}</label><select id="rxTarget" bind:value={target}>{#each registerTargets as option (option.id)}<option value={option.id}>{option.label}</option>{/each}</select></div>
-      <div class={tw.field}><label for="rxNew">{registerExplorer.newValueLabel}</label><input id="rxNew" bind:value={newValue} /></div>
+      <SelectField id="rxTarget" label={registerExplorer.targetLabel} bind:value={target} options={registerTargets} />
+      <Field id="rxNew" label={registerExplorer.newValueLabel}>
+        <input id="rxNew" bind:value={newValue} />
+      </Field>
     </div>
-    <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={applyUpdate}>{registerExplorer.action}</button></div>
-    {#if output && "error" in output}<div class={tw.err}>{output.error}</div>{/if}
-    <div class={tw.hint}>{registerExplorer.hint}</div>
-  </div>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{registerExplorer.resultTitle}</div>
-    {#if output && !("error" in output)}<StepList steps={output.steps} />{/if}
-  </div>
+    <div class={tw.btnRow}>
+      <PrimaryButton label={registerExplorer.action} onclick={applyUpdate} />
+    </div>
+    <ErrorText error={output && "error" in output ? output.error : ""} />
+    <PaneHint>{registerExplorer.hint}</PaneHint>
+  </Card>
+  <Card title={registerExplorer.resultTitle}>
+    {#if output && !("error" in output)}
+      <StepList steps={output.steps} />
+    {/if}
+  </Card>
 </div>

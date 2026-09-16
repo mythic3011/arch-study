@@ -1,27 +1,48 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
 
-  import { RegistersMediator, RegistersRepository } from "@domain/registers/services";
-  import { realModeLab, registersDomainCatalog } from "@lib/registries/registers";
+  import { realModeLab } from "@lib/registries/registers";
+  import Card from "@lib/ui/Card.svelte";
+  import ErrorText from "@lib/ui/ErrorText.svelte";
+  import Field from "@lib/ui/Field.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import StepList from "@lib/ui/StepList.svelte";
+  import { createRegistersMediator } from "./createRegistersMediator";
 
-  const mediator = new RegistersMediator(new RegistersRepository(registersDomainCatalog));
-  let segment = $state(realModeLab.initialSegment); let offset = $state(realModeLab.initialOffset);
-  let output = $state<ReturnType<RegistersMediator["calculateRealMode"]> | null>(null);
-  function calculate(): void { output = mediator.calculateRealMode(segment, offset); }
-  $effect(() => { calculate(); });
+  const mediator = createRegistersMediator();
+  let segment = $state(realModeLab.initialSegment);
+  let offset = $state(realModeLab.initialOffset);
+  let output = $state<ReturnType<typeof mediator.calculateRealMode> | null>(null);
+
+  function calculate(): void {
+    output = mediator.calculateRealMode(segment, offset);
+  }
+
+  $effect(() => {
+    calculate();
+  });
 </script>
 
 <div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{realModeLab.title}</div>
+  <Card title={realModeLab.title}>
     <div class={tw.row2}>
-      <div class={tw.field}><label for="rmSeg">{realModeLab.segmentLabel}</label><input id="rmSeg" bind:value={segment} /></div>
-      <div class={tw.field}><label for="rmOff">{realModeLab.offsetLabel}</label><input id="rmOff" bind:value={offset} /></div>
+      <Field id="rmSeg" label={realModeLab.segmentLabel}>
+        <input id="rmSeg" bind:value={segment} />
+      </Field>
+      <Field id="rmOff" label={realModeLab.offsetLabel}>
+        <input id="rmOff" bind:value={offset} />
+      </Field>
     </div>
-    <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={calculate}>{realModeLab.action}</button></div>
-    {#if output && "error" in output}<div class={tw.err}>{output.error}</div>{/if}
-    <div class={tw.hint}>{realModeLab.hint}</div>
-  </div>
-  <div class={tw.card}><div class={tw.cardTitle}>{realModeLab.resultTitle}</div>{#if output && !("error" in output)}<StepList steps={output.steps} />{/if}</div>
+    <div class={tw.btnRow}>
+      <PrimaryButton label={realModeLab.action} onclick={calculate} />
+    </div>
+    <ErrorText error={output && "error" in output ? output.error : ""} />
+    <PaneHint>{realModeLab.hint}</PaneHint>
+  </Card>
+  <Card title={realModeLab.resultTitle}>
+    {#if output && !("error" in output)}
+      <StepList steps={output.steps} />
+    {/if}
+  </Card>
 </div>

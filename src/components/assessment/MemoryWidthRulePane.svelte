@@ -4,7 +4,10 @@
   import { MemoryWidthAssessmentService } from "@domain/assessment/memory-width";
   import type { MemoryRegister, MemoryWidthAnswer } from "@domain/assessment/types";
   import { assessmentUi, memoryWidthCopy, memoryWidthStrategies } from "@lib/registries/assessment";
+  import Card from "@lib/ui/Card.svelte";
   import Field from "@lib/ui/Field.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import SelectField from "@lib/ui/SelectField.svelte";
   import StepList from "@lib/ui/StepList.svelte";
   import { hexByteList, hexString, parseWith } from "@lib/validation";
 
@@ -17,6 +20,7 @@
   let bytes = $state(ui.defaults.bytes);
   let result = $state<MemoryWidthAnswer | null>(null);
   let error = $state("");
+  const registerOptions = $derived(registers.map((name) => ({ value: name, label: ui.registerOption(name, memoryWidthStrategies[name].bytes * 8) })));
 
   function run(): void {
     const addressCheck = parseWith(hexString, address);
@@ -32,10 +36,9 @@
   $effect(run);
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{ui.title}</div>
+<Card title={ui.title} class="mb-4">
   <div class={tw.hint}>{ui.intro}</div>
-</div>
+</Card>
 
 <div class={tw.grid2}>
   <div class={tw.card}>
@@ -76,11 +79,7 @@
 <div class={tw.card}>
   <div class={tw.cardTitle}>{ui.testerTitle}</div>
   <div class={tw.row3}>
-    <Field id="assessment-memory-register" label={ui.registerLabel}>
-      <select id="assessment-memory-register" bind:value={register}>
-        {#each registers as name (name)}<option value={name}>{ui.registerOption(name, memoryWidthStrategies[name].bytes * 8)}</option>{/each}
-      </select>
-    </Field>
+    <SelectField id="assessment-memory-register" label={ui.registerLabel} bind:value={register} options={registerOptions} />
     <Field id="assessment-memory-address" label={ui.addressLabel}>
       <input id="assessment-memory-address" bind:value={address} />
     </Field>
@@ -88,6 +87,6 @@
       <input id="assessment-memory-bytes" bind:value={bytes} />
     </Field>
   </div>
-  <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={run}>{ui.run}</button></div>
+  <div class={tw.btnRow}><PrimaryButton label={ui.run} onclick={run} /></div>
   {#if result}<StepList steps={result.steps} />{/if}
 </div>
