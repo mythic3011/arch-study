@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
-  import { onDestroy } from "svelte";
+  import { onDestroy, untrack } from "svelte";
 
   import type { MovPresetId } from "@domain/registers/services";
   import { movLab, movPresets } from "@lib/registries/registers";
@@ -24,14 +24,14 @@
   let immediate = $state(movLab.fields.immediate.value);
   let output = $state<ReturnType<typeof mediator.runMov> | null>(null);
 
-  function compute(): void {
-    output = mediator.runMov(preset, { ax, bx, dl, immediate });
-    clock.configure(output.steps.length, false);
+  function apply(autoplay: boolean): void {
+    const next = mediator.runMov(preset, { ax, bx, dl, immediate });
+    output = next;
+    untrack(() => clock.configure(next.steps.length, autoplay));
   }
 
   function run(): void {
-    output = mediator.runMov(preset, { ax, bx, dl, immediate });
-    clock.configure(output.steps.length, true);
+    apply(true);
   }
 
   $effect(() => {
@@ -40,7 +40,7 @@
     void bx;
     void dl;
     void immediate;
-    compute();
+    apply(false);
   });
 
   onDestroy(() => clock.destroy());
