@@ -41,42 +41,80 @@ export type PaneId =
   | "p-memwidth"
   | "p-endianfake";
 
+export type PaneGroupId =
+  | "measurement"
+  | "x86"
+  | "cache"
+  | "scheduling"
+  | "registers"
+  | "hardware"
+  | "assessment";
+
+export interface PaneGroupDefinition {
+  readonly id: PaneGroupId;
+  readonly label: string;
+}
+
+export const paneGroupCatalog: readonly PaneGroupDefinition[] = Object.freeze([
+  { id: "measurement", label: "Measurement" },
+  { id: "x86", label: "x86 memory" },
+  { id: "cache", label: "Cache" },
+  { id: "scheduling", label: "Scheduling" },
+  { id: "registers", label: "Registers" },
+  { id: "hardware", label: "Hardware" },
+  { id: "assessment", label: "Assessment" },
+]);
+
 export interface PaneDefinition {
   id: PaneId;
   label: string;
+  group: PaneGroupId;
   component: Component;
 }
 
 function createPaneDefinitions(
-  entries: ReadonlyArray<readonly [PaneId, string, Component]>,
+  entries: ReadonlyArray<readonly [PaneId, string, PaneGroupId, Component]>,
 ): readonly PaneDefinition[] {
   return Object.freeze(
-    entries.map(([id, label, component]) => ({ id, label, component })),
+    entries.map(([id, label, group, component]) => ({ id, label, group, component })),
   );
 }
 
 export const paneDefinitions: readonly PaneDefinition[] = createPaneDefinitions([
-  ["p-unit", "Unit conversion", UnitConversionPane],
-  ["p-base", "Number bases", NumberBasesPane],
-  ["p-addr", "8086 addressing", Addressing8086Pane],
-  ["p-286", "80286 descriptor", Descriptor80286Pane],
-  ["p-pag", "x86 paging", PagingPane],
-  ["p-cache", "Cache", CachePane],
-  ["p-bank", "Banker's algo", BankerPane],
-  ["p-pipe", "Pipeline", PipelinePane],
-  ["p-rts", "Real-time sched", RealTimeSchedulingPane],
-  ["p-regx", "Register explorer", RegisterExplorerPane],
-  ["p-movlab", "MOV lab", MovLabPane],
-  ["p-memlab", "Memory/IP lab", MemoryIpLabPane],
-  ["p-realmode", "Real mode", RealModePane],
-  ["p-prot", "Real vs Protected", ModeComparisonPane],
-  ["p-hwtax", "Hardware taxonomy", HardwareTaxonomyPane],
-  ["p-bitread", "Bit reader", BitReaderPane],
-  ["p-addrmc", "Addressing MC", AddressingMcPane],
-  ["p-memwidth", "Memory width rule", MemoryWidthRulePane],
-  ["p-endianfake", "Endian fake-out", EndianFakeOutPane]
+  ["p-unit", "Unit conversion", "measurement", UnitConversionPane],
+  ["p-base", "Number bases", "measurement", NumberBasesPane],
+  ["p-addr", "8086 addressing", "x86", Addressing8086Pane],
+  ["p-286", "80286 descriptor", "x86", Descriptor80286Pane],
+  ["p-pag", "x86 paging", "x86", PagingPane],
+  ["p-cache", "Cache", "cache", CachePane],
+  ["p-bank", "Banker's algo", "scheduling", BankerPane],
+  ["p-pipe", "Pipeline", "scheduling", PipelinePane],
+  ["p-rts", "Real-time sched", "scheduling", RealTimeSchedulingPane],
+  ["p-regx", "Register explorer", "registers", RegisterExplorerPane],
+  ["p-movlab", "MOV lab", "registers", MovLabPane],
+  ["p-memlab", "Memory/IP lab", "registers", MemoryIpLabPane],
+  ["p-realmode", "Real mode", "registers", RealModePane],
+  ["p-prot", "Real vs Protected", "registers", ModeComparisonPane],
+  ["p-hwtax", "Hardware taxonomy", "hardware", HardwareTaxonomyPane],
+  ["p-bitread", "Bit reader", "hardware", BitReaderPane],
+  ["p-addrmc", "Addressing MC", "assessment", AddressingMcPane],
+  ["p-memwidth", "Memory width rule", "assessment", MemoryWidthRulePane],
+  ["p-endianfake", "Endian fake-out", "assessment", EndianFakeOutPane],
 ]);
 
 export const paneLabels: Readonly<Record<PaneId, string>> = Object.freeze(
   Object.fromEntries(paneDefinitions.map((pane) => [pane.id, pane.label])),
 ) as Readonly<Record<PaneId, string>>;
+
+export function groupedPaneDefinitions(
+  panes: readonly PaneDefinition[] = paneDefinitions,
+): readonly (PaneGroupDefinition & { readonly panes: readonly PaneDefinition[] })[] {
+  return Object.freeze(
+    paneGroupCatalog
+      .map((group) => ({
+        ...group,
+        panes: Object.freeze(panes.filter((pane) => pane.group === group.id)),
+      }))
+      .filter((group) => group.panes.length > 0),
+  );
+}

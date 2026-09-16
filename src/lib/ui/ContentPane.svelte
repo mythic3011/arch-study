@@ -8,6 +8,6 @@
   let { active = false, id, children }: Props = $props();
 </script>
 
-<div class="pane" class:on={active} {id} aria-hidden={!active}>
+<section class="pane" class:on={active} {id} aria-hidden={!active}>
   {@render children?.()}
-</div>
+</section>

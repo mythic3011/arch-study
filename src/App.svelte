@@ -12,15 +12,17 @@
   }
 </script>
 
-<StudyHeader />
-<PaneNavigation panes={paneDefinitions} activePane={activePane} onSelect={selectPane} />
+<div class="sticky top-0 z-30">
+  <StudyHeader />
+  <PaneNavigation panes={paneDefinitions} activePane={activePane} onSelect={selectPane} />
+</div>
 
-<div class="content">
+<main class="mx-auto w-full max-w-[1180px] px-6 py-5 max-study:px-3 max-study:py-3 narrow:px-2.5">
   {#each paneDefinitions as pane (pane.id)}
     <ContentPane id={pane.id} active={activePane === pane.id}>
       <pane.component />
     </ContentPane>
   {/each}
-</div>
+</main>
 
 <BackToTopButton />
