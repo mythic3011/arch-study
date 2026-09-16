@@ -20,21 +20,21 @@
 </script>
 
 <nav
-  class="border-b border-line bg-surface/90 px-6 py-2 backdrop-blur-md max-study:px-2.5 max-study:py-2"
+  class="border-b border-line bg-surface/95 px-4 py-3 backdrop-blur-md study:h-[calc(100dvh-3.5rem)] study:overflow-y-auto study:border-r study:border-b-0 study:px-3 study:py-4 max-study:px-2.5 max-study:py-2.5"
   aria-label={studyShell.navigationLabel}
 >
-  <div class="flex flex-col gap-2">
+  <div class="flex flex-col gap-3 study:gap-4">
     {#each groups as group (group.id)}
-      <div class="flex min-w-0 flex-wrap items-center gap-2">
-        <h2 class="w-[6.5rem] shrink-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-dim">
+      <section class="rounded-xl border border-line bg-canvas/60 p-2.5 study:p-3">
+        <h2 class="mb-2 px-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-dim">
           {group.label}
         </h2>
-        <div class="flex min-w-0 flex-wrap gap-0.5">
+        <div class="flex flex-wrap gap-1.5 study:flex-col study:flex-nowrap">
           {#each group.panes as pane (pane.id)}
             <NavButton label={pane.label} active={activePane === pane.id} onclick={() => activatePane(pane.id)} />
           {/each}
         </div>
-      </div>
+      </section>
     {/each}
   </div>
 </nav>
