@@ -1,4 +1,4 @@
-import { ADDRESSING_MODES, type AddressingModeId } from "@domain/shared/addressing-modes";
+import { ADDRESSING_MODES, addressingModeLabel, type AddressingModeId, type RegisterMemoryModeId } from "@domain/shared/addressing-modes";
 import { formatHex } from "@domain/shared/numbers";
 
 function freezeRecord<T extends Record<string | number, number>>(value: T): Readonly<T> {
@@ -81,3 +81,38 @@ export const demoCpuDefaults = Object.freeze({
   di: formatHex(initialRegisters.DI),
   ds: formatHex(initialRegisters.DS),
 });
+
+export interface RegisterAddressingLab {
+  readonly instruction: string;
+  readonly sourceRegister: "BX" | "DI";
+  readonly operand: string;
+  readonly eaNote: string;
+  readonly displacement: number | null;
+}
+
+/** Lab operands for based / index / based-index demos (EA filled at runtime). */
+export const registerAddressingLabs: Readonly<Record<RegisterMemoryModeId, RegisterAddressingLab>> = Object.freeze({
+  based: {
+    instruction: "MOV AX, [BX + 3H]",
+    sourceRegister: "BX",
+    operand: "BX + 3H",
+    eaNote: "Base register + displacement",
+    displacement: 3,
+  },
+  index: {
+    instruction: "MOV AX, [DI + 3H]",
+    sourceRegister: "DI",
+    operand: "DI + 3H",
+    eaNote: "Index register + displacement",
+    displacement: 3,
+  },
+  "based-index": {
+    instruction: "MOV AX, [BX][DI]",
+    sourceRegister: "BX",
+    operand: "BX + DI",
+    eaNote: "Base + index register, no displacement",
+    displacement: null,
+  },
+});
+
+export { addressingModeLabel };

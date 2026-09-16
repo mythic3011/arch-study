@@ -43,3 +43,18 @@ export const memoryWidthRegisters = Object.freeze(
       byteWidth: member.byteWidth,
     })),
 );
+
+const familyByName = Object.freeze(
+  Object.fromEntries(REGISTER_FAMILY.map((member) => [member.name, member])) as Record<RegisterFamilyName, RegisterFamilyMember>,
+);
+
+/**
+ * Apply a partial register write into a 64-bit RAX image.
+ * EAX zero-extends (clears upper 32 bits), matching x86-64.
+ */
+export function writeRegisterSlice(before: bigint, target: RegisterFamilyName, next: bigint): bigint {
+  if (target === "RAX") return next;
+  if (target === "EAX") return next & 0xffffffffn;
+  const member = familyByName[target];
+  return (before & ~(member.mask << member.shift)) | ((next & member.mask) << member.shift);
+}

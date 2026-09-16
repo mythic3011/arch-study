@@ -2,7 +2,8 @@ import type { StepContract } from "@lib/contracts/presentation";
 import { formatHex, parseHex, RandomSource } from "@domain/shared/numbers";
 import { combineLittleEndianWord } from "@domain/shared/little-endian";
 import { physicalAddress20 } from "@domain/shared/real-mode";
-import { registerPartSlices } from "@domain/shared/register-family";
+import { registerPartSlices, writeRegisterSlice } from "@domain/shared/register-family";
+import { asWord16 } from "@domain/shared/words";
 import type {
   AddressingAnswer,
   AddressingGrade,
@@ -110,29 +111,29 @@ class MemoryStrategy implements AddressingStrategy {
     const low = physicalAddress & 0xff;
     const high = (physicalAddress >>> 8) & 0xff;
     const value = bytes === 1 ? low : combineLittleEndianWord(low, high);
-    const mask = bytes === 1 ? ~0xffn : ~0xffffn;
     const details = { ...context, effectiveAddress, physicalAddress, bytes, value };
-    return { after: (context.before & mask) | BigInt(value), steps: copy.memorySteps(details) };
+    const after = writeRegisterSlice(context.before, bytes === 1 ? "AL" : "AX", BigInt(value));
+    return { after, steps: copy.memorySteps(details) };
   }
 }
 
 const strategies: Readonly<Record<AddressingKind, AddressingStrategy>> = {
   overflow8: new ConfiguredStrategy(({ before }) => before),
   overflow16: new ConfiguredStrategy(({ before }) => before),
-  imm16: new ConfiguredStrategy(({ before, question }) => (before & ~0xffffn) | BigInt(question.immediate16)),
-  imm8: new ConfiguredStrategy(({ before, question }) => (before & ~0xffn) | BigInt(question.immediate8)),
-  ah8: new ConfiguredStrategy(({ before, question }) => (before & ~(0xffn << 8n)) | (BigInt(question.immediate8) << 8n)),
-  eax32: new ConfiguredStrategy(({ question }) => BigInt(question.immediate32 >>> 0)),
-  reg16: new ConfiguredStrategy(({ before, bx }) => (before & ~0xffffn) | BigInt(bx)),
+  imm16: new ConfiguredStrategy(({ before, question }) => writeRegisterSlice(before, "AX", BigInt(question.immediate16))),
+  imm8: new ConfiguredStrategy(({ before, question }) => writeRegisterSlice(before, "AL", BigInt(question.immediate8))),
+  ah8: new ConfiguredStrategy(({ before, question }) => writeRegisterSlice(before, "AH", BigInt(question.immediate8))),
+  eax32: new ConfiguredStrategy(({ question }) => writeRegisterSlice(0n, "EAX", BigInt(question.immediate32 >>> 0))),
+  reg16: new ConfiguredStrategy(({ before, bx }) => writeRegisterSlice(before, "AX", BigInt(bx))),
   reg8: new ConfiguredStrategy(({ before, question }) => {
     if (question.sourceValue === undefined) throw new Error("Register source value is required");
-    return (before & ~0xffn) | BigInt(question.sourceValue);
+    return writeRegisterSlice(before, "AL", BigInt(question.sourceValue));
   }),
   direct8: new MemoryStrategy(({ question }) => ({ effectiveAddress: question.displacement, bytes: 1 })),
   direct16: new MemoryStrategy(({ question }) => ({ effectiveAddress: question.displacement, bytes: 2 })),
-  based16: new MemoryStrategy(({ question, bx }) => ({ effectiveAddress: (bx + question.displacement) & 0xffff, bytes: 2 })),
-  index16: new MemoryStrategy(({ question, di }) => ({ effectiveAddress: (di + question.displacement) & 0xffff, bytes: 2 })),
-  bidx16: new MemoryStrategy(({ bx, di }) => ({ effectiveAddress: (bx + di) & 0xffff, bytes: 2 })),
+  based16: new MemoryStrategy(({ question, bx }) => ({ effectiveAddress: asWord16(bx + question.displacement), bytes: 2 })),
+  index16: new MemoryStrategy(({ question, di }) => ({ effectiveAddress: asWord16(di + question.displacement), bytes: 2 })),
+  bidx16: new MemoryStrategy(({ bx, di }) => ({ effectiveAddress: asWord16(bx + di), bytes: 2 })),
 };
 
 /** Strategy pattern: delegates each instruction kind to its pure execution strategy. */
@@ -147,9 +148,9 @@ export class AddressingAssessmentService {
     const context: ExecutionContext = {
       question,
       before,
-      bx: parseHex(answer.bx) & 0xffff,
-      di: parseHex(answer.di) & 0xffff,
-      ds: parseHex(answer.ds) & 0xffff,
+      bx: asWord16(parseHex(answer.bx)),
+      di: asWord16(parseHex(answer.di)),
+      ds: asWord16(parseHex(answer.ds)),
     };
     const outcome = strategies[question.kind].execute(context, this.copy);
     const grade = this.grade(question, answer.selectedMode);

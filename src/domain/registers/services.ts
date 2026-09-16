@@ -1,7 +1,8 @@
 import type { StepContract } from "@lib/contracts/presentation";
 import { formatHex, normalizeHex, parseHex } from "@domain/shared/numbers";
 import { physicalAddress20, segmentBase } from "@domain/shared/real-mode";
-import type { RegisterFamilyName } from "@domain/shared/register-family";
+import { writeRegisterSlice, type RegisterFamilyName } from "@domain/shared/register-family";
+import { asByte8, asWord16 } from "@domain/shared/words";
 
 export type RegisterTarget = RegisterFamilyName;
 export type MovPresetId = "axbx" | "aximm" | "aldl";
@@ -121,14 +122,7 @@ export class RegistersMediator {
     const width = this.repository.registerWidth(target);
     if (next >= (1n << BigInt(width))) return { error: `${this.repository.messages.valueDoesNotFit} ${target}` };
 
-    let after = before;
-    switch (target) {
-      case "RAX":
-      case "EAX": after = next; break;
-      case "AX": after = (before & ~0xffffn) | next; break;
-      case "AH": after = (before & ~(0xffn << 8n)) | (next << 8n); break;
-      case "AL": after = (before & ~0xffn) | next; break;
-    }
+    const after = writeRegisterSlice(before, target, next);
 
     const text = this.repository.stepText;
     const beforeHex = formatBigHex(before, 16);
@@ -146,10 +140,10 @@ export class RegistersMediator {
 
   runMov(id: MovPresetId, values: { readonly ax: string; readonly bx: string; readonly dl: string; readonly immediate: string }): { readonly instruction: string; readonly steps: readonly StepContract[] } {
     const preset = this.repository.movPreset(id);
-    const ax = parseHex(values.ax) & 0xffff;
-    const bx = parseHex(values.bx) & 0xffff;
-    const dl = parseHex(values.dl) & 0xff;
-    const immediate = parseHex(values.immediate) & 0xffff;
+    const ax = asWord16(parseHex(values.ax));
+    const bx = asWord16(parseHex(values.bx));
+    const dl = asByte8(parseHex(values.dl));
+    const immediate = asWord16(parseHex(values.immediate));
     const sourceValue = id === "axbx" ? bx : id === "aximm" ? immediate : dl;
     const result = id === "aldl" ? (ax & 0xff00) | dl : sourceValue;
     const source = id === "axbx" ? `BX = ${formatHex(bx)}H` : id === "aximm" ? `Immediate = ${formatHex(immediate)}H` : `DL = ${formatHex(dl, 2)}H`;
@@ -223,7 +217,7 @@ export class RegistersMediator {
     const segment = normalizeHex(rawSegment);
     const offset = normalizeHex(rawOffset);
     if (!/^[0-9a-fA-F]+$/.test(segment) || !/^[0-9a-fA-F]+$/.test(offset)) return { error: this.repository.messages.hexOnly };
-    return { segment: parseHex(segment) & 0xffff, offset: parseHex(offset) & 0xffff };
+    return { segment: asWord16(parseHex(segment)), offset: asWord16(parseHex(offset)) };
   }
 }
 

@@ -1,4 +1,5 @@
 import { ADDRESSING_MODES } from "@domain/shared/addressing-modes";
+import { segmentBase } from "@domain/shared/real-mode";
 import { memoryWidthRegisters, REGISTER_FAMILY } from "@domain/shared/register-family";
 import { demoCpuDefaults } from "@lib/registries/x86Memory";
 import type { ChoiceContract, StepContract } from "@lib/contracts/presentation";
@@ -74,7 +75,7 @@ export const addressingCopy: AddressingCopy = {
     direct8: [], direct16: [], based16: [], index16: [], bidx16: [],
   },
   memorySteps: (context: MemoryExecutionContext) => [
-    { label: "Segment base", value: `DS ${hex(context.ds)} × 10H = ${hex(context.ds * 0x10, 5)}`, tone: "accent", note: "Real Mode" },
+    { label: "Segment base", value: `DS ${hex(context.ds)} × 10H = ${hex(segmentBase(context.ds), 5)}`, tone: "accent", note: "Real Mode" },
     { label: "Effective address", value: `EA = ${hex(context.effectiveAddress)}`, tone: "accent", note: "Offset inside DS" },
     { label: "Physical address", value: hex(context.physicalAddress, 5), tone: "ok", note: "DS base + EA" },
     {
