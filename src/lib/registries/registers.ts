@@ -6,10 +6,19 @@ export const registerTargets = Object.freeze(
   REGISTER_FAMILY.map((member) => ({ id: member.name, label: member.name })),
 ) satisfies readonly { readonly id: RegisterTarget; readonly label: string }[];
 
+export const movSourceRegisters = Object.freeze([
+  { name: "AL", bits: 8 }, { name: "AH", bits: 8 },
+  { name: "BL", bits: 8 }, { name: "BH", bits: 8 },
+  { name: "CL", bits: 8 }, { name: "CH", bits: 8 },
+  { name: "DL", bits: 8 }, { name: "DH", bits: 8 },
+  { name: "AX", bits: 16 }, { name: "BX", bits: 16 },
+  { name: "CX", bits: 16 }, { name: "DX", bits: 16 },
+]);
+
 export const movPresets = Object.freeze([
-  { id: "axbx", label: "MOV AX, BX", instruction: "MOV AX, BX", destination: "AX", source: "BX" },
-  { id: "aximm", label: "MOV AX, 12H", instruction: "MOV AX, 12H", destination: "AX", source: "Immediate" },
-  { id: "aldl", label: "MOV AL, DL", instruction: "MOV AL, DL", destination: "AL", source: "DL" },
+  { id: "axbx", label: "MOV AX, BX", destination: "AX", sourceKind: "register", sourceName: "BX", sourceValue: "000C" },
+  { id: "aximm", label: "MOV AX, 12H", destination: "AX", sourceKind: "immediate", sourceName: "IMM", sourceValue: "12" },
+  { id: "aldl", label: "MOV AL, DL", destination: "AL", sourceKind: "register", sourceName: "DL", sourceValue: "34" },
 ] satisfies RegistersDomainCatalog["movPresets"]);
 
 export const registersDomainCatalog: RegistersDomainCatalog = Object.freeze({
@@ -41,10 +50,19 @@ export const registerExplorer = Object.freeze({
 });
 
 export const movLab = Object.freeze({
-  title: "MOV mental model", resultTitle: "Data flow", presetLabel: "Instruction", action: "Clone source → destination",
+  title: "MOV / registers", resultTitle: "Data flow", presetLabel: "Examples", action: "Clone source → destination",
   initialPreset: "axbx" as MovPresetId,
+  initialDestination: "AX" as RegisterTarget,
+  initialSource: "BX",
+  initialRax: demoCpuDefaults.rax,
+  raxLabel: "RAX initial value (16 hex digits)",
+  destinationLabel: "Destination",
+  sourceLabel: "Source",
+  sourceValueLabel: "Source value (hex)",
+  immediateOption: "Immediate",
+  raxTransition: (before: string, after: string) => `RAX: ${before} → ${after}`,
   fields: { ax: { label: "AX", value: "0005" }, bx: { label: "BX", value: "000C" }, dl: { label: "DL", value: "34" }, immediate: { label: "Immediate", value: "12" } },
-  hintPrefix: "Think:", hintStrong: "mov local, remote", hintSuffix: "= clone/copy remote/source value into local/destination. Source is not deleted.",
+  hintPrefix: "Think:", hintStrong: "mov local, remote", hintSuffix: "= clone/copy remote/source value into local/destination. Source is not deleted. Destination width decides which slice of RAX changes.",
   animationTitle: "Registers",
   sourceRole: "source",
   destinationRole: "destination",
@@ -66,11 +84,11 @@ export const realModeLab = Object.freeze({
   hint: "Real Mode rule: physical = segment × 10H + offset. Docker mental model: segment = mounted base, offset = relative path inside that mount.",
 });
 
-export type ModeView = "diff" | "flow" | "exam";
+export type ModeView = "diff" | "flow" | "real" | "exam";
 
 export const modeComparison = Object.freeze({
   title: "Real Mode vs Protected Mode — Diff View", initialView: "diff" as ModeView,
-  tabs: [{ id: "diff", label: "Diff view" }, { id: "flow", label: "Access flow" }, { id: "exam", label: "Exam view" }] satisfies readonly { id: ModeView; label: string }[],
+  tabs: [{ id: "diff", label: "Diff view" }, { id: "flow", label: "Access flow" }, { id: "real", label: "Real Mode calc" }, { id: "exam", label: "Exam view" }] satisfies readonly { id: ModeView; label: string }[],
   hint: { prefix: "Mental model:", realLabel: "Real Mode", real: "≈ privileged container with host access.", protectedLabel: "Protected Mode", protected: "≈ container namespace + ACL + hardware-enforced access checks." },
   cards: [
     { id: "real", title: "Real Mode", subtitle: "≈ --privileged + host mount", rows: [

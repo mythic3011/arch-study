@@ -14,8 +14,6 @@ import HardwareTaxonomyPane from "@components/static/HardwareTaxonomyPane.svelte
 import MemoryIpLabPane from "@components/registers/MemoryIpLabPane.svelte";
 import ModeComparisonPane from "@components/registers/ModeComparisonPane.svelte";
 import MovLabPane from "@components/registers/MovLabPane.svelte";
-import RealModePane from "@components/registers/RealModePane.svelte";
-import RegisterExplorerPane from "@components/registers/RegisterExplorerPane.svelte";
 import Descriptor80286Pane from "@components/x86-descriptors/Descriptor80286Pane.svelte";
 import PagingPane from "@components/x86-descriptors/PagingPane.svelte";
 import Addressing8086Pane from "@components/x86-memory/Addressing8086Pane.svelte";
@@ -31,9 +29,7 @@ export type PaneId =
   | "p-pipe"
   | "p-rts"
   | "p-regx"
-  | "p-movlab"
   | "p-memlab"
-  | "p-realmode"
   | "p-prot"
   | "p-hwtax"
   | "p-bitread"
@@ -90,10 +86,8 @@ export const paneDefinitions: readonly PaneDefinition[] = createPaneDefinitions(
   ["p-bank", "Banker's algo", "scheduling", BankerPane],
   ["p-pipe", "Pipeline", "scheduling", PipelinePane],
   ["p-rts", "Real-time sched", "scheduling", RealTimeSchedulingPane],
-  ["p-regx", "Register explorer", "registers", RegisterExplorerPane],
-  ["p-movlab", "MOV lab", "registers", MovLabPane],
+  ["p-regx", "MOV / registers", "registers", MovLabPane],
   ["p-memlab", "Memory/IP lab", "registers", MemoryIpLabPane],
-  ["p-realmode", "Real mode", "registers", RealModePane],
   ["p-prot", "Real vs Protected", "registers", ModeComparisonPane],
   ["p-hwtax", "Hardware taxonomy", "hardware", HardwareTaxonomyPane],
   ["p-bitread", "Bit reader", "hardware", BitReaderPane],

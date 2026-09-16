@@ -1,7 +1,7 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
 
-  import { modeComparison, type ModeView } from "@lib/registries/registers";
+  import { modeComparison, realModeLab, type ModeView } from "@lib/registries/registers";
   import Card from "@lib/ui/Card.svelte";
   import ErrorText from "@lib/ui/ErrorText.svelte";
   import Field from "@lib/ui/Field.svelte";
@@ -15,9 +15,11 @@
   let segment = $state(modeComparison.compare.initialSegment);
   let offset = $state(modeComparison.compare.initialOffset);
   let output = $state<ReturnType<typeof mediator.compareModes> | null>(null);
+  let realOutput = $state<ReturnType<typeof mediator.calculateRealMode> | null>(null);
 
   function compare(): void {
     output = mediator.compareModes(segment, offset);
+    realOutput = mediator.calculateRealMode(segment, offset);
   }
 
   $effect(() => {
@@ -98,6 +100,29 @@
       <AnimatedSteps autoplay={false} steps={output.steps} />
     {/if}
   </Card>
+{:else if view === "real"}
+  <div class={tw.grid2}>
+    <Card title={realModeLab.title}>
+      <div class={tw.row2}>
+        <Field id="rmSeg" label={realModeLab.segmentLabel}>
+          <input id="rmSeg" bind:value={segment} />
+        </Field>
+        <Field id="rmOff" label={realModeLab.offsetLabel}>
+          <input id="rmOff" bind:value={offset} />
+        </Field>
+      </div>
+      <div class={tw.btnRow}>
+        <PrimaryButton label={realModeLab.action} onclick={compare} />
+      </div>
+      <ErrorText error={realOutput && "error" in realOutput ? realOutput.error : ""} />
+      <PaneHint>{realModeLab.hint}</PaneHint>
+    </Card>
+    <Card title={realModeLab.resultTitle}>
+      {#if realOutput && !("error" in realOutput)}
+        <AnimatedSteps autoplay={false} steps={realOutput.steps} />
+      {/if}
+    </Card>
+  </div>
 {:else}
   <Card title={modeComparison.exam.title}>
     <div class={tw.examBox}>

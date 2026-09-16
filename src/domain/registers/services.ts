@@ -1,18 +1,28 @@
 import type { StepContract } from "@lib/contracts/presentation";
 import { formatHex, normalizeHex, parseHex } from "@domain/shared/numbers";
 import { physicalAddress20, segmentBase } from "@domain/shared/real-mode";
-import { writeRegisterSlice, type RegisterFamilyName } from "@domain/shared/register-family";
-import { asByte8, asWord16 } from "@domain/shared/words";
+import { REGISTER_FAMILY, writeRegisterSlice, type RegisterFamilyName } from "@domain/shared/register-family";
+import { asWord16 } from "@domain/shared/words";
 
 export type RegisterTarget = RegisterFamilyName;
 export type MovPresetId = "axbx" | "aximm" | "aldl";
+export type MovSourceKind = "immediate" | "register";
 
 export interface MovPreset {
   readonly id: MovPresetId;
   readonly label: string;
-  readonly instruction: string;
-  readonly destination: "AX" | "AL";
-  readonly source: "BX" | "Immediate" | "DL";
+  readonly destination: RegisterTarget;
+  readonly sourceKind: MovSourceKind;
+  readonly sourceName: string;
+  readonly sourceValue: string;
+}
+
+export interface MovRequest {
+  readonly rax: string;
+  readonly destination: RegisterTarget;
+  readonly sourceKind: MovSourceKind;
+  readonly sourceName: string;
+  readonly sourceValue: string;
 }
 
 export interface RegistersDomainCatalog {
@@ -90,6 +100,8 @@ export interface MovLabResult {
   readonly instruction: string;
   readonly steps: readonly StepContract[];
   readonly registers: readonly MovRegisterFrame[];
+  readonly beforeRax: string;
+  readonly afterRax: string;
 }
 
 export interface ModeComparisonResult {
@@ -151,41 +163,58 @@ export class RegistersMediator {
     };
   }
 
-  runMov(id: MovPresetId, values: { readonly ax: string; readonly bx: string; readonly dl: string; readonly immediate: string }): MovLabResult {
-    const preset = this.repository.movPreset(id);
-    const ax = asWord16(parseHex(values.ax));
-    const bx = asWord16(parseHex(values.bx));
-    const dl = asByte8(parseHex(values.dl));
-    const immediate = asWord16(parseHex(values.immediate));
-    const sourceValue = id === "axbx" ? bx : id === "aximm" ? immediate : dl;
-    const result = id === "aldl" ? (ax & 0xff00) | dl : sourceValue;
-    const source = id === "axbx" ? `BX = ${formatHex(bx)}H` : id === "aximm" ? `Immediate = ${formatHex(immediate)}H` : `DL = ${formatHex(dl, 2)}H`;
+  runMov(request: MovRequest): MovLabResult | { readonly error: string } {
+    const raxHex = normalizeHex(request.rax);
+    const sourceHex = normalizeHex(request.sourceValue);
+    if (!/^[0-9a-fA-F]{1,16}$/.test(raxHex) || !/^[0-9a-fA-F]+$/.test(sourceHex)) {
+      return { error: this.repository.messages.hexOnly };
+    }
+
+    const width = this.repository.registerWidth(request.destination);
+    const incoming = BigInt(`0x${sourceHex}`);
+    if (incoming >= (1n << BigInt(width))) {
+      return { error: `${this.repository.messages.valueDoesNotFit} ${request.destination}` };
+    }
+
+    const before = BigInt(`0x${raxHex}`);
+    const after = writeRegisterSlice(before, request.destination, incoming);
+    const digits = width / 4;
+    const sourceBits = formatWidth(incoming, digits);
+    const sourceLabel = request.sourceKind === "immediate" ? `${sourceBits}H` : request.sourceName;
+    const instruction = `MOV ${request.destination}, ${sourceLabel}`;
     const text = this.repository.stepText;
-    const ah = formatHex((ax >> 8) & 0xff, 2);
-    const al = formatHex(ax & 0xff, 2);
-    const registers: MovRegisterFrame[] =
-      id === "aldl"
+    const destAfter = formatSlice(after, request.destination);
+    const sourceFrame: MovRegisterFrame = {
+      name: request.sourceKind === "immediate" ? "IMM" : request.sourceName,
+      role: "source",
+      before: sourceBits,
+      after: sourceBits,
+    };
+    const destFrames: MovRegisterFrame[] =
+      request.destination === "AL" || request.destination === "AH"
         ? [
-            { name: "DL", role: "source", before: formatHex(dl, 2), after: formatHex(dl, 2) },
-            { name: "AH", role: "destination", before: ah, after: ah },
-            { name: "AL", role: "destination", before: al, after: formatHex(dl, 2) },
+            { name: "AH", role: "destination", before: formatSlice(before, "AH"), after: formatSlice(after, "AH") },
+            { name: "AL", role: "destination", before: formatSlice(before, "AL"), after: formatSlice(after, "AL") },
           ]
         : [
             {
-              name: id === "axbx" ? "BX" : "IMM",
-              role: "source",
-              before: formatHex(sourceValue),
-              after: formatHex(sourceValue),
+              name: request.destination,
+              role: "destination",
+              before: formatSlice(before, request.destination),
+              after: destAfter,
             },
-            { name: "AX", role: "destination", before: formatHex(ax), after: formatHex(result) },
           ];
+
     return {
-      instruction: preset.instruction,
-      registers,
+      instruction,
+      beforeRax: formatBigHex(before, 16),
+      afterRax: formatBigHex(after, 16),
+      registers: [sourceFrame, ...destFrames],
       steps: [
-        { label: text.movSource, value: source, tone: "accent", note: text.movSourceNote },
-        { label: text.movCopy, value: `source → ${preset.destination}`, note: text.movCopyNote },
-        { label: text.movDestination, value: `AX = ${formatHex(result)}H`, tone: "ok", note: text.movDestinationNote },
+        { label: text.movSource, value: `${sourceFrame.name} = ${sourceBits}H`, tone: "accent", note: text.movSourceNote },
+        { label: text.movCopy, value: `source → ${request.destination}`, note: text.movCopyNote },
+        { label: text.movDestination, value: `${request.destination} = ${destAfter}H`, tone: "ok", note: text.movDestinationNote },
+        { label: text.registerAfter, value: `RAX = ${formatBigHex(after, 16)}`, tone: "ok", note: request.destination === "EAX" ? text.registerEaxNote : text.registerPartialNote },
       ],
     };
   }
@@ -255,4 +284,15 @@ export class RegistersMediator {
 
 function formatBigHex(value: bigint, width: number): string {
   return value.toString(16).toUpperCase().padStart(width, "0");
+}
+
+function formatWidth(value: bigint, digits: number): string {
+  if (digits > 8) return formatBigHex(value, digits);
+  return formatHex(Number(value), digits);
+}
+
+function formatSlice(value: bigint, name: RegisterFamilyName): string {
+  const member = REGISTER_FAMILY.find((entry) => entry.name === name);
+  if (!member) return formatWidth(value, 4);
+  return formatWidth((value >> member.shift) & member.mask, member.digits);
 }

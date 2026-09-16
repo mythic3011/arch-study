@@ -2,9 +2,11 @@
   import { tw } from "@lib/ui/tw";
   import { onDestroy, untrack } from "svelte";
 
-  import type { MovPresetId } from "@domain/registers/services";
-  import { movLab, movPresets } from "@lib/registries/registers";
+  import type { MovPresetId, RegisterTarget } from "@domain/registers/services";
+  import { registerFamilyWidths } from "@domain/shared/register-family";
+  import { movLab, movPresets, movSourceRegisters, registerTargets } from "@lib/registries/registers";
   import Card from "@lib/ui/Card.svelte";
+  import ErrorText from "@lib/ui/ErrorText.svelte";
   import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
@@ -17,17 +19,38 @@
 
   const mediator = createRegistersMediator();
   const clock = new PlaybackClock();
-  let preset = $state<MovPresetId>(movLab.initialPreset);
-  let ax = $state(movLab.fields.ax.value);
-  let bx = $state(movLab.fields.bx.value);
-  let dl = $state(movLab.fields.dl.value);
-  let immediate = $state(movLab.fields.immediate.value);
+  let example = $state<MovPresetId>(movLab.initialPreset);
+  let rax = $state(movLab.initialRax);
+  let destination = $state<RegisterTarget>(movLab.initialDestination);
+  let sourceName = $state<string>(movLab.initialSource);
+  let sourceValue = $state(movLab.fields.bx.value);
   let output = $state<ReturnType<typeof mediator.runMov> | null>(null);
 
+  const sourceOptions = $derived([
+    { id: "IMM", label: movLab.immediateOption },
+    ...movSourceRegisters
+      .filter((register) => register.bits === registerFamilyWidths[destination])
+      .map((register) => ({ id: register.name, label: register.name })),
+  ]);
+
+  function loadExample(id: MovPresetId): void {
+    const preset = movPresets.find((candidate) => candidate.id === id);
+    if (!preset) return;
+    destination = preset.destination;
+    sourceName = preset.sourceKind === "immediate" ? "IMM" : preset.sourceName;
+    sourceValue = preset.sourceValue;
+  }
+
   function apply(autoplay: boolean): void {
-    const next = mediator.runMov(preset, { ax, bx, dl, immediate });
+    const next = mediator.runMov({
+      rax,
+      destination,
+      sourceKind: sourceName === "IMM" ? "immediate" : "register",
+      sourceName,
+      sourceValue,
+    });
     output = next;
-    untrack(() => clock.configure(next.steps.length, autoplay));
+    untrack(() => clock.configure("error" in next ? 0 : next.steps.length, autoplay));
   }
 
   function run(): void {
@@ -35,36 +58,55 @@
   }
 
   $effect(() => {
-    void preset;
-    void ax;
-    void bx;
-    void dl;
-    void immediate;
+    void example;
+    untrack(() => loadExample(example));
+  });
+
+  $effect(() => {
+    const width = registerFamilyWidths[destination];
+    untrack(() => {
+      const allowed = sourceOptions.some((option) => option.id === sourceName);
+      if (!allowed) sourceName = "IMM";
+    });
+    void width;
+  });
+
+  $effect(() => {
+    void rax;
+    void destination;
+    void sourceName;
+    void sourceValue;
     apply(false);
   });
 
   onDestroy(() => clock.destroy());
 
-  const visible = $derived(output ? output.steps.slice(0, clock.playhead + 1) : []);
-  const sources = $derived(output ? output.registers.filter((register) => register.role === "source") : []);
-  const destinations = $derived(output ? output.registers.filter((register) => register.role === "destination") : []);
+  const visible = $derived(output && !("error" in output) ? output.steps.slice(0, clock.playhead + 1) : []);
+  const sources = $derived(output && !("error" in output) ? output.registers.filter((register) => register.role === "source") : []);
+  const destinations = $derived(output && !("error" in output) ? output.registers.filter((register) => register.role === "destination") : []);
 </script>
 
 <div class={tw.grid2}>
   <Card title={movLab.title}>
-    <SelectField id="movPreset" label={movLab.presetLabel} bind:value={preset} options={movPresets} />
+    <SelectField id="movExample" label={movLab.presetLabel} bind:value={example} options={movPresets} />
+    <Field id="movRax" label={movLab.raxLabel}>
+      <input id="movRax" bind:value={rax} />
+    </Field>
     <div class={tw.row2}>
-      <Field id="movAX" label={movLab.fields.ax.label}><input id="movAX" bind:value={ax} /></Field>
-      <Field id="movBX" label={movLab.fields.bx.label}><input id="movBX" bind:value={bx} /></Field>
-      <Field id="movDL" label={movLab.fields.dl.label}><input id="movDL" bind:value={dl} /></Field>
-      <Field id="movIMM" label={movLab.fields.immediate.label}><input id="movIMM" bind:value={immediate} /></Field>
+      <SelectField id="movDest" label={movLab.destinationLabel} bind:value={destination} options={registerTargets} />
+      <SelectField id="movSource" label={movLab.sourceLabel} bind:value={sourceName} options={sourceOptions} />
     </div>
+    <Field id="movSrcVal" label={movLab.sourceValueLabel}>
+      <input id="movSrcVal" bind:value={sourceValue} />
+    </Field>
     <div class={tw.btnRow}>
       <PrimaryButton label={movLab.action} onclick={run} />
     </div>
+    <ErrorText error={output && "error" in output ? output.error : ""} />
+    <PaneHint>{movLab.hintPrefix} <b>{movLab.hintStrong}</b> {movLab.hintSuffix}</PaneHint>
   </Card>
   <Card title={movLab.resultTitle}>
-    {#if output}
+    {#if output && !("error" in output)}
       <div class={tw.instr}>{output.instruction}</div>
       <div class={tw.cardTitle}>{movLab.animationTitle}</div>
       <PlaybackBar {clock} />
@@ -89,8 +131,10 @@
           />
         {/each}
       </div>
+      {#if clock.playhead >= 3}
+        <div class={tw.instr}>{movLab.raxTransition(output.beforeRax, output.afterRax)}</div>
+      {/if}
       <StepList steps={visible} activeIndex={visible.length === 0 ? -1 : visible.length - 1} />
     {/if}
-    <PaneHint>{movLab.hintPrefix} <b>{movLab.hintStrong}</b> {movLab.hintSuffix}</PaneHint>
   </Card>
 </div>
