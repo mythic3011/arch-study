@@ -8,7 +8,7 @@
   import Field from "@lib/ui/Field.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import KvRow from "@lib/ui/KvRow.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import { digitsForBase, parseWith, radix } from "@lib/validation";
 
   const service = new MeasurementService();
@@ -77,7 +77,7 @@
 <div class={tw.card}>
   <div class={tw.cardTitle}>Step-by-step + bit visual</div>
   {#if output && !("error" in output)}
-    <StepList steps={output.steps} />
+    <AnimatedSteps autoplay={false} steps={output.steps} />
     {#if bitField}
       <div class="mt-2">
         <div class="mb-1 text-[11px] text-ink-dim">Bit visual — nibble groups</div>

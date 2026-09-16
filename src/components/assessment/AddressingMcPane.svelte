@@ -11,7 +11,7 @@
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import RegisterLayer from "@lib/ui/RegisterLayer.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import { hexString, parseWith } from "@lib/validation";
 
   interface Props { random?: () => number }
@@ -106,7 +106,7 @@
   </div>
   <div class={tw.card}>
     <div class={tw.cardTitle}>{ui.executionTitle}</div>
-    {#if result}<StepList steps={result.steps} />{/if}
+    {#if result}<AnimatedSteps steps={result.steps} />{/if}
   </div>
 </div>
 

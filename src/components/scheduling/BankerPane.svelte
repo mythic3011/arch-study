@@ -19,11 +19,16 @@
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import NumberMatrix from "@lib/ui/NumberMatrix.svelte";
+  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
+  import { PlaybackClock } from "@lib/ui/playback.svelte";
+  import { walkSafeSequence } from "@domain/scheduling/timelines";
   import { bankerCounts, nonNegativeIntMatrix, numberVector, parseWith } from "@lib/validation";
   import { makeMatrix } from "./banker-matrix";
+  import { onDestroy } from "svelte";
 
   const allocationCalculator = new SchedulingCalculator(new AllocationSafetyStrategy());
   const initiationCalculator = new SchedulingCalculator(new InitiationDenialStrategy());
+  const clock = new PlaybackClock();
   const countsSchema = bankerCounts(
     bankerRegistry.limits.processMin,
     bankerRegistry.limits.processMax,
@@ -44,6 +49,7 @@
   let error = $state("");
   let allocationResult = $state<AllocationSafetyResult | null>(null);
   let initiationResult = $state<InitiationDenialResult | null>(null);
+  let walkFrames = $state<ReturnType<typeof walkSafeSequence>>([]);
 
   let formattedAllocation = $derived(allocationResult ? formatAllocationResult(allocationResult) : null);
   let formattedInitiation = $derived(initiationResult ? formatInitiationResult(initiationResult) : null);
@@ -65,6 +71,8 @@
     error = "";
     allocationResult = null;
     initiationResult = null;
+    walkFrames = [];
+    clock.stop();
   }
 
   function loadExample(): void {
@@ -103,10 +111,18 @@
       error = bankerError(counts.value.resourceCount);
     } else if (result.value.kind === "allocation-safety") {
       allocationResult = result.value;
+      const sequence = result.value.safeSequences[0];
+      walkFrames = sequence ? walkSafeSequence(result.value.available, parsedAllocations.value, sequence) : [];
+      if (walkFrames.length > 0) clock.configure(walkFrames.length);
     } else {
       initiationResult = result.value;
+      walkFrames = [];
+      if (result.value.admissions.length > 0) clock.configure(result.value.admissions.length);
     }
   }
+
+  const currentFrame = $derived(walkFrames[clock.playhead] ?? null);
+  onDestroy(() => clock.destroy());
 </script>
 
 <div class="{tw.card} mb-4">
@@ -144,11 +160,27 @@
     <div class="mt-1 mb-2"><span class="{tw.tag} {formattedAllocation.safe ? tw.tagOk : tw.tagBad}">{formattedAllocation.state}</span></div>
     <div class="mt-2 text-xs {formattedAllocation.safe ? 'mb-2 text-ink-muted' : 'text-bad-ink'}">{formattedAllocation.summary}</div>
     {#each formattedAllocation.sequences as sequence, index (`${index}-${sequence}`)}<div class="py-0.5 font-mono text-[13px] text-ok-ink">{sequence}</div>{/each}
+    {#if walkFrames.length > 0}
+      <div class="mt-3">
+        <div class={tw.cardTitle}>{bankerRegistry.text.animation}</div>
+        <PlaybackBar {clock} />
+        <div class="flex flex-wrap gap-1.5">
+          {#each walkFrames as frame, index (`walk-${frame.processIndex}-${index}`)}
+            <div class="rounded-md border px-2.5 py-1.5 font-mono text-xs {index === clock.playhead ? 'border-accent bg-accent-fill text-accent-ink' : 'border-line bg-raised text-ink-muted'}">P{frame.processIndex + 1}</div>
+            {#if index < walkFrames.length - 1}<div class="flex items-center text-[11px] text-ink-dim">→</div>{/if}
+          {/each}
+        </div>
+        {#if currentFrame}
+          <div class="mt-2 font-mono text-[13px] text-accent-ink">{bankerRegistry.text.running} P{currentFrame.processIndex + 1}: {bankerRegistry.text.work} ({currentFrame.workBefore.join(", ")}) → ({currentFrame.workAfter.join(", ")})</div>
+        {/if}
+      </div>
+    {/if}
   {:else if formattedInitiation}
     <div class="{tw.card} mb-3">
       <div class={tw.cardTitle}>{formattedInitiation.title}</div>
+      <PlaybackBar {clock} />
       {#each formattedInitiation.admissions as admission, index (`${index}-${admission.text}`)}
-        <div class="py-1 font-mono text-[13px]">{admission.text}<span class="{tw.tag} ml-2 {admission.admitted ? tw.tagOk : tw.tagBad}">{admission.status}</span></div>
+        <div class="py-1 font-mono text-[13px] {index === clock.playhead ? 'rounded-md bg-raised-2 ring-1 ring-accent/50' : ''}">{admission.text}<span class="{tw.tag} ml-2 {admission.admitted ? tw.tagOk : tw.tagBad}">{admission.status}</span></div>
       {/each}
     </div>
     <div class="mt-2 text-xs text-ink-muted">{formattedInitiation.total}</div>

@@ -5,7 +5,7 @@
   import { parseHex } from "@domain/shared/numbers";
   import { addressingModes, editableRegisters, immediateDemo, initialMemory, initialRegisters, memoryOffsetHeaders, memoryRows, MEMORY_ROW_STRIDE, registerNames } from "@lib/registries/x86Memory";
   import Field from "@lib/ui/Field.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import { formatHex } from "@domain/shared/numbers";
   import { hexString, parseWith } from "@lib/validation";
 
@@ -82,7 +82,7 @@
 <div class={tw.grid2}>
   <div class={tw.card}>
     <div class={tw.cardTitle}>Steps</div>
-    <StepList steps={animatedSteps} />
+    <AnimatedSteps steps={animatedSteps} />
     {#if output && resultVisible}
       <div class={tw.result}>
         <div class={tw.resultL}>Result</div>

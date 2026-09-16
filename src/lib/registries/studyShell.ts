@@ -5,4 +5,5 @@ export const studyShell = Object.freeze({
   currentTopicLabel: "Now studying",
   backToTopLabel: "Back to top",
   backToTopThresholdPx: 500,
+  playback: { play: "▶ Play", pause: "Pause", replay: "Replay" },
 });

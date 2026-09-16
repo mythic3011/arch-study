@@ -17,12 +17,17 @@
     formatCacheNanoseconds,
     formatCachePercent,
   } from "@lib/registries/cache";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import Field from "@lib/ui/Field.svelte";
   import Metric from "@lib/ui/Metric.svelte";
+  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
+  import { PlaybackClock } from "@lib/ui/playback.svelte";
+  import { onDestroy } from "svelte";
   import { cacheParameters, cacheTrace, parseWith } from "@lib/validation";
 
   const specification = new CacheAddressSpecification();
   const simulation = new DirectMappedCacheSimulation();
+  const accessClock = new PlaybackClock();
 
   let addressBits = $state(CACHE_DEFAULTS.addressBits);
   let cacheBlocks = $state(CACHE_DEFAULTS.cacheBlocks);
@@ -65,8 +70,12 @@
       return;
     }
     traceError = "";
-    simulationResult = simulation.run(blocks.value, parsed.value);
+    const next = simulation.run(blocks.value, parsed.value);
+    simulationResult = next;
+    accessClock.configure(next ? next.accesses.length : 0);
   }
+
+  onDestroy(() => accessClock.destroy());
 
   const parameters = $derived(parsedParameters());
   const steps = $derived(formatResult?.valid ? cacheFormatSteps(formatResult.format) : []);
@@ -104,14 +113,7 @@
         {#if formatResult && !formatResult.valid}
           <div class={tw.err}>{CACHE_TEXT.powerOfTwoError}</div>
         {:else}
-          {#each steps as step, index (step.label)}
-            <div class={tw.step}>
-              <div class={tw.stepN}>{CACHE_TEXT.stepPrefix} {index + 1}</div>
-              <div class={tw.stepL}>{step.label}</div>
-              <div class="{tw.stepV} {step.tone === 'accent' ? 'text-bit-0-ink' : step.tone === 'ok' ? 'text-ok-ink' : 'text-ink'}">{step.value}</div>
-              <div class={tw.stepNote}>{step.note}</div>
-            </div>
-          {/each}
+          <AnimatedSteps {steps} />
         {/if}
       </div>
     </div>
@@ -130,6 +132,7 @@
     {#if simulationResult === null}
       <div class={tw.err}>{CACHE_TEXT.emptyTraceError}</div>
     {:else if simulationResult}
+      <PlaybackBar clock={accessClock} />
       <div class={tw.scrollX}>
         <table class={tw.tableData}>
           <thead><tr>

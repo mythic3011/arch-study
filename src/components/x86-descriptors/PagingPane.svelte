@@ -9,7 +9,7 @@
   import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
 
   const facade = new X86DescriptorsFacade();
   let linearAddress = $state("");
@@ -64,7 +64,7 @@
 
 <Card title={pagingPane.resultTitle}>
   {#if output}
-    <StepList steps={output.steps} />
+    <AnimatedSteps steps={output.steps} />
     <BitFieldList fields={output.bitFields} />
   {/if}
 </Card>

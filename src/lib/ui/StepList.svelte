@@ -4,9 +4,10 @@
 
   interface Props {
     steps: readonly StepContract[];
+    activeIndex?: number;
   }
 
-  let { steps }: Props = $props();
+  let { steps, activeIndex = -1 }: Props = $props();
 
   const valueTone: Record<string, string> = {
     accent: "text-accent",
@@ -27,8 +28,8 @@
 <div class={tw.steps}>
   {#each steps as step, index (`${index}-${step.label}`)}
     <div
-      class="{tw.step} {borderTone[step.tone ?? ''] ?? ''} animate-step-in motion-reduce:animate-none"
-      style={`animation-delay: ${Math.min(index, 6) * 42}ms`}
+      class="{tw.step} {borderTone[step.tone ?? ''] ?? ''} animate-step-in motion-reduce:animate-none {index === activeIndex ? 'ring-1 ring-accent/60 bg-raised-2' : ''}"
+      style={`animation-delay: ${activeIndex >= 0 ? 0 : Math.min(index, 6) * 42}ms`}
     >
       <div class={tw.stepN}>step {index + 1}</div>
       <div class={tw.stepL}>{step.label}</div>

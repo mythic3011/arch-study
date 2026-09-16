@@ -2,21 +2,31 @@
   import { tw } from "@lib/ui/tw";
 
   import { PipelineStrategy, SchedulingCalculator } from "@domain/scheduling/schedulingService";
+  import { buildPipelineReservation, pipelineTimeline, PIPELINE_OP_MAX } from "@domain/scheduling/timelines";
   import { formatPipelineSteps, pipelineRegistry } from "@lib/registries/scheduling";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import Field from "@lib/ui/Field.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
+  import ScheduleGantt from "@lib/ui/ScheduleGantt.svelte";
+  import { PlaybackClock } from "@lib/ui/playback.svelte";
   import { commaSeparatedPositives, nonNegativeNumber, optionalPositiveInt, parseWith } from "@lib/validation";
+  import { onDestroy } from "svelte";
 
   const calculator = new SchedulingCalculator(new PipelineStrategy());
+  const clock = new PlaybackClock();
   let stageTimes = $state<string>(pipelineRegistry.defaults.stageTimes);
   let sequentialTime = $state<string>(pipelineRegistry.defaults.sequentialTime);
   let operationCount = $state<string>(pipelineRegistry.defaults.operationCount);
   let requiredSpeedup = $state<string>(pipelineRegistry.defaults.requiredSpeedup);
   let error = $state("");
   let steps = $state<ReturnType<typeof formatPipelineSteps>>([]);
+  let reservation = $state<ReturnType<typeof buildPipelineReservation> | null>(null);
+  let caption = $state("");
 
   function calculate(): void {
     error = "";
+    reservation = null;
+    clock.stop();
     const parsedStages = parseWith(commaSeparatedPositives, stageTimes);
     if (!parsedStages.ok) { error = parsedStages.error; steps = []; return; }
     const parsedSequentialTime = parseWith(nonNegativeNumber, sequentialTime);
@@ -37,7 +47,15 @@
       return;
     }
     steps = formatPipelineSteps(result.value);
+    const wanted = parsedCount.value ?? result.value.minimumOperations ?? 4;
+    const shown = Math.max(1, Math.min(wanted, PIPELINE_OP_MAX));
+    reservation = buildPipelineReservation(parsedStages.value.length, shown);
+    caption = wanted > PIPELINE_OP_MAX ? pipelineRegistry.text.capped : "";
+    clock.configure(reservation.cycles);
   }
+
+  const rows = $derived(reservation ? pipelineTimeline(reservation) : []);
+  onDestroy(() => clock.destroy());
 </script>
 
 <div class={tw.grid2}>
@@ -59,6 +77,14 @@
   </div>
   <div class={tw.card}>
     <div class={tw.cardTitle}>{pipelineRegistry.text.results}</div>
-    <StepList {steps} />
+    <AnimatedSteps {steps} />
   </div>
 </div>
+
+{#if reservation}
+  <div class="{tw.card} mt-4">
+    <div class={tw.cardTitle}>{pipelineRegistry.text.animation}</div>
+    <PlaybackBar {clock} />
+    <ScheduleGantt {rows} playhead={clock.playhead} {caption} />
+  </div>
+{/if}

@@ -8,6 +8,7 @@
   import Field from "@lib/ui/Field.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import StepList from "@lib/ui/StepList.svelte";
   import { hexByteList, hexString, parseWith } from "@lib/validation";
 
@@ -88,5 +89,5 @@
     </Field>
   </div>
   <div class={tw.btnRow}><PrimaryButton label={ui.run} onclick={run} /></div>
-  {#if result}<StepList steps={result.steps} />{/if}
+  {#if result}<AnimatedSteps autoplay={false} steps={result.steps} />{/if}
 </div>

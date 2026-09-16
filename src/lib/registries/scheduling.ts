@@ -39,6 +39,9 @@ const bankerRegistryValue = {
     run: "Run algorithm",
     loadExample: "Load Test 2 example",
     result: "Result",
+    animation: "Safety walk",
+    work: "Work vector V",
+    running: "Running",
   },
 } as const;
 
@@ -92,6 +95,8 @@ const pipelineRegistryValue = {
     calculate: "Calculate",
     results: "Results",
     error: "Enter stage times and sequential time",
+    animation: "Pipeline reservation",
+    capped: "Showing the first 8 operations",
   },
 } as const;
 
@@ -159,6 +164,9 @@ const realTimeRegistryValue = {
     check: "Check schedulability",
     loadExample: "Load Test 2 example",
     result: "Result",
+    animation: "EDF timeline",
+    missed: "Deadline miss",
+    idle: "idle",
   },
 } as const;
 

@@ -7,7 +7,7 @@
   import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import { createRegistersMediator } from "./createRegistersMediator";
 
   const mediator = createRegistersMediator();
@@ -95,7 +95,7 @@
     </div>
     <ErrorText error={output && "error" in output ? output.error : ""} />
     {#if output && !("error" in output)}
-      <StepList steps={output.steps} />
+      <AnimatedSteps autoplay={false} steps={output.steps} />
     {/if}
   </Card>
 {:else}

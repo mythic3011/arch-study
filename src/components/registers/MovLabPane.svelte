@@ -8,7 +8,7 @@
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import { createRegistersMediator } from "./createRegistersMediator";
 
   const mediator = createRegistersMediator();
@@ -44,7 +44,7 @@
   <Card title={movLab.resultTitle}>
     {#if output}
       <div class={tw.instr}>{output.instruction}</div>
-      <StepList steps={output.steps} />
+      <AnimatedSteps autoplay={false} steps={output.steps} />
     {/if}
     <PaneHint>{movLab.hintPrefix} <b>{movLab.hintStrong}</b> {movLab.hintSuffix}</PaneHint>
   </Card>

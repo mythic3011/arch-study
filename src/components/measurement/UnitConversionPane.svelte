@@ -6,7 +6,7 @@
   import Field from "@lib/ui/Field.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import KvRow from "@lib/ui/KvRow.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
   import { parseWith, storageValue } from "@lib/validation";
 
   const service = new MeasurementService();
@@ -60,5 +60,5 @@
 
 <div class={tw.card}>
   <div class={tw.cardTitle}>Step-by-step working</div>
-  {#if output}<StepList steps={output.steps} />{/if}
+  {#if output}<AnimatedSteps autoplay={false} steps={output.steps} />{/if}
 </div>
