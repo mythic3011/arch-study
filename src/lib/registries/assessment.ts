@@ -6,7 +6,7 @@ import {
   registerFamilyWidths,
   type RegisterFamilyName,
 } from "@domain/shared/register-family";
-import { combineLittleEndianWord } from "@domain/shared/little-endian";
+import { classLittleEndianParts } from "@lib/registries/classLittleEndian";
 import { demoCpuDefaults } from "@lib/registries/x86Memory";
 import type { ChoiceContract, StepContract } from "@lib/contracts/presentation";
 import { formatHex } from "@domain/shared/numbers";
@@ -221,14 +221,8 @@ export const memoryWidthCopy: MemoryWidthCopy = {
   finalStep: (register, result) => ({ label: "Final register value", value: `${register} = ${result}H`, tone: "ok" }),
 };
 
-const CLASS_EXAMPLE_ADDRESS = 0x1867;
-const CLASS_EXAMPLE_BYTES = Object.freeze([0x69, 0x18, 0x34, 0x12, 0x78, 0x56, 0x34, 0x12]);
-
 function memoryClassExample() {
-  const start = CLASS_EXAMPLE_ADDRESS;
-  const low = CLASS_EXAMPLE_BYTES[0];
-  const high = CLASS_EXAMPLE_BYTES[1];
-  const word = combineLittleEndianWord(low, high);
+  const { address: start, low, high, word, bytes } = classLittleEndianParts();
   const startH = hex(start);
   const nextH = hex(start + 1);
   const lowH = hex(low, 2);
@@ -259,7 +253,7 @@ function memoryClassExample() {
     defaults: {
       register: "AX" as MemoryRegister,
       address: formatHex(start),
-      bytes: CLASS_EXAMPLE_BYTES.map((byte) => formatHex(byte, 2)).join(" "),
+      bytes: bytes.map((byte) => formatHex(byte, 2)).join(" "),
     },
   };
 }
