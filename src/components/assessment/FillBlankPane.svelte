@@ -10,7 +10,7 @@
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
-  import AssessmentWorkingPane from "@lib/ui/AssessmentWorkingPane.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Field from "@lib/ui/Field.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import type { McGrade } from "@lib/ui/mc";
@@ -62,5 +62,5 @@
     {/if}
   </div>
 
-  <AssessmentWorkingPane {grade} steps={question.steps} />
+  <VisualizationPane {grade} steps={question.steps} />
 </div>

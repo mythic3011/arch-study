@@ -17,10 +17,10 @@
     formatCacheNanoseconds,
     formatCachePercent,
   } from "@lib/registries/cache";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import Field from "@lib/ui/Field.svelte";
   import Metric from "@lib/ui/Metric.svelte";
-  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
+  import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
   import { onDestroy } from "svelte";
   import { cacheParameters, cacheTrace, parseWith } from "@lib/validation";

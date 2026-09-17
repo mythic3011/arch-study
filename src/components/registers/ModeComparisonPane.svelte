@@ -7,7 +7,7 @@
   import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import { createRegistersMediator } from "./createRegistersMediator";
 
   const mediator = createRegistersMediator();

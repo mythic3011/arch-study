@@ -1,8 +1,8 @@
 <script lang="ts">
   import type { StepContract } from "@lib/contracts/presentation";
   import { onDestroy } from "svelte";
-  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import PlaybackBar from "./PlaybackBar.svelte";
+  import StepList from "./StepList.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
 
   interface Props {

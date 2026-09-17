@@ -1,6 +1,6 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "./AnimatedSteps.svelte";
   import type { StepContract } from "@lib/contracts/presentation";
   import type { McGrade } from "@lib/ui/mc";
 
@@ -14,8 +14,8 @@
   let {
     grade,
     steps,
-    idleHint = "After you check, the worked steps show here.",
-    title = "Working",
+    idleHint = "After you check, the visualization shows here.",
+    title = "Visualization",
   }: Props = $props();
 </script>
 

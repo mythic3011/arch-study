@@ -9,11 +9,11 @@
   import ErrorText from "@lib/ui/ErrorText.svelte";
   import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
-  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
+  import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import RegisterChip from "@lib/ui/RegisterChip.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import StepList from "@lib/ui/visualization/StepList.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
   import { createRegistersMediator } from "./createRegistersMediator";
 

@@ -12,7 +12,7 @@
     pageReplacementPolicies,
     pageReplacementPresets,
   } from "@lib/registries/memory";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import Field from "@lib/ui/Field.svelte";
 
   const copy = pageReplacementCopy;

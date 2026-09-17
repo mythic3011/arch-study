@@ -8,8 +8,8 @@
   import Field from "@lib/ui/Field.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
-  import StepList from "@lib/ui/StepList.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import StepList from "@lib/ui/visualization/StepList.svelte";
   import { hexByteList, hexString, parseWith } from "@lib/validation";
 
   const ui = assessmentUi.memory;

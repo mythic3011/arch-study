@@ -9,7 +9,7 @@
   import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
 
   const facade = new X86DescriptorsFacade();
   let linearAddress = $state("");

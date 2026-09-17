@@ -19,7 +19,7 @@
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import NumberMatrix from "@lib/ui/NumberMatrix.svelte";
-  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
+  import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
   import { walkSafeSequence } from "@domain/scheduling/timelines";
   import { bankerCounts, nonNegativeIntMatrix, numberVector, parseWith } from "@lib/validation";

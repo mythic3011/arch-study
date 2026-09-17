@@ -12,7 +12,7 @@
   import { formatHex } from "@domain/shared/numbers";
   import type { StepContract } from "@lib/contracts/presentation";
   import { encoderTest2a, encoderTut3, interruptCopy, ivtPresets } from "@lib/registries/interrupts";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import Field from "@lib/ui/Field.svelte";
 
   const copy = interruptCopy;

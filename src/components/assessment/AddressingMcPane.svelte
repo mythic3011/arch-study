@@ -16,7 +16,7 @@
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import RegisterLayer from "@lib/ui/RegisterLayer.svelte";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import { hexString, parseWith } from "@lib/validation";
 
   interface Props { random?: () => number }

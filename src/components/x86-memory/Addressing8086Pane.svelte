@@ -5,7 +5,7 @@
   import { parseHex } from "@domain/shared/numbers";
   import { addressingModes, editableRegisters, immediateDemo, initialMemory, initialRegisters, memoryOffsetHeaders, memoryRows, MEMORY_ROW_STRIDE, registerNames } from "@lib/registries/x86Memory";
   import Field from "@lib/ui/Field.svelte";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import { formatHex } from "@domain/shared/numbers";
   import { hexString, parseWith } from "@lib/validation";
 

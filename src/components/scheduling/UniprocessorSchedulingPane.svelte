@@ -11,10 +11,10 @@
   } from "@domain/scheduling/uniprocessor";
   import type { StepContract, TimelineRow } from "@lib/contracts/presentation";
   import { uniprocessorAlgorithms, uniprocessorCopy, uniprocessorPresets } from "@lib/registries/scheduling";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import Field from "@lib/ui/Field.svelte";
-  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
-  import ScheduleGantt from "@lib/ui/ScheduleGantt.svelte";
+  import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
+  import ScheduleGantt from "@lib/ui/visualization/ScheduleGantt.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
 
   const copy = uniprocessorCopy;

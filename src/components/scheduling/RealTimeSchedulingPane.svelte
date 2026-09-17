@@ -9,10 +9,10 @@
   } from "@domain/scheduling/schedulingService";
   import { buildEdfSchedule, realTimeTimeline } from "@domain/scheduling/timelines";
   import { formatRealTimeSteps, realTimeRegistry } from "@lib/registries/scheduling";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import Field from "@lib/ui/Field.svelte";
-  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
-  import ScheduleGantt from "@lib/ui/ScheduleGantt.svelte";
+  import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
+  import ScheduleGantt from "@lib/ui/visualization/ScheduleGantt.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
   import { intInRange, parseWith, periodicTask } from "@lib/validation";
   import PeriodicTaskTable from "./PeriodicTaskTable.svelte";

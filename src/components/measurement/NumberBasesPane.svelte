@@ -8,7 +8,7 @@
   import Field from "@lib/ui/Field.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import KvRow from "@lib/ui/KvRow.svelte";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import { digitsForBase, parseWith, radix } from "@lib/validation";
 
   const service = new MeasurementService();

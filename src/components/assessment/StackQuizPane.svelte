@@ -10,7 +10,7 @@
   import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
-  import AssessmentWorkingPane from "@lib/ui/AssessmentWorkingPane.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import type { McGrade } from "@lib/ui/mc";
 
@@ -133,7 +133,7 @@
     {/if}
   </div>
 
-  <AssessmentWorkingPane
+  <VisualizationPane
     {grade}
     steps={question.steps}
     idleHint="Check to reveal PUSH order and SP changes."

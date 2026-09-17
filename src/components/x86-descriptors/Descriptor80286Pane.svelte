@@ -10,7 +10,7 @@
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
 
   const facade = new X86DescriptorsFacade();
   let generation = $state<DescriptorGeneration>(descriptorPane.initialGeneration);

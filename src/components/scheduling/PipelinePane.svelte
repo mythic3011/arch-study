@@ -4,10 +4,10 @@
   import { PipelineStrategy, SchedulingCalculator } from "@domain/scheduling/schedulingService";
   import { buildPipelineReservation, pipelineTimeline, PIPELINE_OP_MAX } from "@domain/scheduling/timelines";
   import { formatPipelineSteps, pipelineRegistry } from "@lib/registries/scheduling";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
   import Field from "@lib/ui/Field.svelte";
-  import PlaybackBar from "@lib/ui/PlaybackBar.svelte";
-  import ScheduleGantt from "@lib/ui/ScheduleGantt.svelte";
+  import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
+  import ScheduleGantt from "@lib/ui/visualization/ScheduleGantt.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
   import { commaSeparatedPositives, nonNegativeNumber, optionalPositiveInt, parseWith } from "@lib/validation";
   import { onDestroy } from "svelte";
