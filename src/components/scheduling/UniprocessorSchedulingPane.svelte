@@ -21,6 +21,7 @@
   const clock = new PlaybackClock();
   let presetId = $state(uniprocessorPresets[0]!.id);
   let algorithm = $state<UniAlgorithm>("fcfs");
+  let quantum = $state(2);
   let processes = $state<UniProcess[]>(uniprocessorPresets[0]!.processes.map((p) => ({ ...p })));
   let schedule = $state<UniSchedule | null>(null);
   let steps = $state<readonly StepContract[]>([]);
@@ -36,7 +37,7 @@
   }
 
   function run(): void {
-    const next = scheduleUniprocessor(processes, algorithm);
+    const next = scheduleUniprocessor(processes, algorithm, quantum);
     schedule = next;
     steps = formatUniSteps(next);
     rows = uniprocessorTimeline(next);
@@ -67,6 +68,11 @@
         {/each}
       </select>
     </Field>
+    {#if algorithm === "rr"}
+      <Field id="uni-q" label={copy.quantumLabel}>
+        <input id="uni-q" class="font-mono" type="number" min="1" bind:value={quantum} />
+      </Field>
+    {/if}
   </div>
   <div class={tw.scrollX}>
     <table class={tw.tableData}>
@@ -130,7 +136,7 @@
     <div class={tw.card}>
       <div class={tw.cardTitle}>{copy.ganttTitle}</div>
       <PlaybackBar {clock} />
-      <ScheduleGantt {rows} playhead={clock.playhead} caption={`${algorithm.toUpperCase()} · ${schedule.makespan} u`} />
+      <ScheduleGantt {rows} playhead={clock.playhead} caption={`${algorithm.toUpperCase()}${algorithm === "rr" ? ` q=${quantum}` : ""} · ${schedule.makespan} u`} />
     </div>
   </div>
 {/if}

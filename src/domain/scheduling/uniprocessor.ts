@@ -1,7 +1,7 @@
 import type { StepContract, TimelineRow } from "@lib/contracts/presentation";
 import { ganttTone } from "@domain/scheduling/timelines";
 
-export type UniAlgorithm = "fcfs" | "spn" | "hrrn";
+export type UniAlgorithm = "fcfs" | "spn" | "hrrn" | "rr";
 
 export interface UniProcess {
   readonly id: string;
@@ -23,9 +23,13 @@ export interface UniSchedule {
   readonly averageTurnaround: number;
   readonly averageWaiting: number;
   readonly makespan: number;
+  readonly quantum?: number;
 }
 
-function run(processes: readonly UniProcess[], pick: (ready: number[], now: number) => number): UniSegment[] {
+function runNonPreemptive(
+  processes: readonly UniProcess[],
+  pick: (ready: number[], now: number) => number,
+): UniSegment[] {
   const rem = processes.map((p) => p.service);
   const segments: UniSegment[] = [];
   let now = 0;
@@ -47,18 +51,67 @@ function run(processes: readonly UniProcess[], pick: (ready: number[], now: numb
   return segments;
 }
 
-export function scheduleUniprocessor(processes: readonly UniProcess[], algorithm: UniAlgorithm): UniSchedule {
-  const segments =
-    algorithm === "fcfs"
-      ? run(processes, (ready) => [...ready].sort((a, b) => processes[a]!.arrival - processes[b]!.arrival || a - b)[0]!)
-      : algorithm === "spn"
-        ? run(processes, (ready) => [...ready].sort((a, b) => processes[a]!.service - processes[b]!.service || processes[a]!.arrival - processes[b]!.arrival || a - b)[0]!)
-        : run(processes, (ready, now) => [...ready].sort((a, b) => {
-            const ra = (now - processes[a]!.arrival + processes[a]!.service) / processes[a]!.service;
-            const rb = (now - processes[b]!.arrival + processes[b]!.service) / processes[b]!.service;
-            return rb - ra || processes[a]!.arrival - processes[b]!.arrival || a - b;
-          })[0]!);
+/** Classic RR: ready queue FIFO; new arrivals enqueue before the preempted process is requeued. */
+export function runRoundRobin(processes: readonly UniProcess[], quantum: number): UniSegment[] {
+  const q = Math.max(1, Math.floor(quantum));
+  const rem = processes.map((p) => p.service);
+  const segments: UniSegment[] = [];
+  const queue: number[] = [];
+  const inQueue = new Set<number>();
+  let now = 0;
+  let nextArrivalScan = 0;
+  const arrivals = processes
+    .map((p, i) => ({ i, t: p.arrival }))
+    .sort((a, b) => a.t - b.t || a.i - b.i);
 
+  function enqueueArrivals(upTo: number): void {
+    while (nextArrivalScan < arrivals.length && arrivals[nextArrivalScan]!.t <= upTo) {
+      const idx = arrivals[nextArrivalScan]!.i;
+      if (rem[idx]! > 0 && !inQueue.has(idx)) {
+        queue.push(idx);
+        inQueue.add(idx);
+      }
+      nextArrivalScan += 1;
+    }
+  }
+
+  enqueueArrivals(0);
+  if (queue.length === 0 && arrivals.length > 0) {
+    now = arrivals[0]!.t;
+    enqueueArrivals(now);
+  }
+
+  while (rem.some((r) => r > 0)) {
+    if (queue.length === 0) {
+      const upcoming = arrivals.find((a) => rem[a.i]! > 0 && a.t > now);
+      if (!upcoming) break;
+      now = upcoming.t;
+      enqueueArrivals(now);
+      continue;
+    }
+    const chosen = queue.shift()!;
+    inQueue.delete(chosen);
+    const slice = Math.min(q, rem[chosen]!);
+    const start = now;
+    const end = start + slice;
+    segments.push({ processIndex: chosen, start, end });
+    rem[chosen]! -= slice;
+    now = end;
+    enqueueArrivals(now);
+    if (rem[chosen]! > 0) {
+      queue.push(chosen);
+      inQueue.add(chosen);
+    }
+  }
+  return segments;
+}
+
+function finalize(
+  algorithm: UniAlgorithm,
+  processes: readonly UniProcess[],
+  segments: readonly UniSegment[],
+  quantum?: number,
+): UniSchedule {
   const finish = Array.from({ length: processes.length }, () => 0);
   for (const s of segments) finish[s.processIndex] = Math.max(finish[s.processIndex]!, s.end);
   const metrics = processes.map((p, i) => {
@@ -74,7 +127,38 @@ export function scheduleUniprocessor(processes: readonly UniProcess[], algorithm
     averageTurnaround: metrics.reduce((s, m) => s + m.turnaround, 0) / metrics.length,
     averageWaiting: metrics.reduce((s, m) => s + m.waiting, 0) / metrics.length,
     makespan: segments.reduce((m, s) => Math.max(m, s.end), 0),
+    ...(quantum !== undefined ? { quantum } : {}),
   };
+}
+
+export function scheduleUniprocessor(
+  processes: readonly UniProcess[],
+  algorithm: UniAlgorithm,
+  quantum = 2,
+): UniSchedule {
+  if (algorithm === "rr") {
+    return finalize(algorithm, processes, runRoundRobin(processes, quantum), Math.max(1, Math.floor(quantum)));
+  }
+  const segments =
+    algorithm === "fcfs"
+      ? runNonPreemptive(processes, (ready) => [...ready].sort((a, b) => processes[a]!.arrival - processes[b]!.arrival || a - b)[0]!)
+      : algorithm === "spn"
+        ? runNonPreemptive(processes, (ready) =>
+            [...ready].sort(
+              (a, b) =>
+                processes[a]!.service - processes[b]!.service ||
+                processes[a]!.arrival - processes[b]!.arrival ||
+                a - b,
+            )[0]!,
+          )
+        : runNonPreemptive(processes, (ready, now) =>
+            [...ready].sort((a, b) => {
+              const ra = (now - processes[a]!.arrival + processes[a]!.service) / processes[a]!.service;
+              const rb = (now - processes[b]!.arrival + processes[b]!.service) / processes[b]!.service;
+              return rb - ra || processes[a]!.arrival - processes[b]!.arrival || a - b;
+            })[0]!,
+          );
+  return finalize(algorithm, processes, segments);
 }
 
 export function occupancyTimeline(schedule: UniSchedule): readonly (number | null)[] {
@@ -105,9 +189,16 @@ export function gradeOccupancy(expected: readonly (number | null)[], actual: rea
 
 export function formatUniSteps(schedule: UniSchedule): readonly StepContract[] {
   const order = schedule.segments.map((s) => schedule.processes[s.processIndex]!.id).join(" → ");
+  const note =
+    schedule.algorithm === "rr"
+      ? `Round-robin quantum=${schedule.quantum}`
+      : "Non-preemptive order";
   return [
-    { label: `Algorithm (${schedule.algorithm.toUpperCase()})`, value: order, tone: "accent", note: "Non-preemptive order" },
-    ...schedule.metrics.map((m) => ({ label: `${m.id} finish / TAT / wait`, value: `${m.finish} / ${m.turnaround} / ${m.waiting}` })),
+    { label: `Algorithm (${schedule.algorithm.toUpperCase()})`, value: order, tone: "accent", note },
+    ...schedule.metrics.map((m) => ({
+      label: `${m.id} finish / TAT / wait`,
+      value: `${m.finish} / ${m.turnaround} / ${m.waiting}`,
+    })),
     { label: "Average turnaround", value: schedule.averageTurnaround.toFixed(2), tone: "ok" },
     { label: "Average waiting", value: schedule.averageWaiting.toFixed(2), tone: "ok" },
   ];

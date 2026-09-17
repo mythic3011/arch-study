@@ -220,9 +220,10 @@ export const pipelineRegistry: typeof pipelineRegistryValue = pipelineRegistryVa
 
 export const uniprocessorCopy = {
   title: "CPU scheduling lab",
-  intro: "Non-preemptive FCFS, SPN, and HRRN with Gantt playback (finals-style turnaround practice).",
+  intro: "FCFS, SPN, HRRN, and Round Robin with Gantt playback (finals-style turnaround practice).",
   presetLabel: "Process table",
   algorithmLabel: "Algorithm",
+  quantumLabel: "RR quantum",
   run: "Run schedule",
   metricsTitle: "Metrics",
   ganttTitle: "Gantt",
@@ -268,4 +269,5 @@ export const uniprocessorAlgorithms = [
   { id: "fcfs", label: "FCFS" },
   { id: "spn", label: "SPN" },
   { id: "hrrn", label: "HRRN" },
+  { id: "rr", label: "Round Robin" },
 ] as const;

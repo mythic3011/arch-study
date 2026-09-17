@@ -323,7 +323,7 @@ export const interruptQuizCopy = {
 
 export const schedulingQuizCopy = {
   title: "Scheduling Gantt quiz",
-  intro: "Select a process, click timeline cells to paint the schedule, then check against FCFS / SPN / HRRN.",
+  intro: "The process table is drawn below (not just named). Pick a process, paint the timeline, then check. Covers FCFS, SPN, HRRN, and RR.",
   generate: "New question",
   check: "Check drawing",
   clear: "Clear timeline",
@@ -337,4 +337,19 @@ export const stackQuizCopy = {
   check: "Check stack",
   clear: "Clear slots",
   bank: "Drag into slots",
+} as const;
+
+export const mixedMcCopy = {
+  title: "Mixed multiple choice",
+  intro: "IVT slots, scheduling, stack order, page faults, and Round Robin — pick one answer.",
+  generate: "New question",
+  check: "Check",
+} as const;
+
+export const fillBlankCopy = {
+  title: "Fill in the blank",
+  intro: "Type the hex address, turnaround, fault count, or SP after interrupt pushes.",
+  generate: "New question",
+  check: "Check",
+  answerLabel: "Answer",
 } as const;

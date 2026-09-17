@@ -25,7 +25,11 @@
   }
 
   function paint(index: number): void {
-    cells = cells.map((value, i) => (i === index ? brush : value));
+    if (brush < 0) {
+      cells = cells.map((value, i) => (i === index ? null : value));
+    } else {
+      cells = cells.map((value, i) => (i === index ? brush : value));
+    }
     result = "idle";
   }
 
@@ -42,7 +46,6 @@
   }
 
   $effect(() => {
-    // ensure cells length tracks question
     if (cells.length !== question.expected.length) {
       cells = Array.from({ length: question.expected.length }, () => null);
     }
@@ -56,6 +59,28 @@
 
 <div class={tw.card}>
   <div class={tw.instr}>{question.prompt}</div>
+  <div class="mb-1 text-xs text-ink-dim">{question.presetLabel}</div>
+  <div class="{tw.scrollX} mb-3">
+    <table class={tw.tableData}>
+      <thead>
+        <tr>
+          <th class={tw.tableHead}>Process</th>
+          <th class={tw.tableHead}>Arrival</th>
+          <th class={tw.tableHead}>Service</th>
+        </tr>
+      </thead>
+      <tbody>
+        {#each question.processes as process (process.id)}
+          <tr>
+            <td class={tw.tableCell}>{process.id}</td>
+            <td class={tw.tableCell}>{process.arrival}</td>
+            <td class={tw.tableCell}>{process.service}</td>
+          </tr>
+        {/each}
+      </tbody>
+    </table>
+  </div>
+
   <div class="mb-2 text-xs text-ink-dim">{copy.palette}</div>
   <div class="mb-3 flex flex-wrap gap-2">
     {#each question.processes as process, index (process.id)}

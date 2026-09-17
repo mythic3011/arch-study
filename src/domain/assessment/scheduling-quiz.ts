@@ -13,21 +13,32 @@ export interface SchedulingQuizQuestion {
   readonly processes: readonly UniProcess[];
   readonly expected: readonly (number | null)[];
   readonly prompt: string;
+  readonly presetLabel: string;
+  readonly quantum?: number;
 }
 
 export function createSchedulingQuiz(random: RandomSource): SchedulingQuizQuestion {
   const preset = uniprocessorPresets[random.int(0, uniprocessorPresets.length - 1)]!;
-  const algorithm = (["fcfs", "spn", "hrrn"] as const)[random.int(0, 2)]!;
+  const roll = random.int(0, 3);
+  const algorithm = (["fcfs", "spn", "hrrn", "rr"] as const)[roll]!;
+  const quantum = algorithm === "rr" ? ([2, 3] as const)[random.int(0, 1)]! : undefined;
   const processes = preset.processes.map((p) => ({ id: p.id, arrival: p.arrival, service: p.service }));
-  const schedule = scheduleUniprocessor(processes, algorithm);
+  const schedule = scheduleUniprocessor(processes, algorithm, quantum ?? 2);
+  const algoLabel = algorithm === "rr" ? `RR (q=${quantum})` : algorithm.toUpperCase();
   return {
     algorithm,
     processes,
     expected: occupancyTimeline(schedule),
-    prompt: `Paint the ${algorithm.toUpperCase()} Gantt for “${preset.label}”.`,
+    presetLabel: preset.label,
+    quantum,
+    prompt: `Paint the ${algoLabel} Gantt for the process table below.`,
   };
 }
 
-export function gradeSchedulingDrawing(question: SchedulingQuizQuestion, actual: readonly (number | null)[]) {
-  return gradeOccupancy(question.expected, actual);
+export function gradeSchedulingDrawing(
+  question: SchedulingQuizQuestion,
+  actual: readonly (number | null)[],
+) {
+  const grade = gradeOccupancy(question.expected, actual);
+  return { correct: grade.correct, mismatches: grade.mismatches };
 }

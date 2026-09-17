@@ -19,9 +19,12 @@ import PagingPane from "@components/x86-descriptors/PagingPane.svelte";
 import Addressing8086Pane from "@components/x86-memory/Addressing8086Pane.svelte";
 import InterruptIvtPane from "@components/interrupts/InterruptIvtPane.svelte";
 import UniprocessorSchedulingPane from "@components/scheduling/UniprocessorSchedulingPane.svelte";
+import PageReplacementPane from "@components/memory/PageReplacementPane.svelte";
 import InterruptQuizPane from "@components/assessment/InterruptQuizPane.svelte";
 import SchedulingGanttQuizPane from "@components/assessment/SchedulingGanttQuizPane.svelte";
 import StackQuizPane from "@components/assessment/StackQuizPane.svelte";
+import MixedMcPane from "@components/assessment/MixedMcPane.svelte";
+import FillBlankPane from "@components/assessment/FillBlankPane.svelte";
 
 export type PaneId =
   | "p-unit"
@@ -45,7 +48,10 @@ export type PaneId =
   | "p-upsched"
   | "p-ivtquiz"
   | "p-schedquiz"
-  | "p-stackquiz";
+  | "p-stackquiz"
+  | "p-pagerepl"
+  | "p-mixedmc"
+  | "p-fillblank";
 
 export type PaneGroupId =
   | "measurement"
@@ -98,6 +104,7 @@ export const paneDefinitions: readonly PaneDefinition[] = createPaneDefinitions(
   ["p-pipe", "Pipeline", "scheduling", PipelinePane],
   ["p-rts", "Real-time sched", "scheduling", RealTimeSchedulingPane],
   ["p-upsched", "CPU scheduling", "scheduling", UniprocessorSchedulingPane],
+  ["p-pagerepl", "Page replacement", "x86", PageReplacementPane],
   ["p-regx", "MOV / registers", "registers", MovLabPane],
   ["p-memlab", "Memory/IP lab", "registers", MemoryIpLabPane],
   ["p-prot", "CPU modes", "registers", ModeComparisonPane],
@@ -109,6 +116,8 @@ export const paneDefinitions: readonly PaneDefinition[] = createPaneDefinitions(
   ["p-ivtquiz", "Interrupt IVT quiz", "assessment", InterruptQuizPane],
   ["p-schedquiz", "Scheduling Gantt quiz", "assessment", SchedulingGanttQuizPane],
   ["p-stackquiz", "Stack assessment", "assessment", StackQuizPane],
+  ["p-mixedmc", "Mixed MC", "assessment", MixedMcPane],
+  ["p-fillblank", "Fill in the blank", "assessment", FillBlankPane],
 ]);
 
 export const paneLabels: Readonly<Record<PaneId, string>> = Object.freeze(
