@@ -44,7 +44,17 @@
     run();
   });
 
-  const memoryHighlight = $derived(output?.steps.find((step) => step.memoryAddress !== undefined));
+  let playhead = $state(-1);
+
+  const memoryHighlight = $derived.by(() => {
+    const steps = animatedSteps;
+    if (steps.length === 0) return undefined;
+    const through = playhead < 0 ? steps : steps.slice(0, playhead + 1);
+    for (let index = through.length - 1; index >= 0; index -= 1) {
+      if (through[index]?.memoryAddress !== undefined) return through[index];
+    }
+    return undefined;
+  });
 </script>
 
 <div class={tw.grid2}>
@@ -82,7 +92,7 @@
 <div class={tw.grid2}>
   <div class={tw.card}>
     <div class={tw.cardTitle}>Steps</div>
-    <AnimatedSteps steps={animatedSteps} />
+    <AnimatedSteps bind:playhead steps={animatedSteps} />
     {#if output && resultVisible}
       <div class={tw.result}>
         <div class={tw.resultL}>Result</div>
@@ -91,7 +101,7 @@
       </div>
     {/if}
   </div>
-  <div class={tw.card}>
+  <div class="{tw.card} sticky top-3 self-start">
     <div class={tw.cardTitle}>Memory — Test 1 table</div>
     <div class={tw.scrollX}>
       <table class={tw.tableMem}>

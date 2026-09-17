@@ -8,9 +8,11 @@
   interface Props {
     steps: readonly StepContract[];
     autoplay?: boolean;
+    /** Mirror of the playback playhead for parent panes (memory highlight, etc.). */
+    playhead?: number;
   }
 
-  let { steps, autoplay = true }: Props = $props();
+  let { steps, autoplay = true, playhead = $bindable(-1) }: Props = $props();
   const clock = new PlaybackClock();
   let signature = "";
 
@@ -21,13 +23,16 @@
     clock.configure(steps.length, autoplay);
   });
 
+  $effect(() => {
+    playhead = clock.length === 0 ? -1 : clock.playhead;
+  });
+
   onDestroy(() => clock.destroy());
 
-  const visible = $derived(steps.slice(0, clock.length === 0 ? 0 : clock.playhead + 1));
-  const activeIndex = $derived(visible.length === 0 ? -1 : visible.length - 1);
+  const activeIndex = $derived(clock.length === 0 ? -1 : clock.playhead);
 </script>
 
 {#if steps.length > 0}
   <PlaybackBar {clock} />
-  <StepList steps={visible} {activeIndex} />
+  <StepList {steps} {activeIndex} lockHeight />
 {/if}

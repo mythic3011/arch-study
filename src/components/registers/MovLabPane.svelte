@@ -81,7 +81,8 @@
 
   onDestroy(() => clock.destroy());
 
-  const visible = $derived(output && !("error" in output) ? output.steps.slice(0, clock.playhead + 1) : []);
+  const steps = $derived(output && !("error" in output) ? output.steps : []);
+  const activeIndex = $derived(steps.length === 0 ? -1 : clock.playhead);
   const sources = $derived(output && !("error" in output) ? output.registers.filter((register) => register.role === "source") : []);
   const destinations = $derived(output && !("error" in output) ? output.registers.filter((register) => register.role === "destination") : []);
 </script>
@@ -107,10 +108,11 @@
   </Card>
   <Card title={movLab.resultTitle}>
     {#if output && !("error" in output)}
+      <div class="sticky top-0 z-10 -mx-1 mb-2 space-y-2 bg-raised/95 px-1 pb-2 backdrop-blur-sm">
       <div class={tw.instr}>{output.instruction}</div>
       <div class={tw.cardTitle}>{movLab.animationTitle}</div>
       <PlaybackBar {clock} />
-      <div class="my-3 flex flex-wrap items-center justify-center gap-3">
+      <div class="flex flex-wrap items-center justify-center gap-3">
         {#each sources as register (register.name)}
           <RegisterChip
             name={register.name}
@@ -134,7 +136,8 @@
       {#if clock.playhead >= 3}
         <div class={tw.instr}>{movLab.raxTransition(output.beforeRax, output.afterRax)}</div>
       {/if}
-      <StepList steps={visible} activeIndex={visible.length === 0 ? -1 : visible.length - 1} />
+      </div>
+      <StepList {steps} {activeIndex} lockHeight />
     {/if}
   </Card>
 </div>
