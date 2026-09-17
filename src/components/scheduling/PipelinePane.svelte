@@ -83,7 +83,7 @@
 </div>
 
 {#if reservation}
-  <VisualizationPane title="Visualization" steps={[]} open={true}>
+  <VisualizationPane title={pipelineRegistry.text.animation} steps={[]} open={true}>
     <PlaybackBar {clock} />
     <ScheduleGantt {rows} playhead={clock.playhead} {caption} />
   </VisualizationPane>

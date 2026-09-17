@@ -137,10 +137,9 @@
         autoplay={true}
       />
     </div>
-    <div class={tw.card}>
-      <div class={tw.cardTitle}>Visualization</div>
+    <VisualizationPane title={copy.ganttTitle} steps={[]} open={true}>
       <PlaybackBar {clock} />
       <ScheduleGantt {rows} playhead={clock.playhead} caption={`${algorithm.toUpperCase()}${algorithm === "rr" ? ` q=${quantum}` : ""} · ${schedule.makespan} u`} />
-    </div>
+    </VisualizationPane>
   </div>
 {/if}

@@ -103,7 +103,7 @@
 />
 
 {#if schedule}
-  <VisualizationPane class="mt-4" title="Visualization" steps={[]} open={true}>
+  <VisualizationPane class="mt-4" title={realTimeRegistry.text.animation} steps={[]} open={true}>
     <PlaybackBar {clock} />
     <ScheduleGantt {rows} playhead={clock.playhead} {caption} />
     {#if schedule.missed.length > 0}

@@ -6,7 +6,7 @@ export const pageReplacementCopy = {
   refsLabel: "Reference string (spaces)",
   presetLabel: "Preset",
   run: "Simulate",
-  stepsTitle: "Working",
+  stepsTitle: "Steps",
   summaryTitle: "Summary",
 } as const;
 

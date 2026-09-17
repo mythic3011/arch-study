@@ -227,7 +227,7 @@ export const uniprocessorCopy = {
   run: "Run schedule",
   metricsTitle: "Metrics",
   ganttTitle: "Gantt",
-  stepsTitle: "Working",
+  stepsTitle: "Steps",
 } as const;
 
 export const uniprocessorPresets = [
