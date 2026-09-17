@@ -7,23 +7,28 @@
   } from "@domain/assessment/mixed-quiz";
   import { RandomSource } from "@domain/shared/numbers";
   import { fillBlankCopy } from "@lib/registries/assessment";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
+  import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import AssessmentWorkingPane from "@lib/ui/AssessmentWorkingPane.svelte";
   import Field from "@lib/ui/Field.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import type { McGrade } from "@lib/ui/mc";
 
   const copy = fillBlankCopy;
   const random = new RandomSource();
   let question = $state<MixedQuestion>(createFillBlankQuestion(random));
   let answer = $state("");
-  let result = $state<"idle" | "ok" | "bad">("idle");
+  let grade = $state<McGrade>("idle");
 
   function generate(): void {
     question = createFillBlankQuestion(random);
     answer = "";
-    result = "idle";
+    grade = "idle";
   }
 
   function check(): void {
-    result = gradeMixedAnswer(question, answer) ? "ok" : "bad";
+    if (!answer.trim()) return;
+    grade = gradeMixedAnswer(question, answer) ? "ok" : "bad";
   }
 </script>
 
@@ -34,27 +39,30 @@
 
 <div class={tw.grid2}>
   <div class={tw.card}>
-    <div class={tw.topicChip}>{question.topic}</div>
-    <div class={tw.promptWrap}>{question.prompt}</div>
+    <AssessmentPrompt topic={question.topic} prompt={question.prompt} />
     <Field id="fill-answer" label={copy.answerLabel}>
-      <input id="fill-answer" class="font-mono" bind:value={answer} />
+      <input
+        id="fill-answer"
+        class="font-mono"
+        bind:value={answer}
+        oninput={() => {
+          if (grade !== "idle") grade = "idle";
+        }}
+      />
     </Field>
     <div class={tw.btnRow}>
-      <button type="button" class="{tw.btn} {tw.btnPrimary}" onclick={generate}>{copy.generate}</button>
-      <button type="button" class={tw.btn} onclick={check}>{copy.check}</button>
+      <PrimaryButton label={copy.generate} onclick={generate} />
+      <button
+        type="button"
+        class={tw.btn}
+        onclick={check}
+        disabled={!answer.trim() || grade !== "idle"}
+      >{copy.check}</button>
     </div>
-    {#if result !== "idle"}
-      <div class="{tw.mcBanner} {result === 'ok' ? tw.mcOk : tw.mcBad}">
-        {result === "ok" ? "Correct" : `Not yet — expected ${question.accepted[0]}`}
-      </div>
+    {#if grade !== "idle"}
+      <AssessmentGradeBanner class="mt-3" {grade} expected={question.accepted[0]} />
     {/if}
   </div>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>Working</div>
-    {#if result !== "idle"}
-      <AnimatedSteps steps={question.steps} autoplay={false} />
-    {:else}
-      <div class={tw.hint}>Check to reveal the worked solution.</div>
-    {/if}
-  </div>
+
+  <AssessmentWorkingPane {grade} steps={question.steps} />
 </div>
