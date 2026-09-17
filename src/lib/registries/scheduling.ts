@@ -214,3 +214,58 @@ export const bankerRegistry: typeof bankerRegistryValue = bankerRegistryValue;
 export const realTimeRegistry: typeof realTimeRegistryValue = realTimeRegistryValue;
 
 export const pipelineRegistry: typeof pipelineRegistryValue = pipelineRegistryValue;
+
+
+
+
+export const uniprocessorCopy = {
+  title: "CPU scheduling lab",
+  intro: "Non-preemptive FCFS, SPN, and HRRN with Gantt playback (finals-style turnaround practice).",
+  presetLabel: "Process table",
+  algorithmLabel: "Algorithm",
+  run: "Run schedule",
+  metricsTitle: "Metrics",
+  ganttTitle: "Gantt",
+  stepsTitle: "Working",
+} as const;
+
+export const uniprocessorPresets = [
+  {
+    id: "tut07-t1",
+    label: "Tut07 Table 1",
+    processes: [
+      { id: "A", arrival: 0, service: 3 },
+      { id: "B", arrival: 2, service: 6 },
+      { id: "C", arrival: 4, service: 4 },
+      { id: "D", arrival: 6, service: 5 },
+      { id: "E", arrival: 8, service: 2 },
+    ],
+  },
+  {
+    id: "tut07-t2",
+    label: "Tut07 Table 2",
+    processes: [
+      { id: "A", arrival: 0, service: 3 },
+      { id: "B", arrival: 1, service: 2 },
+      { id: "C", arrival: 3, service: 6 },
+      { id: "D", arrival: 4, service: 3 },
+      { id: "E", arrival: 5, service: 1 },
+    ],
+  },
+  {
+    id: "final-style",
+    label: "Final-style A–D",
+    processes: [
+      { id: "A", arrival: 3, service: 5 },
+      { id: "B", arrival: 0, service: 7 },
+      { id: "C", arrival: 2, service: 4 },
+      { id: "D", arrival: 1, service: 4 },
+    ],
+  },
+] as const;
+
+export const uniprocessorAlgorithms = [
+  { id: "fcfs", label: "FCFS" },
+  { id: "spn", label: "SPN" },
+  { id: "hrrn", label: "HRRN" },
+] as const;

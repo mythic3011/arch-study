@@ -309,3 +309,32 @@ export const assessmentUi = {
     registerOption: (name: string, bits: number) => `${name} (${bits}-bit)`,
   },
 } as const;
+
+
+
+
+export const interruptQuizCopy = {
+  title: "Interrupt IVT quiz",
+  intro: "Decode ISR starts from dumps/encoders, or find INT n IVT slots.",
+  generate: "New question",
+  check: "Check",
+  answerLabel: "Answer (hex)",
+} as const;
+
+export const schedulingQuizCopy = {
+  title: "Scheduling Gantt quiz",
+  intro: "Select a process, click timeline cells to paint the schedule, then check against FCFS / SPN / HRRN.",
+  generate: "New question",
+  check: "Check drawing",
+  clear: "Clear timeline",
+  palette: "Select a process, then click time cells to paint",
+} as const;
+
+export const stackQuizCopy = {
+  title: "Stack assessment",
+  intro: "Drag pushed words into low→high order (TOS on top). Interrupt order: FLAGS, CS, IP.",
+  generate: "New question",
+  check: "Check stack",
+  clear: "Clear slots",
+  bank: "Drag into slots",
+} as const;

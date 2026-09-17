@@ -17,6 +17,11 @@ import MovLabPane from "@components/registers/MovLabPane.svelte";
 import Descriptor80286Pane from "@components/x86-descriptors/Descriptor80286Pane.svelte";
 import PagingPane from "@components/x86-descriptors/PagingPane.svelte";
 import Addressing8086Pane from "@components/x86-memory/Addressing8086Pane.svelte";
+import InterruptIvtPane from "@components/interrupts/InterruptIvtPane.svelte";
+import UniprocessorSchedulingPane from "@components/scheduling/UniprocessorSchedulingPane.svelte";
+import InterruptQuizPane from "@components/assessment/InterruptQuizPane.svelte";
+import SchedulingGanttQuizPane from "@components/assessment/SchedulingGanttQuizPane.svelte";
+import StackQuizPane from "@components/assessment/StackQuizPane.svelte";
 
 export type PaneId =
   | "p-unit"
@@ -35,7 +40,12 @@ export type PaneId =
   | "p-bitread"
   | "p-addrmc"
   | "p-memwidth"
-  | "p-endianfake";
+  | "p-endianfake"
+  | "p-ivt"
+  | "p-upsched"
+  | "p-ivtquiz"
+  | "p-schedquiz"
+  | "p-stackquiz";
 
 export type PaneGroupId =
   | "measurement"
@@ -82,10 +92,12 @@ export const paneDefinitions: readonly PaneDefinition[] = createPaneDefinitions(
   ["p-addr", "8086 addressing", "x86", Addressing8086Pane],
   ["p-286", "Segment descriptor", "x86", Descriptor80286Pane],
   ["p-pag", "x86 paging", "x86", PagingPane],
+  ["p-ivt", "Interrupt IVT", "x86", InterruptIvtPane],
   ["p-cache", "Cache", "cache", CachePane],
   ["p-bank", "Banker's algo", "scheduling", BankerPane],
   ["p-pipe", "Pipeline", "scheduling", PipelinePane],
   ["p-rts", "Real-time sched", "scheduling", RealTimeSchedulingPane],
+  ["p-upsched", "CPU scheduling", "scheduling", UniprocessorSchedulingPane],
   ["p-regx", "MOV / registers", "registers", MovLabPane],
   ["p-memlab", "Memory/IP lab", "registers", MemoryIpLabPane],
   ["p-prot", "CPU modes", "registers", ModeComparisonPane],
@@ -94,6 +106,9 @@ export const paneDefinitions: readonly PaneDefinition[] = createPaneDefinitions(
   ["p-addrmc", "Addressing MC", "assessment", AddressingMcPane],
   ["p-memwidth", "Memory width rule", "assessment", MemoryWidthRulePane],
   ["p-endianfake", "Endian fake-out", "assessment", EndianFakeOutPane],
+  ["p-ivtquiz", "Interrupt IVT quiz", "assessment", InterruptQuizPane],
+  ["p-schedquiz", "Scheduling Gantt quiz", "assessment", SchedulingGanttQuizPane],
+  ["p-stackquiz", "Stack assessment", "assessment", StackQuizPane],
 ]);
 
 export const paneLabels: Readonly<Record<PaneId, string>> = Object.freeze(
