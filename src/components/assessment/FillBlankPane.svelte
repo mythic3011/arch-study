@@ -34,8 +34,8 @@
 
 <div class={tw.grid2}>
   <div class={tw.card}>
-    <div class="mb-2 text-xs uppercase tracking-wide opacity-70">{question.topic}</div>
-    <div class={tw.instr}>{question.prompt}</div>
+    <div class={tw.topicChip}>{question.topic}</div>
+    <div class={tw.promptWrap}>{question.prompt}</div>
     <Field id="fill-answer" label={copy.answerLabel}>
       <input id="fill-answer" class="font-mono" bind:value={answer} />
     </Field>
