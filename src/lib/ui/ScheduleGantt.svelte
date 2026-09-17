@@ -16,6 +16,7 @@
     bit1: "border-bit-1-line bg-bit-1 text-bit-1-ink",
     bit2: "border-bit-2-line bg-bit-2 text-bit-2-ink",
     bit3: "border-bit-3-line bg-bit-3 text-bit-3-ink",
+    bit4: "border-bit-4-line bg-bit-4 text-bit-4-ink",
     idle: "border-line bg-raised text-ink-dim",
   };
 </script>

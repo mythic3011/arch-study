@@ -1,50 +1,71 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surfaces — clearer elevation ladder on cool navy */
-  --color-canvas: #070b14;
-  --color-surface: #0e1524;
-  --color-raised: #162033;
-  --color-raised-2: #1e2b42;
-  --color-line: #2a3954;
-  --color-line-strong: #3f5375;
+  /* Surfaces — cool navy with a slight teal lift */
+  --color-canvas: #060a12;
+  --color-surface: #0c1422;
+  --color-raised: #142033;
+  --color-raised-2: #1c2c45;
+  --color-line: #2b3d5c;
+  --color-line-strong: #45608a;
 
   /* Text */
-  --color-ink: #eef3ff;
-  --color-ink-muted: #b4bfd8;
-  --color-ink-dim: #8b98b8;
+  --color-ink: #f1f5ff;
+  --color-ink-muted: #b7c4de;
+  --color-ink-dim: #8797b8;
 
-  /* Accent / interactive — one blue family */
+  /* Primary accent — blue */
   --color-accent: #7eb6ff;
   --color-accent-fill: #2a5fd4;
   --color-accent-ink: #f7faff;
   --color-accent-soft: #152a58;
 
+  /* Secondary — cyan / teal for links, chips, playback */
+  --color-secondary: #5eead4;
+  --color-secondary-fill: #0f766e;
+  --color-secondary-ink: #ecfeff;
+  --color-secondary-soft: #0b2f2c;
+
+  /* Tertiary — violet for modes / descriptors */
+  --color-tertiary: #c4b5fd;
+  --color-tertiary-fill: #6d28d9;
+  --color-tertiary-ink: #f5f3ff;
+  --color-tertiary-soft: #2a1848;
+
+  /* Info — sky, distinct from primary accent */
+  --color-info: #38bdf8;
+  --color-info-fill: #0284c7;
+  --color-info-ink: #e0f2fe;
+  --color-info-soft: #0c2a3d;
+
   /* Status */
   --color-ok: #0f3324;
-  --color-ok-strong: #24965a;
-  --color-ok-ink: #9be7b5;
-  --color-ok-muted: #6fbf91;
+  --color-ok-strong: #22c55e;
+  --color-ok-ink: #86efac;
+  --color-ok-muted: #4ade80;
   --color-warn: #4a280a;
-  --color-warn-strong: #d07a1c;
-  --color-warn-ink: #ffd29a;
+  --color-warn-strong: #f59e0b;
+  --color-warn-ink: #fcd34d;
   --color-bad: #4e1216;
-  --color-bad-strong: #e04b52;
-  --color-bad-ink: #ffb4b7;
+  --color-bad-strong: #f43f5e;
+  --color-bad-ink: #fda4af;
 
-  /* Bit field legend */
+  /* Bit / schedule legend — five hues */
   --color-bit-0: #1a2f73;
-  --color-bit-0-line: #5b86ff;
-  --color-bit-0-ink: #c2d4ff;
+  --color-bit-0-line: #60a5fa;
+  --color-bit-0-ink: #bfdbfe;
   --color-bit-1: #13452d;
-  --color-bit-1-line: #2f9e5d;
-  --color-bit-1-ink: #9be7b5;
+  --color-bit-1-line: #34d399;
+  --color-bit-1-ink: #a7f3d0;
   --color-bit-2: #5a2d08;
-  --color-bit-2-line: #d98a2b;
-  --color-bit-2-ink: #ffd29a;
+  --color-bit-2-line: #fbbf24;
+  --color-bit-2-ink: #fde68a;
   --color-bit-3: #2f1a5c;
-  --color-bit-3-line: #8f6cff;
-  --color-bit-3-ink: #dfc2ff;
+  --color-bit-3-line: #a78bfa;
+  --color-bit-3-ink: #ddd6fe;
+  --color-bit-4: #0f3f3a;
+  --color-bit-4-line: #2dd4bf;
+  --color-bit-4-ink: #99f6e4;
 
   /* Type */
   --font-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
@@ -100,12 +121,12 @@
     -webkit-text-size-adjust: 100%;
   }
   body {
-    @apply min-h-screen overflow-x-hidden bg-canvas font-sans text-sm text-ink antialiased;
+    @apply h-dvh overflow-hidden bg-canvas font-sans text-sm text-ink antialiased;
     padding-bottom: env(safe-area-inset-bottom);
     background-image:
-      radial-gradient(1100px 480px at 8% -12%, color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 62%),
-      radial-gradient(800px 380px at 92% 0%, color-mix(in srgb, var(--color-accent-fill) 16%, transparent), transparent 58%);
-    background-attachment: fixed;
+      radial-gradient(1100px 520px at 6% -14%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 60%),
+      radial-gradient(900px 420px at 92% -4%, color-mix(in srgb, var(--color-tertiary) 18%, transparent), transparent 58%),
+      radial-gradient(700px 360px at 50% 110%, color-mix(in srgb, var(--color-secondary) 14%, transparent), transparent 55%);
   }
   ::selection {
     @apply bg-accent/30 text-ink;

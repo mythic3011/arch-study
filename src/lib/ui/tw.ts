@@ -91,6 +91,20 @@ export const tw = {
   reg: "rounded-md border border-line bg-raised px-1.5 py-1 text-center",
   regN: "text-[9px] text-ink-dim",
   regV: "font-mono text-[13px] font-semibold text-ink",
+  secondaryChip: "border-secondary/50 bg-secondary-soft text-secondary",
+  tertiaryChip: "border-tertiary/50 bg-tertiary-soft text-tertiary",
+  infoChip: "border-info/50 bg-info-soft text-info",
+  toneInk: "text-ink",
+  toneOk: "text-ok-ink",
+  toneWarn: "text-warn-ink",
+  toneBad: "text-bad-ink",
+  toneAccent: "text-accent",
+  toneSecondary: "text-secondary",
+  toneTertiary: "text-tertiary",
+  toneInfo: "text-info",
+  kv: "flex justify-between gap-3 rounded-md border border-line bg-raised px-2.5 py-1.5",
+  kvLabel: "text-xs text-ink-dim",
+  kvValue: "font-mono text-[13px] font-semibold",
 } as const;
 
 export type TwKey = keyof typeof tw;
