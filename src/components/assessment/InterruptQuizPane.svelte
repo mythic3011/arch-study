@@ -1,55 +1,72 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
-  import { createInterruptQuiz, gradeInterruptQuiz, type InterruptQuizQuestion } from "@domain/assessment/interrupts";
+  import {
+    createInterruptQuiz,
+    gradeInterruptQuiz,
+    type InterruptQuizQuestion,
+  } from "@domain/assessment/interrupts";
   import { RandomSource } from "@domain/shared/numbers";
   import { interruptQuizCopy } from "@lib/registries/assessment";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
+  import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
+  import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import AssessmentWorkingPane from "@lib/ui/AssessmentWorkingPane.svelte";
   import Field from "@lib/ui/Field.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import type { McGrade } from "@lib/ui/mc";
 
   const copy = interruptQuizCopy;
   const random = new RandomSource();
-  let question = $state<InterruptQuizQuestion>(createInterruptQuiz(random));
+  let question = $state<InterruptQuizQuestion>(
+    createInterruptQuiz(random),
+  );
   let answer = $state("");
-  let result = $state<"idle" | "ok" | "bad">("idle");
+  let grade = $state<McGrade>("idle");
 
   function generate(): void {
     question = createInterruptQuiz(random);
     answer = "";
-    result = "idle";
+    grade = "idle";
   }
 
   function check(): void {
-    result = gradeInterruptQuiz(question, answer) ? "ok" : "bad";
+    if (!answer.trim()) return;
+    grade = gradeInterruptQuiz(question, answer) ? "ok" : "bad";
   }
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{copy.title}</div>
-  <div class={tw.hint}>{copy.intro}</div>
-</div>
+<AssessmentIntro title={copy.title} intro={copy.intro} />
 
 <div class={tw.grid2}>
   <div class={tw.card}>
-    <div class={tw.instr}>{question.prompt}</div>
+    <AssessmentPrompt prompt={question.prompt} />
     <Field id="irq-answer" label={copy.answerLabel}>
-      <input id="irq-answer" class="font-mono" bind:value={answer} />
+      <input
+        id="irq-answer"
+        class="font-mono"
+        bind:value={answer}
+        oninput={() => {
+          if (grade !== "idle") grade = "idle";
+        }}
+      />
     </Field>
     <div class={tw.btnRow}>
-      <button type="button" class="{tw.btn} {tw.btnPrimary}" onclick={generate}>{copy.generate}</button>
-      <button type="button" class={tw.btn} onclick={check}>{copy.check}</button>
+      <PrimaryButton label={copy.generate} onclick={generate} />
+      <button
+        type="button"
+        class={tw.btn}
+        onclick={check}
+        disabled={!answer.trim() || grade !== "idle"}
+      >{copy.check}</button>
     </div>
-    {#if result !== "idle"}
-      <div class="{tw.mcBanner} {result === 'ok' ? tw.mcOk : tw.mcBad}">
-        {result === "ok" ? "Correct" : `Not yet — expected ${question.expectedHex}H`}
-      </div>
+    {#if grade !== "idle"}
+      <AssessmentGradeBanner
+        class="mt-3"
+        {grade}
+        expected={`${question.expectedHex}H`}
+      />
     {/if}
   </div>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>Working</div>
-    {#if result !== "idle"}
-      <AnimatedSteps steps={question.steps} autoplay={false} />
-    {:else}
-      <div class={tw.hint}>Check to reveal the worked solution.</div>
-    {/if}
-  </div>
+
+  <AssessmentWorkingPane {grade} steps={question.steps} />
 </div>

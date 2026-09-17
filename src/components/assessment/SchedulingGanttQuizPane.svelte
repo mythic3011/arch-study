@@ -7,58 +7,81 @@
   } from "@domain/assessment/scheduling-quiz";
   import { RandomSource } from "@domain/shared/numbers";
   import { schedulingQuizCopy } from "@lib/registries/assessment";
+  import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
+  import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
+  import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import type { McGrade } from "@lib/ui/mc";
 
   const copy = schedulingQuizCopy;
   const random = new RandomSource();
-  let question = $state<SchedulingQuizQuestion>(createSchedulingQuiz(random));
+  let question = $state<SchedulingQuizQuestion>(
+    createSchedulingQuiz(random),
+  );
   let brush = $state(0);
   let cells = $state<(number | null)[]>([]);
-  let result = $state<"idle" | "ok" | "bad">("idle");
+  let grade = $state<McGrade>("idle");
   let mismatches = $state<readonly number[]>([]);
+
+  function resetCells(length: number): (number | null)[] {
+    return Array.from({ length }, () => null);
+  }
 
   function generate(): void {
     question = createSchedulingQuiz(random);
     brush = 0;
-    cells = Array.from({ length: question.expected.length }, () => null);
-    result = "idle";
+    cells = resetCells(question.expected.length);
+    grade = "idle";
     mismatches = [];
   }
 
   function paint(index: number): void {
-    if (brush < 0) {
-      cells = cells.map((value, i) => (i === index ? null : value));
-    } else {
-      cells = cells.map((value, i) => (i === index ? brush : value));
-    }
-    result = "idle";
+    cells = cells.map((value, i) => {
+      if (i !== index) return value;
+      return brush < 0 ? null : brush;
+    });
+    grade = "idle";
   }
 
   function clear(): void {
-    cells = Array.from({ length: question.expected.length }, () => null);
-    result = "idle";
+    cells = resetCells(question.expected.length);
+    grade = "idle";
     mismatches = [];
   }
 
   function check(): void {
-    const grade = gradeSchedulingDrawing(question, cells);
-    result = grade.correct ? "ok" : "bad";
-    mismatches = grade.mismatches;
+    const result = gradeSchedulingDrawing(question, cells);
+    grade = result.correct ? "ok" : "bad";
+    mismatches = result.mismatches;
+  }
+
+  function expectedSummary(): string {
+    return question.expected
+      .map((owner, t) => {
+        const id =
+          owner === null ? "-" : question.processes[owner]?.id;
+        return `${t}:${id}`;
+      })
+      .join(" ");
+  }
+
+  function cellClass(index: number, cell: number | null): string {
+    const bad = mismatches.includes(index) ? tw.ganttCellBad : "";
+    const on = cell !== null ? tw.ganttCellOn : "";
+    return `${tw.ganttCell} ${bad} ${on}`;
   }
 
   $effect(() => {
     if (cells.length !== question.expected.length) {
-      cells = Array.from({ length: question.expected.length }, () => null);
+      cells = resetCells(question.expected.length);
     }
   });
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{copy.title}</div>
-  <div class={tw.hint}>{copy.intro}</div>
-</div>
+<AssessmentIntro title={copy.title} intro={copy.intro} />
 
 <div class={tw.card}>
-  <div class={tw.instr}>{question.prompt}</div>
+  <AssessmentPrompt prompt={question.prompt} />
   <div class="mb-1 text-xs text-ink-dim">{question.presetLabel}</div>
   <div class="{tw.scrollX} mb-3">
     <table class={tw.tableData}>
@@ -90,37 +113,43 @@
         onclick={() => (brush = index)}>{process.id}</button
       >
     {/each}
-    <button type="button" class={tw.btn} onclick={() => (brush = -1)}>Erase</button>
+    <button
+      type="button"
+      class={tw.btn}
+      onclick={() => (brush = -1)}>Erase</button
+    >
   </div>
 
   <div class="mb-2 flex gap-1 overflow-x-auto pb-1">
     {#each cells as cell, index (`t-${index}`)}
       <button
         type="button"
-        class="flex h-14 w-10 shrink-0 flex-col items-center justify-center rounded border font-mono text-[10px] {mismatches.includes(index) ? 'border-bad bg-bad/20' : 'border-line bg-raised'} {cell !== null ? 'text-ink' : 'text-ink-dim'}"
+        class={cellClass(index, cell)}
         onclick={() => paint(index)}
       >
         <span class="text-[9px] text-ink-dim">{index}</span>
-        <span class="font-semibold">{cell === null ? "·" : question.processes[cell]?.id}</span>
+        <span class="font-semibold">
+          {cell === null ? "·" : question.processes[cell]?.id}
+        </span>
       </button>
     {/each}
   </div>
 
   <div class={tw.btnRow}>
-    <button type="button" class="{tw.btn} {tw.btnPrimary}" onclick={generate}>{copy.generate}</button>
-    <button type="button" class={tw.btn} onclick={check}>{copy.check}</button>
-    <button type="button" class={tw.btn} onclick={clear}>{copy.clear}</button>
+    <PrimaryButton label={copy.generate} onclick={generate} />
+    <button type="button" class={tw.btn} onclick={check}>
+      {copy.check}
+    </button>
+    <button type="button" class={tw.btn} onclick={clear}>
+      {copy.clear}
+    </button>
   </div>
 
-  {#if result !== "idle"}
-    <div class="{tw.mcBanner} {result === 'ok' ? tw.mcOk : tw.mcBad}">
-      {result === "ok" ? "Timeline matches the algorithm." : `Mismatch at t = ${mismatches.join(", ")}`}
-    </div>
-    {#if result === "bad"}
-      <div class="mt-2 text-xs text-ink-dim">
-        Expected:
-        {question.expected.map((owner, t) => `${t}:${owner === null ? "-" : question.processes[owner]?.id}`).join(" ")}
-      </div>
-    {/if}
+  {#if grade !== "idle"}
+    <AssessmentGradeBanner
+      class="mt-3"
+      {grade}
+      expected={grade === "bad" ? expectedSummary() : undefined}
+    />
   {/if}
 </div>

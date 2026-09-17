@@ -1,22 +1,39 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
-  import { createStackQuiz, gradeStackQuiz, type StackQuizQuestion } from "@domain/assessment/stack-quiz";
+  import {
+    createStackQuiz,
+    gradeStackQuiz,
+    type StackQuizQuestion,
+  } from "@domain/assessment/stack-quiz";
   import { RandomSource } from "@domain/shared/numbers";
   import { stackQuizCopy } from "@lib/registries/assessment";
-  import AnimatedSteps from "@lib/ui/AnimatedSteps.svelte";
+  import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
+  import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
+  import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import AssessmentWorkingPane from "@lib/ui/AssessmentWorkingPane.svelte";
+  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import type { McGrade } from "@lib/ui/mc";
 
   const copy = stackQuizCopy;
   const random = new RandomSource();
   let question = $state<StackQuizQuestion>(createStackQuiz(random));
   let slots = $state<(string | null)[]>([]);
   let dragging = $state<string | null>(null);
-  let result = $state<"idle" | "ok" | "bad">("idle");
+  let grade = $state<McGrade>("idle");
+
+  function need(): number {
+    return question.expectedLabelsLowToHigh.length;
+  }
+
+  function emptySlots(): (string | null)[] {
+    return Array.from({ length: need() }, () => null);
+  }
 
   function generate(): void {
     question = createStackQuiz(random);
-    slots = Array.from({ length: question.expectedLabelsLowToHigh.length }, () => null);
+    slots = emptySlots();
     dragging = null;
-    result = "idle";
+    grade = "idle";
   }
 
   function onDragStart(label: string): void {
@@ -25,22 +42,24 @@
 
   function dropOn(index: number): void {
     if (!dragging) return;
+    const moved = dragging;
     slots = slots.map((value, i) => {
-      if (i === index) return dragging;
-      return value === dragging ? null : value;
+      if (i === index) return moved;
+      return value === moved ? null : value;
     });
     dragging = null;
-    result = "idle";
+    grade = "idle";
   }
 
   function clear(): void {
-    slots = Array.from({ length: question.expectedLabelsLowToHigh.length }, () => null);
-    result = "idle";
+    slots = emptySlots();
+    grade = "idle";
   }
 
   function check(): void {
-    const grade = gradeStackQuiz(question, slots.map((value) => value ?? ""));
-    result = grade.correct ? "ok" : "bad";
+    const filled = slots.map((value) => value ?? "");
+    const result = gradeStackQuiz(question, filled);
+    grade = result.correct ? "ok" : "bad";
   }
 
   const remaining = $derived(
@@ -51,26 +70,22 @@
   );
 
   $effect(() => {
-    if (slots.length !== question.expectedLabelsLowToHigh.length) {
-      slots = Array.from({ length: question.expectedLabelsLowToHigh.length }, () => null);
-    }
+    if (slots.length !== need()) slots = emptySlots();
   });
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{copy.title}</div>
-  <div class={tw.hint}>{copy.intro}</div>
-</div>
+<AssessmentIntro title={copy.title} intro={copy.intro} />
 
 <div class={tw.grid2}>
   <div class={tw.card}>
-    <div class={tw.instr}>{question.prompt}</div>
+    <AssessmentPrompt prompt={question.prompt} />
     <div class="mb-2 text-xs text-ink-dim">{copy.bank}</div>
     <div class="mb-3 flex flex-wrap gap-2">
       {#each remaining as label (label)}
         <button
           type="button"
-          class="cursor-grab rounded-md border border-accent/50 bg-accent-fill px-3 py-2 font-mono text-xs text-accent-ink"
+          class="cursor-grab rounded-md border border-accent/50
+            bg-accent-fill px-3 py-2 font-mono text-xs text-accent-ink"
           draggable="true"
           ondragstart={() => onDragStart(label)}
         >{label}</button>
@@ -81,35 +96,46 @@
       {#each slots as slot, index (`slot-${index}`)}
         <button
           type="button"
-          class="flex min-h-12 w-full items-center justify-between rounded-md border border-dashed border-line px-3 py-2 text-left"
+          class="flex min-h-12 w-full items-center justify-between
+            rounded-md border border-dashed border-line
+            px-3 py-2 text-left"
           ondragover={(event) => event.preventDefault()}
           ondrop={() => dropOn(index)}
-          onclick={() => { if (dragging) dropOn(index); }}
+          onclick={() => {
+            if (dragging) dropOn(index);
+          }}
         >
-          <span class="text-[10px] uppercase text-ink-dim">low→high #{index}{index === 0 ? " (TOS)" : ""}</span>
-          <span class="font-mono text-sm font-semibold">{slot ?? "drop here"}</span>
+          <span class="text-[10px] uppercase text-ink-dim">
+            low→high #{index}{index === 0 ? " (TOS)" : ""}
+          </span>
+          <span class="font-mono text-sm font-semibold">
+            {slot ?? "drop here"}
+          </span>
         </button>
       {/each}
     </div>
 
     <div class="{tw.btnRow} mt-3">
-      <button type="button" class="{tw.btn} {tw.btnPrimary}" onclick={generate}>{copy.generate}</button>
-      <button type="button" class={tw.btn} onclick={check}>{copy.check}</button>
-      <button type="button" class={tw.btn} onclick={clear}>{copy.clear}</button>
+      <PrimaryButton label={copy.generate} onclick={generate} />
+      <button type="button" class={tw.btn} onclick={check}>
+        {copy.check}
+      </button>
+      <button type="button" class={tw.btn} onclick={clear}>
+        {copy.clear}
+      </button>
     </div>
-    {#if result !== "idle"}
-      <div class="{tw.mcBanner} {result === 'ok' ? tw.mcOk : tw.mcBad}">
-        {result === "ok" ? "Stack order correct." : `Expected: ${question.expectedLabelsLowToHigh.join(" → ")}`}
-      </div>
+    {#if grade !== "idle"}
+      <AssessmentGradeBanner
+        class="mt-3"
+        {grade}
+        expected={question.expectedLabelsLowToHigh.join(" → ")}
+      />
     {/if}
   </div>
 
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>Working</div>
-    {#if result !== "idle"}
-      <AnimatedSteps steps={question.steps} autoplay={false} />
-    {:else}
-      <div class={tw.hint}>Check to reveal PUSH order and SP changes.</div>
-    {/if}
-  </div>
+  <AssessmentWorkingPane
+    {grade}
+    steps={question.steps}
+    idleHint="Check to reveal PUSH order and SP changes."
+  />
 </div>

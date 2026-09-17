@@ -4,7 +4,12 @@
   import { AddressingAssessmentService, AddressingQuestionFactory } from "@domain/assessment/addressing";
   import { RandomSource } from "@domain/shared/numbers";
   import type { AddressingMode, AddressingQuestion, AddressingResult } from "@domain/assessment/types";
-  import { addressingCopy, addressingModeChoices, addressingQuestionDefinitions, assessmentUi } from "@lib/registries/assessment";
+  import {
+    addressingCopy,
+    addressingModeChoices,
+    addressingQuestionDefinitions,
+    assessmentUi,
+  } from "@lib/registries/assessment";
   import Card from "@lib/ui/Card.svelte";
   import ErrorText from "@lib/ui/ErrorText.svelte";
   import Field from "@lib/ui/Field.svelte";
@@ -63,8 +68,13 @@
 <div class={tw.grid2}>
   <div class={tw.card}>
     <div class={tw.cardTitle}>{ui.questionTitle}</div>
-    <div class={tw.instr}>{question?.instruction ?? ui.emptyInstruction}</div>
-    <SelectField id="assessment-addressing-choice" label={ui.choiceLabel} bind:value={selectedMode} options={addressingModeChoices} />
+    <div class={tw.promptWrap}>{question?.instruction ?? ui.emptyInstruction}</div>
+    <SelectField
+      id="assessment-addressing-choice"
+      label={ui.choiceLabel}
+      bind:value={selectedMode}
+      options={addressingModeChoices}
+    />
     <div class={tw.btnRow}>
       <PrimaryButton label={ui.generate} onclick={generate} />
       <button type="button" class={tw.btn} onclick={run}>{ui.run}</button>
@@ -75,7 +85,9 @@
       <Field id="assessment-rax" label={ui.fields.rax}><input id="assessment-rax" bind:value={rax} /></Field>
       <Field id="assessment-bx" label={ui.fields.bx}><input id="assessment-bx" bind:value={bx} /></Field>
       <Field id="assessment-di" label={ui.fields.di}><input id="assessment-di" bind:value={di} /></Field>
-      <Field id="assessment-ds" label={ui.fields.ds} error={error}><input id="assessment-ds" bind:value={ds} /></Field>
+      <Field id="assessment-ds" label={ui.fields.ds} error={error}>
+        <input id="assessment-ds" bind:value={ds} />
+      </Field>
     </div>
   </div>
 
@@ -100,7 +112,9 @@
   <div class={tw.card}>
     <div class={tw.cardTitle}>{ui.mcTitle}</div>
     {#if result}
-      <div class="{tw.mcBanner} {result.grade.tone === 'ok' ? tw.mcOk : tw.mcBad}">{result.grade.message}</div>
+      <div
+        class="{tw.mcBanner} {result.grade.tone === 'ok' ? tw.mcOk : tw.mcBad}"
+      >{result.grade.message}</div>
       <div class={tw.hint}>{ui.gradeHint}</div>
     {/if}
   </div>
@@ -113,10 +127,17 @@
 <div class={tw.card}>
   <div class={tw.cardTitle}>{ui.registerTitle}</div>
   {#if result}
-    <div class={tw.instr}>{ui.raxTransition(result.beforeRax, result.afterRax)}</div>
+    <div class={tw.promptWrap}>{ui.raxTransition(result.beforeRax, result.afterRax)}</div>
     <div class={tw.widthMap}>
       {#each result.registerParts as part (part.name)}
-        <div class={tw.widthCell}><div class="text-[10px] text-ink-dim">{ui.partName(part.name, part.width)}</div><div class="font-mono text-xs font-bold">{ui.valueTransition(part.before, part.after)}</div></div>
+        <div class={tw.widthCell}>
+          <div class="text-[10px] text-ink-dim">
+            {ui.partName(part.name, part.width)}
+          </div>
+          <div class="font-mono text-xs font-bold">
+            {ui.valueTransition(part.before, part.after)}
+          </div>
+        </div>
       {/each}
     </div>
   {/if}

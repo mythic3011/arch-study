@@ -7,6 +7,7 @@
   } from "@domain/assessment/mixed-quiz";
   import { RandomSource } from "@domain/shared/numbers";
   import { mixedMcCopy } from "@lib/registries/assessment";
+  import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
   import AssessmentWorkingPane from "@lib/ui/AssessmentWorkingPane.svelte";
@@ -42,10 +43,7 @@
   }
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{copy.title}</div>
-  <div class={tw.hint}>{copy.intro}</div>
-</div>
+<AssessmentIntro title={copy.title} intro={copy.intro} />
 
 <div class={tw.grid2}>
   <div class={tw.card}>
