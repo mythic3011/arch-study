@@ -87,7 +87,12 @@
   <div class={tw.cardTitle}>{ui.ruleTitle}</div>
   <div class={tw.widthRuleGrid}>
     {#each ui.rules as rule (rule.register)}
-      <div class={tw.widthRuleCard}><b class="font-mono text-base">{rule.register}</b><span class="text-[11px] text-ink-muted">{rule.width}</span><code class="font-mono text-ok-ink">{rule.bytes}</code><small class="text-[10px] text-ink-dim">{rule.range}</small></div>
+      <div class={tw.widthRuleCard}>
+        <b class="font-mono text-base">{rule.register}</b>
+        <span class="text-[11px] text-ink-muted">{rule.width}</span>
+        <code class="font-mono text-ok-ink">{rule.bytes}</code>
+        <small class="text-[10px] text-ink-dim">{rule.range}</small>
+      </div>
     {/each}
   </div>
   <div class={tw.hint}>{ui.ruleHint}</div>
