@@ -4,9 +4,12 @@ export const studyShell = Object.freeze({
   navigationLabel: "Study topics",
   menuOpenLabel: "Open topic menu",
   menuCloseLabel: "Close topic menu",
+  collapseNavLabel: "Collapse topic menu",
+  expandNavLabel: "Expand topic menu",
   currentTopicLabel: "Now studying",
   groupLabel: "Topic group",
   backToTopLabel: "Back to top",
   backToTopThresholdPx: 360,
+  navStorageKey: "arch-study.nav-collapsed",
   playback: { play: "▶ Play", pause: "Pause", replay: "Replay" },
 });

@@ -11,16 +11,16 @@
   let { activeLabel, activeGroupLabel, navOpen, onToggleNav }: Props = $props();
 </script>
 
-<header class="flex shrink-0 items-center gap-3 border-b border-line bg-surface/90 px-4 py-2.5 shadow-shell backdrop-blur-xl max-study:px-3">
+<header class="flex shrink-0 items-center gap-3 border-b border-line bg-surface/90 px-4 py-2.5 shadow-[inset_0_-1px_0_color-mix(in_srgb,var(--color-accent)_25%,transparent),0_8px_28px_rgba(2,8,18,0.35)] backdrop-blur-xl max-study:px-3">
   <button
     type="button"
-    class="inline-flex size-10 shrink-0 items-center justify-center rounded-lg border border-line bg-raised text-ink transition hover:border-line-strong hover:bg-raised-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent study:hidden"
-    aria-label={navOpen ? studyShell.menuCloseLabel : studyShell.menuOpenLabel}
+    class="panel-lit inline-flex size-10 shrink-0 items-center justify-center rounded-lg border text-ink transition hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+    aria-label={navOpen ? studyShell.collapseNavLabel : studyShell.expandNavLabel}
     aria-expanded={navOpen}
     aria-controls="study-topic-nav"
     onclick={onToggleNav}
   >
-    <span class="text-lg leading-none" aria-hidden="true">{navOpen ? "✕" : "☰"}</span>
+    <span class="text-lg leading-none" aria-hidden="true">{navOpen ? "‹" : "☰"}</span>
   </button>
 
   <div class="min-w-0 flex-1">
@@ -30,17 +30,17 @@
         {studyShell.subtitle}
       </span>
     </div>
-    <div class="mt-0.5 flex min-w-0 items-center gap-2 text-[12px] text-ink-dim study:hidden">
-      <span class="truncate font-medium text-ink">{activeLabel}</span>
+    <div class="mt-0.5 flex min-w-0 items-center gap-2 text-[12px] text-ink-dim">
+      <span class="truncate font-medium text-ink study:hidden">{activeLabel}</span>
       {#if activeGroupLabel}
-        <span class="shrink-0 rounded-full border border-line bg-raised px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] text-ink-muted">
+        <span class="shrink-0 rounded-full border border-tertiary/40 bg-tertiary-soft px-2 py-0.5 text-[10px] uppercase tracking-[0.08em] text-tertiary study:hidden">
           {activeGroupLabel}
         </span>
       {/if}
     </div>
   </div>
 
-  <div class="hidden min-w-0 max-w-sm items-center gap-2 rounded-xl border border-line border-l-2 border-l-accent bg-raised/90 px-3 py-1.5 shadow-shell study:flex">
+  <div class="panel-lit-cyan hidden min-w-0 max-w-sm items-center gap-2 rounded-xl border border-l-2 border-l-accent px-3 py-1.5 study:flex">
     <span class="shrink-0 text-[10px] font-semibold uppercase tracking-[0.08em] text-ink-dim">
       {studyShell.currentTopicLabel}
     </span>

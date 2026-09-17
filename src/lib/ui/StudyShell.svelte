@@ -19,26 +19,63 @@
 
   let { panes, activePane, activeLabel, activeGroupLabel, onSelect, children }: Props = $props();
 
-  let navOpen = $state(false);
+  /** Desktop rail / mobile drawer visibility. */
+  let navOpen = $state(true);
   let mainEl = $state<HTMLElement | null>(null);
+  let isMobile = $state(false);
+
+  function readCollapsedPreference(): boolean {
+    try {
+      return localStorage.getItem(studyShell.navStorageKey) === "1";
+    } catch {
+      return false;
+    }
+  }
+
+  function writeCollapsedPreference(collapsed: boolean): void {
+    try {
+      localStorage.setItem(studyShell.navStorageKey, collapsed ? "1" : "0");
+    } catch {
+      /* ignore quota / private mode */
+    }
+  }
+
+  function syncViewport(): void {
+    isMobile = window.matchMedia("(max-width: 51.24rem)").matches;
+    if (isMobile) {
+      navOpen = false;
+    } else {
+      navOpen = !readCollapsedPreference();
+    }
+  }
 
   function toggleNav(): void {
     navOpen = !navOpen;
+    if (!isMobile) writeCollapsedPreference(!navOpen);
   }
 
   function closeNav(): void {
     navOpen = false;
+    if (!isMobile) writeCollapsedPreference(true);
   }
 
   function selectPane(id: PaneId): void {
     onSelect(id);
-    closeNav();
+    if (isMobile) navOpen = false;
     queueMicrotask(() => scrollToTop(mainEl ?? window));
   }
 
   function onKeydown(event: KeyboardEvent): void {
     if (event.key === "Escape" && navOpen) closeNav();
   }
+
+  $effect(() => {
+    syncViewport();
+    const mq = window.matchMedia("(max-width: 51.24rem)");
+    const onChange = () => syncViewport();
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  });
 </script>
 
 <svelte:window onkeydown={onKeydown} />
@@ -52,7 +89,7 @@
   />
 
   <div class="relative flex min-h-0 flex-1">
-    {#if navOpen}
+    {#if navOpen && isMobile}
       <button
         type="button"
         class="absolute inset-0 z-30 bg-canvas/70 backdrop-blur-[2px] study:hidden"
@@ -63,19 +100,24 @@
 
     <aside
       id="study-topic-nav"
-      class="absolute inset-y-0 left-0 z-40 flex w-[min(18.5rem,88vw)] shrink-0 flex-col border-r border-line border-r-accent/25 bg-surface/95 shadow-shell backdrop-blur-xl transition-transform duration-200 ease-study motion-reduce:transition-none study:static study:z-auto study:w-[17.5rem] study:translate-x-0 study:bg-surface/80 {navOpen ? 'translate-x-0' : '-translate-x-full study:translate-x-0'}"
+      class="z-40 flex shrink-0 flex-col border-line bg-surface/95 backdrop-blur-xl transition-[width,transform,opacity,border-color] duration-200 ease-study motion-reduce:transition-none
+        {isMobile
+          ? `absolute inset-y-0 left-0 w-[min(18.5rem,88vw)] border-r border-r-accent/35 shadow-[inset_-1px_0_0_color-mix(in_srgb,var(--color-accent)_20%,transparent),8px_0_28px_rgba(2,8,18,0.25)] ${navOpen ? 'translate-x-0' : 'pointer-events-none -translate-x-full opacity-0'}`
+          : `relative overflow-hidden border-r border-r-accent/35 bg-surface/80 shadow-[inset_-1px_0_0_color-mix(in_srgb,var(--color-accent)_20%,transparent)] ${navOpen ? 'w-[17.5rem]' : 'w-0 border-r-0 opacity-0'}`}"
       aria-hidden={!navOpen ? true : undefined}
     >
-      <div class="flex items-center justify-between border-b border-line px-4 py-3 study:hidden">
+      <div class="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
         <span class="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-dim">{studyShell.navigationLabel}</span>
         <button
           type="button"
-          class="inline-flex size-9 items-center justify-center rounded-md border border-line bg-raised text-ink"
-          aria-label={studyShell.menuCloseLabel}
+          class="panel-lit inline-flex size-9 items-center justify-center rounded-md border text-ink hover:border-accent/50"
+          aria-label={studyShell.collapseNavLabel}
           onclick={closeNav}
-        >✕</button>
+        >‹</button>
       </div>
-      <PaneNavigation {panes} {activePane} onSelect={selectPane} />
+      <div class="min-h-0 min-w-[17.5rem] flex-1">
+        <PaneNavigation {panes} {activePane} onSelect={selectPane} />
+      </div>
     </aside>
 
     <main bind:this={mainEl} class="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
