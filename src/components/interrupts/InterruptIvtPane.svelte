@@ -12,7 +12,7 @@
   import { formatHex } from "@domain/shared/numbers";
   import type { StepContract } from "@lib/contracts/presentation";
   import { encoderTest2a, encoderTut3, interruptCopy, ivtPresets } from "@lib/registries/interrupts";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Field from "@lib/ui/Field.svelte";
 
   const copy = interruptCopy;
@@ -127,10 +127,12 @@
   </div>
 </div>
 
-<div class="{tw.card} mt-4">
-  <div class={tw.cardTitle}>{copy.decodeTitle}</div>
-  <AnimatedSteps steps={decodeSteps} />
-</div>
+<VisualizationPane
+  class="mt-4"
+  title={copy.decodeTitle}
+  steps={decodeSteps}
+  autoplay={true}
+/>
 
 <div class="mt-4 {tw.grid2}">
   <div class={tw.card}>
@@ -156,7 +158,7 @@
       {/each}
     </div>
     <button type="button" class="{tw.btn} {tw.btnPrimary}" onclick={runEncoder}>{copy.runEncoder}</button>
-    <AnimatedSteps steps={encoderSteps} autoplay={false} />
+    <VisualizationPane framed={false} title="Encoder visualization" steps={encoderSteps} />
   </div>
 
   <div class={tw.card}>
@@ -165,6 +167,6 @@
       <input id="int-n" bind:value={intHex} />
     </Field>
     <button type="button" class="{tw.btn} {tw.btnPrimary}" onclick={runInt}>{copy.runInt}</button>
-    <AnimatedSteps steps={intSteps} autoplay={false} />
+    <VisualizationPane framed={false} title="INT slot visualization" steps={intSteps} />
   </div>
 </div>

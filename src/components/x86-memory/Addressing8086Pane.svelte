@@ -5,7 +5,7 @@
   import { parseHex } from "@domain/shared/numbers";
   import { addressingModes, editableRegisters, immediateDemo, initialMemory, initialRegisters, memoryOffsetHeaders, memoryRows, MEMORY_ROW_STRIDE, registerNames } from "@lib/registries/x86Memory";
   import Field from "@lib/ui/Field.svelte";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import { formatHex } from "@domain/shared/numbers";
   import { hexString, parseWith } from "@lib/validation";
 
@@ -90,9 +90,13 @@
 </div>
 
 <div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>Steps</div>
-    <AnimatedSteps bind:playhead steps={animatedSteps} />
+  <VisualizationPane
+    title="Visualization"
+    steps={animatedSteps}
+    bind:playhead
+    autoplay={true}
+    idleHint="Run the animation to visualize addressing."
+  >
     {#if output && resultVisible}
       <div class={tw.result}>
         <div class={tw.resultL}>Result</div>
@@ -100,7 +104,7 @@
         <div class={tw.resultN}>{output.result.note}</div>
       </div>
     {/if}
-  </div>
+  </VisualizationPane>
   <div class="{tw.card} sticky top-3 self-start">
     <div class={tw.cardTitle}>Memory — Test 1 table</div>
     <div class={tw.scrollX}>

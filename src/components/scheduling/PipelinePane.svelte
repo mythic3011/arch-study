@@ -4,7 +4,7 @@
   import { PipelineStrategy, SchedulingCalculator } from "@domain/scheduling/schedulingService";
   import { buildPipelineReservation, pipelineTimeline, PIPELINE_OP_MAX } from "@domain/scheduling/timelines";
   import { formatPipelineSteps, pipelineRegistry } from "@lib/registries/scheduling";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Field from "@lib/ui/Field.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import ScheduleGantt from "@lib/ui/visualization/ScheduleGantt.svelte";
@@ -75,16 +75,16 @@
     </Field>
     <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={calculate}>{pipelineRegistry.text.calculate}</button></div>
   </div>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{pipelineRegistry.text.results}</div>
-    <AnimatedSteps {steps} />
-  </div>
+  <VisualizationPane
+    title={pipelineRegistry.text.results}
+    {steps}
+    autoplay={true}
+  />
 </div>
 
 {#if reservation}
-  <div class="{tw.card} mt-4">
-    <div class={tw.cardTitle}>{pipelineRegistry.text.animation}</div>
+  <VisualizationPane title="Visualization" steps={[]} open={true}>
     <PlaybackBar {clock} />
     <ScheduleGantt {rows} playhead={clock.playhead} {caption} />
-  </div>
+  </VisualizationPane>
 {/if}

@@ -16,7 +16,7 @@
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import RegisterLayer from "@lib/ui/RegisterLayer.svelte";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import { hexString, parseWith } from "@lib/validation";
 
   interface Props { random?: () => number }
@@ -118,10 +118,12 @@
       <div class={tw.hint}>{ui.gradeHint}</div>
     {/if}
   </div>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{ui.executionTitle}</div>
-    {#if result}<AnimatedSteps steps={result.steps} />{/if}
-  </div>
+  <VisualizationPane
+    title={ui.executionTitle}
+    steps={result?.steps ?? []}
+    open={result !== null}
+    idleHint="Run to visualize the addressing steps."
+  />
 </div>
 
 <div class={tw.card}>

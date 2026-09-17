@@ -7,7 +7,7 @@
   import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import { createRegistersMediator } from "./createRegistersMediator";
 
   const mediator = createRegistersMediator();
@@ -98,7 +98,11 @@
     </div>
     <ErrorText error={output && "error" in output ? output.error : ""} />
     {#if output && !("error" in output)}
-      <AnimatedSteps autoplay={false} steps={output.steps} />
+      <VisualizationPane
+        title="Visualization"
+        steps={output.steps}
+        idleHint="Compare modes to visualize the address math."
+      />
     {/if}
   </Card>
 {:else if view === "real"}
@@ -118,11 +122,12 @@
       <ErrorText error={realOutput && "error" in realOutput ? realOutput.error : ""} />
       <PaneHint>{realModeLab.hint}</PaneHint>
     </Card>
-    <Card title={realModeLab.resultTitle}>
-      {#if realOutput && !("error" in realOutput)}
-        <AnimatedSteps autoplay={false} steps={realOutput.steps} />
-      {/if}
-    </Card>
+    <VisualizationPane
+      title={realModeLab.resultTitle}
+      steps={realOutput && !("error" in realOutput) ? realOutput.steps : []}
+      open={!!(realOutput && !("error" in realOutput))}
+      idleHint="Compute real-mode addressing to visualize steps."
+    />
   </div>
 {:else}
   <Card title={modeComparison.exam.title}>

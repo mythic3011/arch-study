@@ -8,7 +8,7 @@
   import Field from "@lib/ui/Field.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
   import KvRow from "@lib/ui/KvRow.svelte";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import { digitsForBase, parseWith, radix } from "@lib/validation";
 
   const service = new MeasurementService();
@@ -74,15 +74,16 @@
   </div>
 </div>
 
-<div class={tw.card}>
-  <div class={tw.cardTitle}>Step-by-step + bit visual</div>
-  {#if output && !("error" in output)}
-    <AnimatedSteps autoplay={false} steps={output.steps} />
-    {#if bitField}
-      <div class="mt-2">
-        <div class="mb-1 text-[11px] text-ink-dim">Bit visual — nibble groups</div>
-        <BitField field={bitField} />
-      </div>
-    {/if}
+<VisualizationPane
+  title="Visualization"
+  steps={output && !("error" in output) ? output.steps : []}
+  open={!!(output && !("error" in output))}
+  idleHint="Convert a value to visualize bases and bits."
+>
+  {#if bitField}
+    <div class="mt-2">
+      <div class="mb-1 text-[11px] text-ink-dim">Bit visual — nibble groups</div>
+      <BitField field={bitField} />
+    </div>
   {/if}
-</div>
+</VisualizationPane>

@@ -9,7 +9,7 @@
   import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
 
   const facade = new X86DescriptorsFacade();
   let linearAddress = $state("");
@@ -62,10 +62,15 @@
   <ErrorText {error} />
 </Card>
 
-<Card title={pagingPane.resultTitle}>
+<VisualizationPane
+  title={pagingPane.resultTitle}
+  steps={output?.steps ?? []}
+  open={output !== null}
+  autoplay={true}
+  idleHint="Decode an address to visualize paging."
+>
   {#if output}
-    <AnimatedSteps steps={output.steps} />
     <BitFieldList fields={output.bitFields} />
   {/if}
-</Card>
+</VisualizationPane>
 <PaneHint>{pagingPane.hint}</PaneHint>

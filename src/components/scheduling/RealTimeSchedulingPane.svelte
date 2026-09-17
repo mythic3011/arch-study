@@ -9,7 +9,7 @@
   } from "@domain/scheduling/schedulingService";
   import { buildEdfSchedule, realTimeTimeline } from "@domain/scheduling/timelines";
   import { formatRealTimeSteps, realTimeRegistry } from "@lib/registries/scheduling";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Field from "@lib/ui/Field.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import ScheduleGantt from "@lib/ui/visualization/ScheduleGantt.svelte";
@@ -96,18 +96,21 @@
   </div>
 </div>
 
-<div class={tw.card}>
-  <div class={tw.cardTitle}>{realTimeRegistry.text.result}</div>
-  <AnimatedSteps {steps} />
-</div>
+<VisualizationPane
+  title={realTimeRegistry.text.result}
+  {steps}
+  autoplay={true}
+/>
 
 {#if schedule}
-  <div class="{tw.card} mt-4">
-    <div class={tw.cardTitle}>{realTimeRegistry.text.animation}</div>
+  <VisualizationPane class="mt-4" title="Visualization" steps={[]} open={true}>
     <PlaybackBar {clock} />
     <ScheduleGantt {rows} playhead={clock.playhead} {caption} />
     {#if schedule.missed.length > 0}
-      <div class="mt-2 font-mono text-xs text-bad-ink">{realTimeRegistry.text.missed}: {schedule.missed.map((miss) => `T${miss.taskIndex + 1}@${miss.time}`).join(", ")}</div>
+      <div class="mt-2 font-mono text-xs text-bad-ink">
+        {realTimeRegistry.text.missed}:
+        {schedule.missed.map((miss) => `T${miss.taskIndex + 1}@${miss.time}`).join(", ")}
+      </div>
     {/if}
-  </div>
+  </VisualizationPane>
 {/if}

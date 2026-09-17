@@ -12,7 +12,7 @@
     pageReplacementPolicies,
     pageReplacementPresets,
   } from "@lib/registries/memory";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Field from "@lib/ui/Field.svelte";
 
   const copy = pageReplacementCopy;
@@ -116,9 +116,11 @@
         </table>
       </div>
     </div>
-    <div class={tw.card}>
-      <div class={tw.cardTitle}>{copy.stepsTitle}</div>
-      <AnimatedSteps {steps} />
-    </div>
+    <VisualizationPane
+      title="Visualization"
+      {steps}
+      autoplay={true}
+      idleHint="Simulate to visualize replacements."
+    />
   </div>
 {/if}

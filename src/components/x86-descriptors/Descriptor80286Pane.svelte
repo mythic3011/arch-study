@@ -10,7 +10,7 @@
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
 
   const facade = new X86DescriptorsFacade();
   let generation = $state<DescriptorGeneration>(descriptorPane.initialGeneration);
@@ -65,10 +65,15 @@
   <ErrorText {error} />
 </Card>
 
-<Card title={descriptorPane.resultTitle}>
+<VisualizationPane
+  title={descriptorPane.resultTitle}
+  steps={output?.steps ?? []}
+  open={output !== null}
+  autoplay={true}
+  idleHint="Decode a descriptor to visualize fields."
+>
   {#if output}
-    <AnimatedSteps steps={output.steps} />
     <BitFieldList fields={output.bitFields} {captions} />
   {/if}
-</Card>
+</VisualizationPane>
 <PaneHint>{descriptorPane.hints[generation]}</PaneHint>

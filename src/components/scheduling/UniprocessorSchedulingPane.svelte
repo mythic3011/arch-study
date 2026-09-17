@@ -11,7 +11,7 @@
   } from "@domain/scheduling/uniprocessor";
   import type { StepContract, TimelineRow } from "@lib/contracts/presentation";
   import { uniprocessorAlgorithms, uniprocessorCopy, uniprocessorPresets } from "@lib/registries/scheduling";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Field from "@lib/ui/Field.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import ScheduleGantt from "@lib/ui/visualization/ScheduleGantt.svelte";
@@ -130,11 +130,15 @@
         <div class={tw.metric}><div class={tw.metricL}>Avg wait</div><div class={tw.metricV}>{schedule.averageWaiting.toFixed(2)}</div></div>
         <div class={tw.metric}><div class={tw.metricL}>Makespan</div><div class={tw.metricV}>{schedule.makespan}</div></div>
       </div>
-      <div class={tw.cardTitle}>{copy.stepsTitle}</div>
-      <AnimatedSteps {steps} />
+      <VisualizationPane
+        framed={false}
+        title={copy.stepsTitle}
+        {steps}
+        autoplay={true}
+      />
     </div>
     <div class={tw.card}>
-      <div class={tw.cardTitle}>{copy.ganttTitle}</div>
+      <div class={tw.cardTitle}>Visualization</div>
       <PlaybackBar {clock} />
       <ScheduleGantt {rows} playhead={clock.playhead} caption={`${algorithm.toUpperCase()}${algorithm === "rr" ? ` q=${quantum}` : ""} · ${schedule.makespan} u`} />
     </div>

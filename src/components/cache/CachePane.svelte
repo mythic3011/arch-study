@@ -17,7 +17,7 @@
     formatCacheNanoseconds,
     formatCachePercent,
   } from "@lib/registries/cache";
-  import AnimatedSteps from "@lib/ui/visualization/AnimatedSteps.svelte";
+  import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Field from "@lib/ui/Field.svelte";
   import Metric from "@lib/ui/Metric.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
@@ -113,7 +113,7 @@
         {#if formatResult && !formatResult.valid}
           <div class={tw.err}>{CACHE_TEXT.powerOfTwoError}</div>
         {:else}
-          <AnimatedSteps {steps} />
+          <VisualizationPane framed={false} title="" {steps} autoplay={true} />
         {/if}
       </div>
     </div>
