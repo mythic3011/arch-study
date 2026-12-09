@@ -353,3 +353,87 @@ export const fillBlankCopy = {
   check: "Check",
   answerLabel: "Answer",
 } as const;
+
+export const processTimingCopy = {
+  title: "Process timing (draw)",
+  intro:
+    "Real-test style: draw the timing diagram, record the ready queue, then submit. Nothing is graded until you submit; your answering time is shown only after. Tie rule: a process that becomes ready (arrival, syscall return) at the instant a quantum expires is queued before the expired one.",
+  generate: "New question",
+  submit: "Submit",
+  tools: { run: "Run", syscall: "Syscall (xxx)", event: "Event (//)", erase: "Erase" },
+  queueHeading: "Ready queue records (you choose the T values; running process first)",
+  drawHeading: "Drag on a row to draw a box (snaps to 0.1)",
+} as const;
+
+export const threadTimingCopy = {
+  title: "Thread timing (draw)",
+  intro:
+    "Test Q3 style: one thread table, drawn twice. User-level threads: the kernel schedules processes, a syscall blocks the whole process, and each thread gets 1 unit inside its process slot. Kernel-level threads: the kernel schedules threads and only the caller blocks. Submit when done; your answering time is shown only afterwards.",
+  generate: "New question",
+  submit: "Submit",
+} as const;
+
+export const ganttDrawCopy = {
+  title: "CPU scheduling Gantt (draw)",
+  intro:
+    "Every table is generated, nothing is preset. Draw one box per run on the process rows, then enter the averages and submit. Your answering time is shown only after submitting.",
+  generate: "New question",
+  submit: "Submit",
+  avgTurnaround: "Average turnaround",
+  avgWaiting: "Average waiting",
+} as const;
+
+export const realTimeDrawCopy = {
+  title: "Real-time scheduling (draw)",
+  intro:
+    "Every task set is generated. Draw the RM / EDF / fixed-priority schedule over one hyperperiod, say whether every job meets its deadline D (default: the period; D may be shorter), then submit. Your answering time is shown only after submitting.",
+  generate: "New question",
+  submit: "Submit",
+  allMet: "Every job meets its deadline D?",
+} as const;
+
+export const ragDrawCopy = {
+  title: "Resource allocation graph (draw)",
+  intro:
+    "Every scenario is generated. Drag from a resource to a process for 'holds', from a process to a resource for 'waiting for' (drag the same pair again to remove it). Resource dots are instances. Then name the deadlocked processes and submit; your answering time is shown only after.",
+  generate: "New question",
+  submit: "Submit",
+  deadlocked: "Deadlocked processes (select none if no deadlock)",
+} as const;
+
+export const bankerDrawCopy = {
+  title: "Banker's algorithm (safe sequence)",
+  intro:
+    "Every state is generated. Work out Available and the Need matrix, then click the processes in the order they can safely finish, or tick 'unsafe'. Any valid safe sequence is accepted. Your answering time is shown only after you submit.",
+  generate: "New question",
+  submit: "Submit",
+  sequence: "Safe sequence (click in order; click again to remove)",
+  unsafe: "No safe sequence (state is unsafe)",
+} as const;
+
+export const interruptCopy = {
+  title: "Interrupt vector lookup",
+  intro:
+    "Every question is generated. Use the priority encoder table and the memory dump to find the interrupt service routine address: encoder outputs, vector address, IP, CS, then physical address. Your answering time is shown only after you submit.",
+  generate: "New question",
+  submit: "Submit",
+  assumptions:
+    "Vector index = A1A0 as a binary number (A0 is the LSB); each vector is 4 bytes, LSB first: IP (2 bytes) then CS (2 bytes). Physical address = CS x 10H + IP.",
+} as const;
+
+export const test1CalcCopy = {
+  title: "Test calculations",
+  intro:
+    "Every question is generated: addressing modes, segmentation, two-level paging, cache hit/miss, hit rate and EAT, pipeline, 80286 descriptors, direct-mapped cache, real-time schedulability (utilisation, RM bound, EDF / RM / fixed priority verdicts), and assembly code in an independent version (each instruction on its own) and a dependent version (each uses the previous result). Hex answers accept 1F100, 1F100H or 0x1f100. Your answering time is shown only after you submit.",
+  generate: "New question",
+  submit: "Submit",
+} as const;
+
+export const initiationDenialCopy = {
+  title: "Process initiation denial",
+  intro:
+    "Every question is generated. A process can start only if the total resources cover the maximum claims of every started process. Type the claim sum, click the processes you can admit (as many as possible; several answers exist), then type what is left over. Your answering time is shown only after you submit.",
+  generate: "New question",
+  submit: "Submit",
+  admit: "Admitted processes (click to add or remove)",
+} as const;

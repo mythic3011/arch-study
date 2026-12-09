@@ -21,6 +21,15 @@ import InterruptIvtPane from "@components/interrupts/InterruptIvtPane.svelte";
 import UniprocessorSchedulingPane from "@components/scheduling/UniprocessorSchedulingPane.svelte";
 import PageReplacementPane from "@components/memory/PageReplacementPane.svelte";
 import InterruptQuizPane from "@components/assessment/InterruptQuizPane.svelte";
+import ProcessTimingPane from "@components/assessment/ProcessTimingPane.svelte";
+import ThreadTimingPane from "@components/assessment/ThreadTimingPane.svelte";
+import GanttDrawPane from "@components/assessment/GanttDrawPane.svelte";
+import RealTimeDrawPane from "@components/assessment/RealTimeDrawPane.svelte";
+import RagDrawPane from "@components/assessment/RagDrawPane.svelte";
+import BankerDrawPane from "@components/assessment/BankerDrawPane.svelte";
+import InitiationDenialPane from "@components/assessment/InitiationDenialPane.svelte";
+import InterruptPane from "@components/assessment/InterruptPane.svelte";
+import Test1CalcPane from "@components/assessment/Test1CalcPane.svelte";
 import SchedulingGanttQuizPane from "@components/assessment/SchedulingGanttQuizPane.svelte";
 import StackQuizPane from "@components/assessment/StackQuizPane.svelte";
 import MixedMcPane from "@components/assessment/MixedMcPane.svelte";
@@ -48,6 +57,15 @@ export type PaneId =
   | "p-upsched"
   | "p-ivtquiz"
   | "p-schedquiz"
+  | "p-proctiming"
+  | "p-threadtiming"
+  | "p-ganttdraw"
+  | "p-rtdraw"
+  | "p-ragdraw"
+  | "p-bankerdraw"
+  | "p-initdenial"
+  | "p-interrupt"
+  | "p-test1calc"
   | "p-stackquiz"
   | "p-pagerepl"
   | "p-mixedmc"
@@ -115,6 +133,15 @@ export const paneDefinitions: readonly PaneDefinition[] = createPaneDefinitions(
   ["p-endianfake", "Endian fake-out", "assessment", EndianFakeOutPane],
   ["p-ivtquiz", "Interrupt IVT quiz", "assessment", InterruptQuizPane],
   ["p-schedquiz", "Scheduling Gantt quiz", "assessment", SchedulingGanttQuizPane],
+  ["p-proctiming", "Process timing (draw)", "assessment", ProcessTimingPane],
+  ["p-threadtiming", "Thread timing (draw)", "assessment", ThreadTimingPane],
+  ["p-ganttdraw", "CPU Gantt (draw)", "assessment", GanttDrawPane],
+  ["p-rtdraw", "Real-time (draw)", "assessment", RealTimeDrawPane],
+  ["p-ragdraw", "Resource graph (draw)", "assessment", RagDrawPane],
+  ["p-bankerdraw", "Banker safe sequence", "assessment", BankerDrawPane],
+  ["p-initdenial", "Initiation denial", "assessment", InitiationDenialPane],
+  ["p-interrupt", "Interrupt vector", "assessment", InterruptPane],
+  ["p-test1calc", "Test 1 calculations", "assessment", Test1CalcPane],
   ["p-stackquiz", "Stack assessment", "assessment", StackQuizPane],
   ["p-mixedmc", "Mixed MC", "assessment", MixedMcPane],
   ["p-fillblank", "Fill in the blank", "assessment", FillBlankPane],
