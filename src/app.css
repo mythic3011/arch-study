@@ -1,89 +1,114 @@
 @import "tailwindcss";
 
 @theme {
-  /* Surfaces — cool navy with a slight teal lift */
-  --color-canvas: #060a12;
-  --color-surface: #0d1524;
-  --color-raised: #121c2e;
-  --color-raised-2: #18263c;
-  --color-line: #243652;
-  --color-line-strong: #3d6aa8;
+  /* Neutral base — minimal light: white/black, status hues only for meaning, flat surfaces */
+  --color-canvas: #ecece8;
+  --color-surface: #ffffff;
+  --color-raised: #f6f6f3;
+  --color-raised-2: #e7e7e2;
+  --color-line: #c9c9c2;
+  --color-line-soft: #d9d9d3;
+  --color-line-strong: #85857f;
 
-  /* Text */
-  --color-ink: #f1f5ff;
-  --color-ink-muted: #b7c4de;
-  --color-ink-dim: #8797b8;
+  /* Text — AA on canvas/surface/raised/raised-2 */
+  --color-ink: #111111;
+  --color-ink-muted: #45453f;
+  --color-ink-dim: #62625c;
 
-  /* Primary accent — blue */
-  --color-accent: #5cc8ff;
-  --color-accent-fill: #2563eb;
-  --color-accent-ink: #f7faff;
-  --color-accent-soft: #102a55;
+  /* Primary accent — muted blue */
+  --color-accent: #111111;
+  --color-accent-fill: #111111;
+  --color-accent-ink: #ffffff;
+  --color-accent-soft: #e8e8e4;
 
-  /* Secondary — cyan / teal for links, chips, playback */
-  --color-secondary: #4fd6c8;
-  --color-secondary-fill: #0f766e;
-  --color-secondary-ink: #ecfeff;
-  --color-secondary-soft: #0b2f2c;
+  /* Secondary — muted teal (chips, playback) */
+  --color-secondary: #0f6b5c;
+  --color-secondary-fill: #0f6b5c;
+  --color-secondary-ink: #ffffff;
+  --color-secondary-soft: #e3f1ee;
 
-  /* Tertiary — violet for modes / descriptors */
-  --color-tertiary: #c4b5fd;
-  --color-tertiary-fill: #6d28d9;
-  --color-tertiary-ink: #f5f3ff;
-  --color-tertiary-soft: #2a1848;
+  /* Tertiary — muted lavender (modes / descriptors) */
+  --color-tertiary: #5b3fa0;
+  --color-tertiary-fill: #5b3fa0;
+  --color-tertiary-ink: #ffffff;
+  --color-tertiary-soft: #ece8f6;
 
-  /* Info — sky, distinct from primary accent */
-  --color-info: #4dabf7;
-  --color-info-fill: #0284c7;
-  --color-info-ink: #e0f2fe;
-  --color-info-soft: #0c2a3d;
+  /* Info — muted sky */
+  --color-info: #145a85;
+  --color-info-fill: #145a85;
+  --color-info-ink: #ffffff;
+  --color-info-soft: #e2eef6;
 
-  /* Status */
-  --color-ok: #0f3324;
-  --color-ok-strong: #22c55e;
-  --color-ok-ink: #86efac;
-  --color-ok-muted: #4ade80;
-  --color-warn: #4a280a;
-  --color-warn-strong: #f59e0b;
-  --color-warn-ink: #fcd34d;
-  --color-bad: #4e1216;
-  --color-bad-strong: #f43f5e;
-  --color-bad-ink: #fda4af;
+  /* Semantic status: ok / warn / bad (bg, strong edge, readable ink) */
+  --color-ok: #e4f3e8;
+  --color-ok-strong: #2f8a4d;
+  --color-ok-ink: #14532d;
+  --color-ok-muted: #2f7a4a;
+  --color-warn: #fbf0d6;
+  --color-warn-strong: #b7791f;
+  --color-warn-ink: #6b4a0b;
+  --color-bad: #fbe4e4;
+  --color-bad-strong: #c53030;
+  --color-bad-ink: #7f1d1d;
 
-  /* Bit / schedule legend — five hues */
-  --color-bit-0: #1a2f73;
-  --color-bit-0-line: #60a5fa;
-  --color-bit-0-ink: #bfdbfe;
-  --color-bit-1: #13452d;
-  --color-bit-1-line: #34d399;
-  --color-bit-1-ink: #a7f3d0;
-  --color-bit-2: #5a2d08;
-  --color-bit-2-line: #fbbf24;
-  --color-bit-2-ink: #fde68a;
-  --color-bit-3: #2f1a5c;
-  --color-bit-3-line: #a78bfa;
-  --color-bit-3-ink: #ddd6fe;
-  --color-bit-4: #0f3f3a;
-  --color-bit-4-line: #2dd4bf;
-  --color-bit-4-ink: #99f6e4;
+  /* Bit / schedule legend — five muted hues */
+  --color-bit-0: #e3ebfa;
+  --color-bit-0-line: #3b66c4;
+  --color-bit-0-ink: #1d3d82;
+  --color-bit-1: #e1f3ea;
+  --color-bit-1-line: #2a8a5e;
+  --color-bit-1-ink: #145238;
+  --color-bit-2: #fbefd3;
+  --color-bit-2-line: #b7791f;
+  --color-bit-2-ink: #6b4a0b;
+  --color-bit-3: #ece6f8;
+  --color-bit-3-line: #6b4fb5;
+  --color-bit-3-ink: #3d2a78;
+  --color-bit-4: #def2f1;
+  --color-bit-4-line: #1f8a85;
+  --color-bit-4-ink: #0f5552;
+
+  /* Field semantics shared by address / descriptor / paging strips (alias the bit hues) */
+  --color-field-segment: var(--color-bit-0);
+  --color-field-segment-line: var(--color-bit-0-line);
+  --color-field-segment-ink: var(--color-bit-0-ink);
+  --color-field-offset: var(--color-bit-2);
+  --color-field-offset-line: var(--color-bit-2-line);
+  --color-field-offset-ink: var(--color-bit-2-ink);
+  --color-field-physical: var(--color-bit-1);
+  --color-field-physical-line: var(--color-bit-1-line);
+  --color-field-physical-ink: var(--color-bit-1-ink);
+  --color-field-flags: var(--color-bit-3);
+  --color-field-flags-line: var(--color-bit-3-line);
+  --color-field-flags-ink: var(--color-bit-3-ink);
+
+  /* Timing-diagram drawing tokens (neutral; for upcoming drag-to-draw games) */
+  --color-diagram-grid: #e1e1dc;
+  --color-diagram-grid-major: #c3c3bc;
+  --color-diagram-run-fill: #ffffff;
+  --color-diagram-run-line: #111111;
+  --color-diagram-syscall: #3b4a8f;
+  --color-diagram-event: #b7791f;
+  --color-diagram-mark-ok: #2f8a4d;
+  --color-diagram-mark-bad: #c53030;
+  --pattern-syscall: repeating-linear-gradient(45deg, var(--color-diagram-syscall) 0 1px, transparent 1px 6px), repeating-linear-gradient(-45deg, var(--color-diagram-syscall) 0 1px, transparent 1px 6px);
+  --pattern-event: repeating-linear-gradient(45deg, var(--color-diagram-event) 0 1px, transparent 1px 6px);
 
   /* Type */
   --font-sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Consolas", "Courier New", monospace;
 
-  /* Shape + motion */
+  /* Shape + motion — flat, no glow */
   --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 14px;
-  --shadow-chip: 0 10px 28px rgba(5, 10, 22, 0.45), 0 0 18px color-mix(in srgb, var(--color-accent) 18%, transparent);
-  --shadow-rim: inset 0 1px 0 color-mix(in srgb, var(--color-accent) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-line) 70%, transparent), 0 8px 24px rgba(2, 8, 18, 0.45);
-  --shadow-rim-cyan: inset 0 1px 0 color-mix(in srgb, var(--color-info) 70%, transparent), inset 1px 0 0 color-mix(in srgb, var(--color-info) 35%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-line) 65%, transparent), 0 0 20px color-mix(in srgb, var(--color-info) 16%, transparent);
-  --shadow-rim-violet: inset 0 1px 0 color-mix(in srgb, var(--color-tertiary) 55%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-line) 65%, transparent), 0 0 18px color-mix(in srgb, var(--color-tertiary) 14%, transparent);
-  --shadow-rim-teal: inset 0 1px 0 color-mix(in srgb, var(--color-secondary) 60%, transparent), 0 0 0 1px color-mix(in srgb, var(--color-line) 65%, transparent), 0 0 18px color-mix(in srgb, var(--color-secondary) 14%, transparent);
-  --fill-panel: linear-gradient(180deg, color-mix(in srgb, var(--color-raised-2) 78%, var(--color-accent-soft) 22%) 0%, var(--color-raised) 48%, color-mix(in srgb, var(--color-raised) 88%, #050910 12%) 100%);
-  --fill-hint: linear-gradient(180deg, color-mix(in srgb, var(--color-raised-2) 70%, var(--color-info-soft) 30%) 0%, var(--color-raised) 100%);
-  --fill-card: linear-gradient(165deg, color-mix(in srgb, var(--color-surface) 72%, var(--color-accent-soft) 28%) 0%, var(--color-surface) 42%, color-mix(in srgb, var(--color-surface) 90%, #04070f 10%) 100%);
-  --shadow-shell: var(--shadow-rim);
+  --shadow-chip: 0 1px 2px rgb(0 0 0 / 0.12);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.07), 0 3px 10px rgb(0 0 0 / 0.06);
+  --shadow-rim: 0 0 0 1px var(--color-line);
+  --shadow-rim-soft: 0 0 0 1px var(--color-line-soft);
+  --shadow-bar: 0 1px 0 var(--color-line), 0 4px 12px rgb(0 0 0 / 0.06);
+  --shadow-float: 0 6px 20px rgb(0 0 0 / 0.14);
+  --shadow-focus: 0 0 0 2px color-mix(in srgb, var(--color-accent) 40%, transparent);
   --ease-study: cubic-bezier(0.22, 0.61, 0.36, 1);
   --ease-study-emphasis: cubic-bezier(0.16, 1, 0.3, 1);
   --breakpoint-study: 51.25rem;
@@ -95,48 +120,54 @@
   --animate-bit-in: bit-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
-
-/* Edge-lit panels — top/left rim light like the paging hint screenshot */
-.panel-lit {
-  background-image: var(--fill-panel);
-  box-shadow: var(--shadow-rim);
-  border-color: color-mix(in srgb, var(--color-line) 80%, var(--color-accent) 20%);
-}
-.panel-lit-cyan {
-  background-image: var(--fill-hint);
-  box-shadow: var(--shadow-rim-cyan);
-  border-color: color-mix(in srgb, var(--color-line) 55%, var(--color-info) 45%);
-}
-.panel-lit-violet {
-  background-image: var(--fill-panel);
-  box-shadow: var(--shadow-rim-violet);
-  border-color: color-mix(in srgb, var(--color-line) 55%, var(--color-tertiary) 45%);
-}
-.panel-lit-teal {
-  background-image: var(--fill-panel);
-  box-shadow: var(--shadow-rim-teal);
-  border-color: color-mix(in srgb, var(--color-line) 55%, var(--color-secondary) 45%);
-}
-.card-lit {
-  background-image: var(--fill-card);
-  box-shadow: var(--shadow-rim), 0 12px 36px rgba(2, 8, 18, 0.35);
-  border-color: color-mix(in srgb, var(--color-line) 70%, var(--color-accent) 30%);
-}
-.step-lit {
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--color-raised-2) 85%, var(--color-accent-soft) 15%), var(--color-raised));
-  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-accent) 22%, transparent);
-}
-.metric-lit {
-  background-image: var(--fill-panel);
-  box-shadow: var(--shadow-rim);
-}
-.input-lit:focus {
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-accent) 40%, transparent);
+@layer components {
+  /* Panels — white cards lifted by a soft shadow; inner panels are tinted per meaning
+     (info / tertiary / secondary) with a 3px left edge, like the status boxes */
+  .card-lit {
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    border-color: var(--color-line);
+  }
+  .panel-lit {
+    background-color: var(--color-raised);
+    box-shadow: var(--shadow-chip);
+    border-color: var(--color-line);
+  }
+  .panel-lit-cyan,
+  .panel-lit-violet,
+  .panel-lit-teal {
+    border-left-width: 3px;
+    box-shadow: var(--shadow-chip);
+  }
+  .panel-lit-cyan {
+    background-color: var(--color-info-soft);
+    border-color: color-mix(in srgb, var(--color-info) 35%, var(--color-line-soft));
+    border-left-color: var(--color-info);
+  }
+  .panel-lit-violet {
+    background-color: var(--color-tertiary-soft);
+    border-color: color-mix(in srgb, var(--color-tertiary) 35%, var(--color-line-soft));
+    border-left-color: var(--color-tertiary);
+  }
+  .panel-lit-teal {
+    background-color: var(--color-secondary-soft);
+    border-color: color-mix(in srgb, var(--color-secondary) 35%, var(--color-line-soft));
+    border-left-color: var(--color-secondary);
+  }
+  .step-lit {
+    background-color: var(--color-raised);
+  }
+  .metric-lit {
+    background-color: var(--color-raised);
+    box-shadow: var(--shadow-chip);
+  }
+  .input-lit:focus {
+    box-shadow: var(--shadow-focus);
+  }
 }
 
 .gantt-now {
-  box-shadow: inset 0 0 0 1px var(--color-accent);
-  filter: brightness(1.12);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
 }
 
 @keyframes pane-in {
@@ -163,16 +194,12 @@
 @layer base {
   html {
     @apply scroll-smooth motion-reduce:scroll-auto;
-    color-scheme: dark;
+    color-scheme: light;
     -webkit-text-size-adjust: 100%;
   }
   body {
     @apply h-dvh overflow-hidden bg-canvas font-sans text-sm text-ink antialiased;
     padding-bottom: env(safe-area-inset-bottom);
-    background-image:
-      radial-gradient(1100px 520px at 6% -14%, color-mix(in srgb, var(--color-accent) 22%, transparent), transparent 60%),
-      radial-gradient(900px 420px at 92% -4%, color-mix(in srgb, var(--color-tertiary) 18%, transparent), transparent 58%),
-      radial-gradient(700px 360px at 50% 110%, color-mix(in srgb, var(--color-secondary) 14%, transparent), transparent 55%);
   }
   ::selection {
     @apply bg-accent/30 text-ink;
@@ -181,15 +208,28 @@
     @apply mb-0.5 block text-[11px] text-ink-muted max-study:mb-1.5 max-study:text-xs;
   }
   input, select, textarea {
-    @apply w-full rounded-md border border-line px-2.5 py-1.5 font-mono text-[13px] text-ink outline-none transition duration-150 ease-study placeholder:text-ink-dim/80 focus:border-accent focus:ring-2 focus:ring-accent/30 max-study:min-h-[42px] max-study:rounded-[10px] max-study:px-3 max-study:py-2.5 max-study:text-base;
-    background-image: var(--fill-panel);
-    box-shadow: inset 0 1px 0 color-mix(in srgb, var(--color-info) 18%, transparent);
+    @apply w-full rounded-md border border-line px-2.5 py-1.5 font-mono text-sm text-ink outline-none transition duration-150 ease-study placeholder:font-sans placeholder:text-ink-dim focus:border-accent focus:ring-2 focus:ring-accent/30 max-study:min-h-[42px] max-study:rounded-[10px] max-study:px-3 max-study:py-2.5 max-study:text-base;
+    background-color: var(--color-surface);
+    box-shadow: inset 0 1px 2px rgb(0 0 0 / 0.06);
   }
   input:focus, select:focus, textarea:focus {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--color-accent) 35%, transparent), inset 0 1px 0 color-mix(in srgb, var(--color-accent) 40%, transparent);
+    box-shadow: var(--shadow-focus);
   }
-  select option {
-    @apply bg-raised text-ink;
+  input[type="checkbox"], input[type="radio"] {
+    @apply size-4 w-4 shrink-0 p-0 max-study:min-h-0 max-study:rounded-[4px];
+    accent-color: var(--color-accent);
+  }
+  select {
+    @apply min-h-9 cursor-pointer appearance-none truncate bg-no-repeat pr-8 font-sans text-sm leading-snug text-ink max-study:text-base;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%2345453f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-position: right 0.75rem center;
+    background-size: 0.7rem;
+  }
+  select option, select optgroup {
+    @apply bg-surface font-sans text-sm text-ink;
+  }
+  select optgroup {
+    @apply font-semibold text-ink-muted;
   }
 }
 

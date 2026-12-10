@@ -102,12 +102,12 @@
       id="study-topic-nav"
       class="z-40 flex shrink-0 flex-col border-line bg-surface/95 backdrop-blur-xl transition-[width,transform,opacity,border-color] duration-200 ease-study motion-reduce:transition-none
         {isMobile
-          ? `absolute inset-y-0 left-0 w-[min(18.5rem,88vw)] border-r border-r-accent/35 shadow-[inset_-1px_0_0_color-mix(in_srgb,var(--color-accent)_20%,transparent),8px_0_28px_rgba(2,8,18,0.25)] ${navOpen ? 'translate-x-0' : 'pointer-events-none -translate-x-full opacity-0'}`
-          : `relative overflow-hidden border-r border-r-accent/35 bg-surface/80 shadow-[inset_-1px_0_0_color-mix(in_srgb,var(--color-accent)_20%,transparent)] ${navOpen ? 'w-[17.5rem]' : 'w-0 border-r-0 opacity-0'}`}"
+          ? `absolute inset-y-0 left-0 w-[min(18.5rem,88vw)] border-r border-r-line shadow-float ${navOpen ? 'translate-x-0' : 'pointer-events-none -translate-x-full opacity-0'}`
+          : `relative overflow-hidden border-r border-r-line bg-surface/80 ${navOpen ? 'w-[17.5rem]' : 'w-0 border-r-0 opacity-0'}`}"
       aria-hidden={!navOpen ? true : undefined}
     >
       <div class="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
-        <span class="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-dim">{studyShell.navigationLabel}</span>
+        <span class="text-xs font-semibold text-ink-dim">{studyShell.navigationLabel}</span>
         <button
           type="button"
           class="panel-lit inline-flex size-9 items-center justify-center rounded-md border text-ink hover:border-accent/50"
@@ -123,12 +123,22 @@
     <main bind:this={mainEl} class="relative min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
       <div class="mx-auto w-full max-w-[1180px] px-5 py-5 max-study:px-3 max-study:py-3 narrow:px-2.5">
         <div class="mb-5 hidden items-end justify-between gap-3 border-b border-line/60 pb-3 study:flex">
-          <div class="min-w-0">
-            <p class="mb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-ink-dim">{studyShell.groupLabel}</p>
+          {#if !navOpen}
+            <button
+              type="button"
+              class="panel-lit inline-flex size-9 shrink-0 items-center justify-center rounded-md border text-ink hover:border-accent/50"
+              aria-label={studyShell.expandNavLabel}
+              aria-expanded={navOpen}
+              aria-controls="study-topic-nav"
+              onclick={toggleNav}
+            >☰</button>
+          {/if}
+          <div class="min-w-0 flex-1">
+            <p class="mb-1 text-xs font-semibold text-ink-dim">{studyShell.groupLabel}</p>
             <h2 class="truncate text-lg font-semibold tracking-tight text-ink">{activeLabel}</h2>
           </div>
           {#if activeGroupLabel}
-            <span class="shrink-0 rounded-full border border-tertiary/40 bg-tertiary-soft px-2.5 py-1 text-[11px] uppercase tracking-[0.08em] text-tertiary">
+            <span class="shrink-0 rounded-full border border-tertiary/40 bg-tertiary-soft px-2.5 py-1 text-xs text-tertiary">
               {activeGroupLabel}
             </span>
           {/if}

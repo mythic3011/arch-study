@@ -12,4 +12,6 @@ export const studyShell = Object.freeze({
   backToTopThresholdPx: 360,
   navStorageKey: "arch-study.nav-collapsed",
   playback: { play: "▶ Play", pause: "Pause", replay: "Replay" },
+  stage: { title: "Step by step", prev: "Prev", next: "Next", showAll: "Show all steps", showOne: "Show one step", scrubber: "Step", empty: "Run a calculation to see the steps." },
+  rules: { show: "Quick rules", hide: "Hide quick rules" },
 });
