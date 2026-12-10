@@ -5,8 +5,12 @@
   import { MeasurementService } from "@domain/measurement/services";
   import { numberBases } from "@lib/registries/measurement";
   import BitField from "@lib/ui/BitField.svelte";
-  import Field from "@lib/ui/Field.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Card from "@lib/ui/Card.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import KvRow from "@lib/ui/KvRow.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import { digitsForBase, parseWith, radix } from "@lib/validation";
@@ -50,20 +54,16 @@
   const bitField = $derived(output && !("error" in output) ? nibbleBitField(output) : null);
 </script>
 
-<div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>Input</div>
+<Grid>
+  <Card title="Input">
     <div class={tw.row2}>
-      <Field id="base-value" label="Value" {error}>
-        <input id="base-value" placeholder="FF" bind:value oninput={convert} />
-      </Field>
+      <TextField id="base-value" label="Value" {error} placeholder="FF" bind:value oninput={convert} />
       <SelectField id="base-radix" label="Base" bind:value={base} options={numberBases} />
     </div>
-    <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={convert}>Convert</button></div>
-  </div>
+    <ButtonRow><Button variant="primary" label="Convert" onclick={convert} /></ButtonRow>
+  </Card>
 
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>All representations</div>
+  <Card title="All representations">
     {#if output && !("error" in output)}
       <div class="flex flex-col gap-1.5">
         {#each output.representations as representation (representation.label)}
@@ -71,8 +71,8 @@
         {/each}
       </div>
     {/if}
-  </div>
-</div>
+  </Card>
+</Grid>
 
 <VisualizationPane
   title="Visualization"

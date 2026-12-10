@@ -8,10 +8,15 @@
     type BitNumberingMode,
     type BitReaderExampleId,
   } from "@lib/registries/bitreader";
-  import Field from "@lib/ui/Field.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Card from "@lib/ui/Card.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import Metric from "@lib/ui/Metric.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import { binaryBits, parseWith } from "@lib/validation";
 
   const service = new BitReaderService();
@@ -54,33 +59,28 @@
   });
 </script>
 
-<div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{copy.title}</div>
-
-    <Field id="brInput" label={copy.binaryLabel} {error}>
-      <input id="brInput" bind:value={binary} inputmode="numeric" placeholder={copy.binaryPlaceholder} />
-    </Field>
+<Grid>
+  <Card title={copy.title}>
+    <TextField id="brInput" label={copy.binaryLabel} {error} inputmode="numeric" placeholder={copy.binaryPlaceholder} bind:value={binary} />
 
     <div class={tw.row2}>
       <SelectField id="brGroup" label={copy.groupSizeLabel} bind:value={groupSize} options={bitReaderRegistry.groupSizes} />
       <SelectField id="brDir" label={copy.numberingLabel} bind:value={numberingMode} options={bitReaderRegistry.numberingModes} />
     </div>
 
-    <div class={tw.btnRow}>
+    <ButtonRow>
       <PrimaryButton label={copy.submitLabel} onclick={makeReadable} />
-      <button class={tw.btn} onclick={() => loadExample("16")}>{copy.example16Label}</button>
-      <button class={tw.btn} onclick={() => loadExample("32")}>{copy.example32Label}</button>
-    </div>
+      <Button label={copy.example16Label} onclick={() => loadExample("16")} />
+      <Button label={copy.example32Label} onclick={() => loadExample("32")} />
+    </ButtonRow>
 
-    <div class={tw.hint}>
+    <PaneHint>
       {copy.hintLead}
       {copy.hintBeforeEmphasis}<b>{copy.hintEmphasis}</b>{copy.hintAfterEmphasis}
-    </div>
-  </div>
+    </PaneHint>
+  </Card>
 
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{copy.outputTitle}</div>
+  <Card title={copy.outputTitle}>
     {#if output}
       <div class={tw.step}>
         <div class={tw.stepL}>{copy.unreadableLabel}</div>
@@ -106,25 +106,23 @@
         <Metric label={copy.hexLabel} value={output.hexadecimal} />
         <Metric label={copy.decimalLabel} value={output.decimal} />
       </div>
-      <div class={tw.hint}>
+      <PaneHint>
         {copy.byteViewLabel} <span class="font-mono">{output.bytes}</span><br />
         {copy.relationshipHint}
-      </div>
+      </PaneHint>
     {/if}
-  </div>
-</div>
+  </Card>
+</Grid>
 
-<div class={tw.card}>
-  <div class={tw.cardTitle}>{copy.mappingTitle}</div>
+<Card title={copy.mappingTitle}>
   <div class={tw.nibbleCheat}>
     {#each bitReaderRegistry.nibbleMapping as mapping (mapping.binary)}
       <div class={tw.nibbleCell}><span class="font-mono text-[11px] text-ink-muted">{mapping.binary}</span><b class="font-mono text-ok-ink">{mapping.hexadecimal}</b></div>
     {/each}
   </div>
-</div>
+</Card>
 
-<div class={tw.card}>
-  <div class={tw.cardTitle}>{copy.rulesTitle}</div>
+<Card title={copy.rulesTitle}>
   <div class={tw.steps}>
     {#each bitReaderRegistry.rules as rule, index (rule.id)}
       <div class={tw.step}>
@@ -135,4 +133,4 @@
       </div>
     {/each}
   </div>
-</div>
+</Card>

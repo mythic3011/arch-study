@@ -4,11 +4,13 @@
   import { X86DescriptorsFacade, type CalculationOutput } from "@domain/x86-descriptors/services";
   import { pagingExample, pagingPane } from "@lib/registries/x86Descriptors";
   import BitFieldList from "@lib/ui/BitFieldList.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
   import Card from "@lib/ui/Card.svelte";
   import ErrorText from "@lib/ui/ErrorText.svelte";
-  import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
 
   const facade = new X86DescriptorsFacade();
@@ -40,25 +42,17 @@
 
 <Card title={pagingPane.inputTitle} class="mb-4">
   <div class={tw.row2}>
-    <Field id="lin" label={pagingPane.linearLabel}>
-      <input id="lin" placeholder={pagingPane.linearPlaceholder} bind:value={linearAddress} />
-    </Field>
-    <Field id="pdb" label={pagingPane.directoryBaseLabel}>
-      <input id="pdb" placeholder={pagingPane.directoryBasePlaceholder} bind:value={pageDirectoryBase} />
-    </Field>
+    <TextField id="lin" label={pagingPane.linearLabel} placeholder={pagingPane.linearPlaceholder} bind:value={linearAddress} />
+    <TextField id="pdb" label={pagingPane.directoryBaseLabel} placeholder={pagingPane.directoryBasePlaceholder} bind:value={pageDirectoryBase} />
   </div>
   <div class={tw.row2}>
-    <Field id="pde" label={pagingPane.directoryEntryLabel}>
-      <input id="pde" placeholder={pagingPane.directoryEntryPlaceholder} bind:value={pageDirectoryEntry} />
-    </Field>
-    <Field id="pte" label={pagingPane.tableEntryLabel}>
-      <input id="pte" placeholder={pagingPane.tableEntryPlaceholder} bind:value={pageTableEntry} />
-    </Field>
+    <TextField id="pde" label={pagingPane.directoryEntryLabel} placeholder={pagingPane.directoryEntryPlaceholder} bind:value={pageDirectoryEntry} />
+    <TextField id="pte" label={pagingPane.tableEntryLabel} placeholder={pagingPane.tableEntryPlaceholder} bind:value={pageTableEntry} />
   </div>
-  <div class={tw.btnRow}>
+  <ButtonRow>
     <PrimaryButton label={pagingPane.submitLabel} onclick={walk} />
-    <button type="button" class={tw.btn} onclick={loadExample}>{pagingPane.exampleLabel}</button>
-  </div>
+    <Button label={pagingPane.exampleLabel} onclick={loadExample} />
+  </ButtonRow>
   <ErrorText {error} />
 </Card>
 

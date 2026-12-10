@@ -13,6 +13,18 @@ export const interruptCopy = {
   runDecode: "Decode vector",
   runEncoder: "Resolve priority",
   runInt: "Show INT slot",
+  subtitle: "Decode real-mode IVT entries: 4 bytes per vector, offset (IP) then segment (CS).",
+  rules: "Slot = vector × 4. Bytes are little-endian: IP low, IP high, CS low, CS high. Physical address = CS × 10h + IP.",
+  railTitle: "Memory and vector",
+  strip: "IVT bytes",
+  table: "Vectors",
+  breakdown: "Physical address",
+  editRaw: "Edit raw hex",
+  hideRaw: "Hide raw hex",
+  tableHint: "Click a row to select the vector.",
+  base: { hex: "Hex", dec: "Dec" },
+  cols: { vec: "Vector", slot: "Slot", ip: "Offset (IP)", cs: "Segment (CS)", phys: "Physical" },
+  byteLabels: ["IP lo", "IP hi", "CS lo", "CS hi"],
 } as const;
 
 export const ivtPresets = [

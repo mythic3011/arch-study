@@ -4,12 +4,14 @@
   import { X86DescriptorsFacade, type CalculationOutput, type DescriptorGeneration } from "@domain/x86-descriptors/services";
   import { descriptorExamples, descriptorGenerations, descriptorPane } from "@lib/registries/x86Descriptors";
   import BitFieldList from "@lib/ui/BitFieldList.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
   import Card from "@lib/ui/Card.svelte";
   import ErrorText from "@lib/ui/ErrorText.svelte";
-  import Field from "@lib/ui/Field.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
 
   const facade = new X86DescriptorsFacade();
@@ -48,20 +50,14 @@
 <Card title={descriptorPane.inputTitle} class="mb-4">
   <SelectField id="descGen" label={descriptorPane.generationLabel} bind:value={generation} options={descriptorGenerations} />
   <div class={tw.row3}>
-    <Field id="s286" label={descriptorPane.segmentLabel}>
-      <input id="s286" placeholder={descriptorPane.segmentPlaceholder} bind:value={segmentRegister} />
-    </Field>
-    <Field id="d286" label={descriptorPane.descriptorLabel}>
-      <input id="d286" placeholder={descriptorPane.descriptorPlaceholder} bind:value={descriptor} />
-    </Field>
-    <Field id="o286" label={descriptorPane.offsetLabel}>
-      <input id="o286" placeholder={descriptorPane.offsetPlaceholder} bind:value={offset} />
-    </Field>
+    <TextField id="s286" label={descriptorPane.segmentLabel} placeholder={descriptorPane.segmentPlaceholder} bind:value={segmentRegister} />
+    <TextField id="d286" label={descriptorPane.descriptorLabel} placeholder={descriptorPane.descriptorPlaceholder} bind:value={descriptor} />
+    <TextField id="o286" label={descriptorPane.offsetLabel} placeholder={descriptorPane.offsetPlaceholder} bind:value={offset} />
   </div>
-  <div class={tw.btnRow}>
+  <ButtonRow>
     <PrimaryButton label={descriptorPane.submitLabel} onclick={decode} />
-    <button type="button" class={tw.btn} onclick={loadExample}>{descriptorPane.exampleLabel}</button>
-  </div>
+    <Button label={descriptorPane.exampleLabel} onclick={loadExample} />
+  </ButtonRow>
   <ErrorText {error} />
 </Card>
 

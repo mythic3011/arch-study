@@ -5,14 +5,17 @@
   import type { MovPresetId, RegisterTarget } from "@domain/registers/services";
   import { registerFamilyWidths } from "@domain/shared/register-family";
   import { movLab, movPresets, movSourceRegisters, registerTargets } from "@lib/registries/registers";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Callout from "@lib/ui/Callout.svelte";
   import Card from "@lib/ui/Card.svelte";
   import ErrorText from "@lib/ui/ErrorText.svelte";
-  import Field from "@lib/ui/Field.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import RegisterChip from "@lib/ui/RegisterChip.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import StepList from "@lib/ui/visualization/StepList.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
   import { createRegistersMediator } from "./createRegistersMediator";
@@ -87,29 +90,26 @@
   const destinations = $derived(output && !("error" in output) ? output.registers.filter((register) => register.role === "destination") : []);
 </script>
 
-<div class={tw.grid2}>
+<Grid>
   <Card title={movLab.title}>
     <SelectField id="movExample" label={movLab.presetLabel} bind:value={example} options={movPresets} />
-    <Field id="movRax" label={movLab.raxLabel}>
-      <input id="movRax" bind:value={rax} />
-    </Field>
+    <TextField id="movRax" label={movLab.raxLabel} bind:value={rax} />
     <div class={tw.row2}>
       <SelectField id="movDest" label={movLab.destinationLabel} bind:value={destination} options={registerTargets} />
       <SelectField id="movSource" label={movLab.sourceLabel} bind:value={sourceName} options={sourceOptions} />
     </div>
-    <Field id="movSrcVal" label={movLab.sourceValueLabel}>
-      <input id="movSrcVal" bind:value={sourceValue} />
-    </Field>
-    <div class={tw.btnRow}>
+    <TextField id="movSrcVal" label={movLab.sourceValueLabel} bind:value={sourceValue} />
+    <ButtonRow>
       <PrimaryButton label={movLab.action} onclick={run} />
-    </div>
+    </ButtonRow>
     <ErrorText error={output && "error" in output ? output.error : ""} />
     <PaneHint>{movLab.hintPrefix} <b>{movLab.hintStrong}</b> {movLab.hintSuffix}</PaneHint>
   </Card>
   <Card title={movLab.resultTitle}>
     {#if output && !("error" in output)}
+      {@const instruction = output.instruction}
       <div class="sticky top-0 z-10 -mx-1 mb-2 space-y-2 bg-raised/95 px-1 pb-2 backdrop-blur-sm">
-      <div class={tw.instr}>{output.instruction}</div>
+      <Callout variant="code">{instruction}</Callout>
       <div class={tw.cardTitle}>{movLab.animationTitle}</div>
       <PlaybackBar {clock} />
       <div class="flex flex-wrap items-center justify-center gap-3">
@@ -134,10 +134,11 @@
         {/each}
       </div>
       {#if clock.playhead >= 3}
-        <div class={tw.instr}>{movLab.raxTransition(output.beforeRax, output.afterRax)}</div>
+        {@const transition = movLab.raxTransition(output.beforeRax, output.afterRax)}
+        <Callout variant="code">{transition}</Callout>
       {/if}
       </div>
       <StepList {steps} {activeIndex} lockHeight />
     {/if}
   </Card>
-</div>
+</Grid>

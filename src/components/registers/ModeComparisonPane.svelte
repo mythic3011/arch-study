@@ -2,11 +2,15 @@
   import { tw } from "@lib/ui/tw";
 
   import { modeComparison, realModeLab, type ModeView } from "@lib/registries/registers";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Callout from "@lib/ui/Callout.svelte";
   import Card from "@lib/ui/Card.svelte";
   import ErrorText from "@lib/ui/ErrorText.svelte";
-  import Field from "@lib/ui/Field.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
+  import ModeToggle from "@lib/ui/ModeToggle.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import { createRegistersMediator } from "./createRegistersMediator";
 
@@ -28,11 +32,7 @@
 </script>
 
 <Card title={modeComparison.title} class="mb-4">
-  <div class={tw.modeRow}>
-    {#each modeComparison.tabs as tab (tab.id)}
-      <button class="{tw.modeBtn} {view === tab.id ? tw.modeBtnOn : ''}" onclick={() => (view = tab.id)}>{tab.label}</button>
-    {/each}
-  </div>
+  <ModeToggle options={modeComparison.tabs} value={view} onselect={(id) => (view = id as ModeView)} />
   <PaneHint>
     {modeComparison.hint.prefix} <b>{modeComparison.hint.realLabel}</b> {modeComparison.hint.real}
     <b>{modeComparison.hint.protectedLabel}</b> {modeComparison.hint.protected}
@@ -40,10 +40,10 @@
 </Card>
 
 {#if view === "diff"}
-  <div class={tw.grid3}>
+  <Grid cols={3}>
     {#each modeComparison.cards as card (card.id)}
       <Card title={card.title}>
-        <div class={tw.instr}>{card.subtitle}</div>
+        <Callout variant="code">{card.subtitle}</Callout>
         {#each card.rows as row (row[0])}
           <div class={tw.diffRow}>
             <div class={tw.diffKey}>{row[0]}</div>
@@ -52,10 +52,10 @@
         {/each}
         <div class={tw.sep}></div>
         <div class={tw.cardTitle}>{card.mentalTitle}</div>
-        <div class={tw.terminal}>{card.mental}</div>
+        <Callout variant="terminal">{card.mental}</Callout>
       </Card>
     {/each}
-  </div>
+  </Grid>
   <Card title={modeComparison.diffTitle}>
     <div class={tw.diffTable}>
       <div class={tw.diffHead}>
@@ -72,7 +72,7 @@
     </div>
   </Card>
 {:else if view === "flow"}
-  <div class={tw.grid3}>
+  <Grid cols={3}>
     {#each modeComparison.flows as flow (flow.title)}
       <Card title={flow.title}>
         <div class={tw.flowStack}>
@@ -83,19 +83,15 @@
         </div>
       </Card>
     {/each}
-  </div>
+  </Grid>
   <Card title={modeComparison.compare.title}>
     <div class={tw.row2}>
-      <Field id="cmpSeg" label={modeComparison.compare.segmentLabel}>
-        <input id="cmpSeg" bind:value={segment} />
-      </Field>
-      <Field id="cmpOff" label={modeComparison.compare.offsetLabel}>
-        <input id="cmpOff" bind:value={offset} />
-      </Field>
+      <TextField id="cmpSeg" label={modeComparison.compare.segmentLabel} bind:value={segment} />
+      <TextField id="cmpOff" label={modeComparison.compare.offsetLabel} bind:value={offset} />
     </div>
-    <div class={tw.btnRow}>
+    <ButtonRow>
       <PrimaryButton label={modeComparison.compare.action} onclick={compare} />
-    </div>
+    </ButtonRow>
     <ErrorText error={output && "error" in output ? output.error : ""} />
     {#if output && !("error" in output)}
       <VisualizationPane
@@ -106,19 +102,15 @@
     {/if}
   </Card>
 {:else if view === "real"}
-  <div class={tw.grid2}>
+  <Grid>
     <Card title={realModeLab.title}>
       <div class={tw.row2}>
-        <Field id="rmSeg" label={realModeLab.segmentLabel}>
-          <input id="rmSeg" bind:value={segment} />
-        </Field>
-        <Field id="rmOff" label={realModeLab.offsetLabel}>
-          <input id="rmOff" bind:value={offset} />
-        </Field>
+        <TextField id="rmSeg" label={realModeLab.segmentLabel} bind:value={segment} />
+        <TextField id="rmOff" label={realModeLab.offsetLabel} bind:value={offset} />
       </div>
-      <div class={tw.btnRow}>
+      <ButtonRow>
         <PrimaryButton label={realModeLab.action} onclick={compare} />
-      </div>
+      </ButtonRow>
       <ErrorText error={realOutput && "error" in realOutput ? realOutput.error : ""} />
       <PaneHint>{realModeLab.hint}</PaneHint>
     </Card>
@@ -128,7 +120,7 @@
       open={!!(realOutput && !("error" in realOutput))}
       idleHint="Compute real-mode addressing to visualize steps."
     />
-  </div>
+  </Grid>
 {:else}
   <Card title={modeComparison.exam.title}>
     <div class={tw.examBox}>

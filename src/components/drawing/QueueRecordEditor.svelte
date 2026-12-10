@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
+  import Button from "@lib/ui/Button.svelte";
   import type { QueueEditorRow } from "./drawing-types";
 
   interface Props {
@@ -67,6 +68,6 @@
     </div>
   {/each}
   {#if !disabled}
-    <div><button type="button" class={tw.btn} onclick={addRow}>[add new]</button></div>
+    <div><Button label="[add new]" onclick={addRow} /></div>
   {/if}
 </div>

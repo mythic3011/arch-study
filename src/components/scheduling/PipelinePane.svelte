@@ -1,11 +1,15 @@
 <script lang="ts">
-  import { tw } from "@lib/ui/tw";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Card from "@lib/ui/Card.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
 
   import { PipelineStrategy, SchedulingCalculator } from "@domain/scheduling/schedulingService";
   import { buildPipelineReservation, pipelineTimeline, PIPELINE_OP_MAX } from "@domain/scheduling/timelines";
   import { formatPipelineSteps, pipelineRegistry } from "@lib/registries/scheduling";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Field from "@lib/ui/Field.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import ScheduleGantt from "@lib/ui/visualization/ScheduleGantt.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
@@ -58,29 +62,24 @@
   onDestroy(() => clock.destroy());
 </script>
 
-<div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{pipelineRegistry.text.parameters}</div>
-    <Field id="pStages" label={pipelineRegistry.text.stageTimes}>
-      <input id="pStages" bind:value={stageTimes} placeholder={pipelineRegistry.defaults.stageTimes} />
-    </Field>
+<Grid>
+  <Card title={pipelineRegistry.text.parameters}>
+    <TextField id="pStages" label={pipelineRegistry.text.stageTimes} bind:value={stageTimes} placeholder={pipelineRegistry.defaults.stageTimes} />
     <Field id="pSeq" label={pipelineRegistry.text.sequentialTime}>
       <input id="pSeq" bind:value={sequentialTime} type="number" step={pipelineRegistry.input.sequentialStep} />
     </Field>
-    <Field id="pN" label={pipelineRegistry.text.operationCount}>
-      <input id="pN" bind:value={operationCount} placeholder={pipelineRegistry.input.operationPlaceholder} />
-    </Field>
+    <TextField id="pN" label={pipelineRegistry.text.operationCount} bind:value={operationCount} placeholder={pipelineRegistry.input.operationPlaceholder} />
     <Field id="pRatio" label={pipelineRegistry.text.requiredSpeedup} {error}>
       <input id="pRatio" bind:value={requiredSpeedup} type="number" step={pipelineRegistry.input.speedupStep} />
     </Field>
-    <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={calculate}>{pipelineRegistry.text.calculate}</button></div>
-  </div>
+    <ButtonRow><Button variant="primary" label={pipelineRegistry.text.calculate} onclick={calculate} /></ButtonRow>
+  </Card>
   <VisualizationPane
     title={pipelineRegistry.text.results}
     {steps}
     autoplay={true}
   />
-</div>
+</Grid>
 
 {#if reservation}
   <VisualizationPane title={pipelineRegistry.text.animation} steps={[]} open={true}>

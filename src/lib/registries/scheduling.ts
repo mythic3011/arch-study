@@ -220,6 +220,7 @@ export const pipelineRegistry: typeof pipelineRegistryValue = pipelineRegistryVa
 
 export const uniprocessorCopy = {
   title: "CPU scheduling lab",
+  setupTitle: "Processes — edit arrival and service",
   intro: "FCFS, SPN, HRRN, and Round Robin with Gantt playback (finals-style turnaround practice).",
   presetLabel: "Process table",
   algorithmLabel: "Algorithm",

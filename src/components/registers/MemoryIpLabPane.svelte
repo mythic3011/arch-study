@@ -1,9 +1,12 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
+  import DataTable from "@lib/ui/DataTable.svelte";
 
   import { memoryIpLab } from "@lib/registries/registers";
   import Card from "@lib/ui/Card.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
   import Field from "@lib/ui/Field.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import Metric from "@lib/ui/Metric.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
@@ -23,7 +26,7 @@
   });
 </script>
 
-<div class={tw.grid2}>
+<Grid>
   <Card title={memoryIpLab.title}>
     <div class={tw.row2}>
       <Field id="memBits" label={memoryIpLab.bitsLabel}>
@@ -33,44 +36,36 @@
         <input id="memBpa" type="number" min={memoryIpLab.minBytes} bind:value={bytes} />
       </Field>
     </div>
-    <div class={tw.btnRow}>
+    <ButtonRow>
       <PrimaryButton label={memoryIpLab.action} onclick={build} />
-    </div>
+    </ButtonRow>
     <PaneHint>{memoryIpLab.hint}</PaneHint>
   </Card>
   <Card title={memoryIpLab.resultTitle}>
     {#if output}
+      {@const memory = output}
       <div class={tw.summaryGrid}>
         <Metric label={memoryIpLab.metrics.bits} value={output.bits} />
         <Metric label={memoryIpLab.metrics.addresses} value={output.addressCount.toLocaleString()} />
         <Metric label={memoryIpLab.metrics.bytes} value={output.addressableBytes.toLocaleString()} />
       </div>
       <div class="{tw.hint} my-3">{memoryIpLab.analogyPrefix} {output.bits} {memoryIpLab.analogyHost} 2^{output.bits} = {output.addressCount.toLocaleString()} {memoryIpLab.analogyUnique}</div>
-      <div class={tw.scrollX}>
-        <table class={tw.tableData}>
-          <thead>
-            <tr>
-              <th class={tw.tableHead}>{memoryIpLab.columns.binary}</th>
-              <th class={tw.tableHead}>{memoryIpLab.columns.address}</th>
-              <th class={tw.tableHead}>{memoryIpLab.columns.pointsTo}</th>
+      <DataTable headers={[memoryIpLab.columns.binary, memoryIpLab.columns.address, memoryIpLab.columns.pointsTo]}>
+        {#snippet rows()}
+          {#each memory.rows as row (row.address)}
+            <tr class={tw.tableRow}>
+              <td class={tw.tableCell}>{row.binary}</td>
+              <td class={tw.tableCell}>{row.address}</td>
+              <td class={tw.tableCell}>{row.pointsTo}</td>
             </tr>
-          </thead>
-          <tbody>
-            {#each output.rows as row (row.address)}
-              <tr>
-                <td class={tw.tableCell}>{row.binary}</td>
-                <td class={tw.tableCell}>{row.address}</td>
-                <td class={tw.tableCell}>{row.pointsTo}</td>
-              </tr>
-            {/each}
-            {#if output.remainingAddresses > 0}
-              <tr>
-                <td class="{tw.tableCell} text-center" colspan="3">… {output.remainingAddresses} {memoryIpLab.moreSuffix}</td>
-              </tr>
-            {/if}
-          </tbody>
-        </table>
-      </div>
+          {/each}
+          {#if memory.remainingAddresses > 0}
+            <tr class={tw.tableRow}>
+              <td class="{tw.tableCell} text-center" colspan="3">… {memory.remainingAddresses} {memoryIpLab.moreSuffix}</td>
+            </tr>
+          {/if}
+        {/snippet}
+      </DataTable>
     {/if}
   </Card>
-</div>
+</Grid>

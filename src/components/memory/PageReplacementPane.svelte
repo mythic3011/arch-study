@@ -1,5 +1,12 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import Card from "@lib/ui/Card.svelte";
+  import DataTable from "@lib/ui/DataTable.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
   import {
     formatReplacementSteps,
     simulatePageReplacement,
@@ -13,7 +20,9 @@
     pageReplacementPresets,
   } from "@lib/registries/memory";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
-  import Field from "@lib/ui/Field.svelte";
+  import NumberField from "@lib/ui/NumberField.svelte";
+  import SelectField from "@lib/ui/SelectField.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
 
   const copy = pageReplacementCopy;
   let presetId = $state(pageReplacementPresets[0]!.id);
@@ -49,78 +58,53 @@
   }
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{copy.title}</div>
-  <div class={tw.hint}>{copy.intro}</div>
-</div>
+<Card title={copy.title} class="mb-4">
+  <PaneHint>{copy.intro}</PaneHint>
+</Card>
 
 <div class={tw.card}>
   <div class="mb-3 grid grid-cols-1 gap-2 study:grid-cols-2">
-    <Field id="pr-preset" label={copy.presetLabel}>
-      <select id="pr-preset" bind:value={presetId} onchange={loadPreset}>
-        {#each pageReplacementPresets as preset (preset.id)}
-          <option value={preset.id}>{preset.label}</option>
-        {/each}
-      </select>
-    </Field>
-    <Field id="pr-policy" label={copy.policyLabel}>
-      <select id="pr-policy" bind:value={policy}>
-        {#each pageReplacementPolicies as option (option.id)}
-          <option value={option.id}>{option.label}</option>
-        {/each}
-      </select>
-    </Field>
-    <Field id="pr-frames" label={copy.framesLabel}>
-      <input id="pr-frames" class="font-mono" type="number" min="1" bind:value={frames} />
-    </Field>
-    <Field id="pr-refs" label={copy.refsLabel}>
-      <input id="pr-refs" class="font-mono" bind:value={refsText} />
-    </Field>
+    <SelectField id="pr-preset" label={copy.presetLabel} bind:value={presetId} options={pageReplacementPresets} onchange={loadPreset} />
+    <SelectField id="pr-policy" label={copy.policyLabel} bind:value={policy} options={pageReplacementPolicies} />
+    <NumberField id="pr-frames" label={copy.framesLabel} mono min="1" bind:value={frames} />
+    <TextField id="pr-refs" label={copy.refsLabel} mono bind:value={refsText} />
   </div>
-  <div class={tw.btnRow}>
-    <button type="button" class="{tw.btn} {tw.btnPrimary}" onclick={run}>{copy.run}</button>
-  </div>
+  <ButtonRow>
+    <Button variant="primary" label={copy.run} onclick={run} />
+  </ButtonRow>
 </div>
 
 {#if result}
-  <div class="mt-4 {tw.grid2}">
-    <div class={tw.card}>
-      <div class={tw.cardTitle}>{copy.summaryTitle}</div>
+  {@const steps_ = result.steps}
+  <Grid class="mt-4">
+    <Card title={copy.summaryTitle}>
       <div class={tw.summaryGrid}>
-        <div class={tw.metric}><div class={tw.metricL}>Faults</div><div class={tw.metricV}>{result.faults}</div></div>
-        <div class={tw.metric}><div class={tw.metricL}>Hits</div><div class={tw.metricV}>{result.hits}</div></div>
-        <div class={tw.metric}><div class={tw.metricL}>Refs</div><div class={tw.metricV}>{result.reference.length}</div></div>
+        <Metric label="Faults" value={result.faults} />
+        <Metric label="Hits" value={result.hits} />
+        <Metric label="Refs" value={result.reference.length} />
       </div>
-      <div class="mt-3 overflow-x-auto">
-        <table class={tw.tableData}>
-          <thead>
-            <tr>
-              <th class={tw.tableHead}>t</th>
-              <th class={tw.tableHead}>Page</th>
-              <th class={tw.tableHead}>Result</th>
-              <th class={tw.tableHead}>Frames</th>
-            </tr>
-          </thead>
-          <tbody>
-            {#each result.steps as step (step.time)}
-              <tr>
+      <div class="mt-3">
+        <DataTable headers={["t", "Page", "Result", "Frames"]} wide>
+          {#snippet rows()}
+            {#each steps_ as step (step.time)}
+              <tr class={tw.tableRow}>
                 <td class={tw.tableCell}>{step.time}</td>
                 <td class={tw.tableCell}>{step.page}</td>
                 <td class={tw.tableCell}>{step.hit ? "HIT" : "FAULT"}</td>
-                <td class="{tw.tableCell} font-mono">
+                <td class={tw.tableCell}>
                   [{step.frames.map((f) => (f === null ? "-" : String(f))).join(" ")}]
                 </td>
               </tr>
             {/each}
-          </tbody>
-        </table>
+          {/snippet}
+        </DataTable>
       </div>
-    </div>
+    </Card>
     <VisualizationPane
       title="Visualization"
       {steps}
       autoplay={true}
       idleHint="Simulate to visualize replacements."
     />
-  </div>
+  </Grid>
 {/if}

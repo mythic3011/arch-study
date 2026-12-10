@@ -15,9 +15,13 @@
     formatInitiationResult,
     type BankerAlgorithm,
   } from "@lib/registries/scheduling";
-  import Field from "@lib/ui/Field.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Card from "@lib/ui/Card.svelte";
+  import NumberField from "@lib/ui/NumberField.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import NumberMatrix from "@lib/ui/NumberMatrix.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
@@ -125,38 +129,29 @@
   onDestroy(() => clock.destroy());
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{bankerRegistry.text.configuration}</div>
+<Card title={bankerRegistry.text.configuration} class="mb-4">
   <div class={tw.row3}>
-    <Field id="bProc" label={bankerRegistry.text.processCount}>
-      <input id="bProc" type="number" min={bankerRegistry.limits.processMin} max={bankerRegistry.limits.processMax} bind:value={processCount} onchange={rebuildInputs} />
-    </Field>
-    <Field id="bRes" label={bankerRegistry.text.resourceCount}>
-      <input id="bRes" type="number" min={bankerRegistry.limits.resourceMin} max={bankerRegistry.limits.resourceMax} bind:value={resourceCount} onchange={rebuildInputs} />
-    </Field>
+    <NumberField id="bProc" label={bankerRegistry.text.processCount} min={bankerRegistry.limits.processMin} max={bankerRegistry.limits.processMax} bind:value={processCount} onchange={rebuildInputs} />
+    <NumberField id="bRes" label={bankerRegistry.text.resourceCount} min={bankerRegistry.limits.resourceMin} max={bankerRegistry.limits.resourceMax} bind:value={resourceCount} onchange={rebuildInputs} />
     <SelectField id="bAlgo" label={bankerRegistry.text.algorithm} bind:value={algorithm} options={bankerRegistry.algorithms} />
   </div>
-  <Field id="bR" label={bankerRegistry.text.resourceVector} {error}>
-    <input id="bR" bind:value={resourceVector} />
-  </Field>
+  <TextField id="bR" label={bankerRegistry.text.resourceVector} {error} bind:value={resourceVector} />
   <NumberMatrix firstHeader={bankerRegistry.text.claim} rowPrefix="P" columnPrefix="R" values={claims} />
   <div class={tw.sep}></div>
   <NumberMatrix title={bankerRegistry.text.allocation} rowPrefix="P" columnPrefix="R" values={allocations} />
-  <div class={tw.btnRow}>
+  <ButtonRow>
     <PrimaryButton label={bankerRegistry.text.run} onclick={run} />
-    <button class={tw.btn} onclick={loadExample}>{bankerRegistry.text.loadExample}</button>
-  </div>
-</div>
+    <Button label={bankerRegistry.text.loadExample} onclick={loadExample} />
+  </ButtonRow>
+</Card>
 
-<div class={tw.card}>
-  <div class={tw.cardTitle}>{bankerRegistry.text.result}</div>
+<Card title={bankerRegistry.text.result}>
   {#if formattedAllocation}
-    <div class="{tw.card} mb-3">
-      <div class={tw.cardTitle}>{formattedAllocation.availableTitle}</div>
+    <Card title={formattedAllocation.availableTitle} class="mb-3">
       <div class="font-mono text-[13px] text-accent-ink">{formattedAllocation.available}</div>
       <div class="mt-1 text-[11px] text-ink-dim">{formattedAllocation.needTitle}</div>
       {#each formattedAllocation.needs as need, index (`${index}-${need}`)}<div class="font-mono text-xs text-ink-muted">{need}</div>{/each}
-    </div>
+    </Card>
     <div class="mt-1 mb-2"><span class="{tw.tag} {formattedAllocation.safe ? tw.tagOk : tw.tagBad}">{formattedAllocation.state}</span></div>
     <div class="mt-2 text-xs {formattedAllocation.safe ? 'mb-2 text-ink-muted' : 'text-bad-ink'}">{formattedAllocation.summary}</div>
     {#each formattedAllocation.sequences as sequence, index (`${index}-${sequence}`)}<div class="py-0.5 font-mono text-[13px] text-ok-ink">{sequence}</div>{/each}
@@ -176,14 +171,13 @@
       </div>
     {/if}
   {:else if formattedInitiation}
-    <div class="{tw.card} mb-3">
-      <div class={tw.cardTitle}>{formattedInitiation.title}</div>
+    <Card title={formattedInitiation.title} class="mb-3">
       <PlaybackBar {clock} />
       {#each formattedInitiation.admissions as admission, index (`${index}-${admission.text}`)}
         <div class="py-1 font-mono text-[13px] {index === clock.playhead ? 'rounded-md bg-raised-2 ring-1 ring-accent/50' : ''}">{admission.text}<span class="{tw.tag} ml-2 {admission.admitted ? tw.tagOk : tw.tagBad}">{admission.status}</span></div>
       {/each}
-    </div>
+    </Card>
     <div class="mt-2 text-xs text-ink-muted">{formattedInitiation.total}</div>
     <div class="mt-1 mb-2"><span class="{tw.tag} {formattedInitiation.allAdmissible ? tw.tagOk : tw.tagBad}">{formattedInitiation.status}</span></div>
   {/if}
-</div>
+</Card>

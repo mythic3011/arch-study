@@ -4,7 +4,12 @@
   import { AddressingCommandService, X86MemoryRepository, type AddressingModeId, type AddressingStep } from "@domain/x86-memory/services";
   import { parseHex } from "@domain/shared/numbers";
   import { addressingModes, editableRegisters, immediateDemo, initialMemory, initialRegisters, memoryOffsetHeaders, memoryRows, MEMORY_ROW_STRIDE, registerNames } from "@lib/registries/x86Memory";
+  import Button from "@lib/ui/Button.svelte";
+  import Callout from "@lib/ui/Callout.svelte";
+  import Card from "@lib/ui/Card.svelte";
   import Field from "@lib/ui/Field.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
+  import ModeToggle from "@lib/ui/ModeToggle.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import { formatHex } from "@domain/shared/numbers";
   import { hexString, parseWith } from "@lib/validation";
@@ -57,17 +62,15 @@
   });
 </script>
 
-<div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>Registers</div>
+<Grid>
+  <Card title="Registers">
     <div class={tw.regGrid}>
       {#each registerNames as name (name)}
         <div class={tw.reg}><div class={tw.regN}>{name}</div><div class={tw.regV}>{formatHex(registers[name])}</div></div>
       {/each}
     </div>
-  </div>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>Edit registers</div>
+  </Card>
+  <Card title="Edit registers">
     <div class={tw.row3}>
       {#each editableRegisters as name (name)}
         <Field id="addr-{name}" label={name} error={registerError.startsWith(name + ":") ? registerError.slice(name.length + 2) : ""}>
@@ -75,21 +78,16 @@
         </Field>
       {/each}
     </div>
-  </div>
-</div>
+  </Card>
+</Grid>
 
-<div class={tw.card}>
-  <div class={tw.cardTitle}>Addressing mode</div>
-  <div class={tw.modeRow}>
-    {#each addressingModes as option (option.id)}
-      <button class="{tw.modeBtn} {mode === option.id ? tw.modeBtnOn : ''}" onclick={() => { mode = option.id as AddressingModeId; run(); }}>{option.label}</button>
-    {/each}
-  </div>
-  <div class={tw.instr}>{output?.instruction ?? immediateDemo.instruction}</div>
-  <button class="{tw.btn} {tw.btnPrimary}" onclick={run}>▶ Run animation</button>
-</div>
+<Card title="Addressing mode">
+  <ModeToggle options={addressingModes} value={mode} onselect={(id) => { mode = id as AddressingModeId; run(); }} />
+  <Callout variant="code">{output?.instruction ?? immediateDemo.instruction}</Callout>
+  <Button variant="primary" label="▶ Run animation" onclick={run} />
+</Card>
 
-<div class={tw.grid2}>
+<Grid>
   <VisualizationPane
     title="Visualization"
     steps={animatedSteps}
@@ -105,8 +103,7 @@
       </div>
     {/if}
   </VisualizationPane>
-  <div class="{tw.card} sticky top-3 self-start">
-    <div class={tw.cardTitle}>Memory — Test 1 table</div>
+  <Card title="Memory — Test 1 table" class="sticky top-3 self-start">
     <div class={tw.scrollX}>
       <table class={tw.tableMem}>
         <thead>
@@ -128,5 +125,5 @@
         </tbody>
       </table>
     </div>
-  </div>
-</div>
+  </Card>
+</Grid>

@@ -1,5 +1,11 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Card from "@lib/ui/Card.svelte";
+  import DataTable from "@lib/ui/DataTable.svelte";
+  import ErrorText from "@lib/ui/ErrorText.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
 
   import {
     CacheAddressSpecification,
@@ -18,8 +24,9 @@
     formatCachePercent,
   } from "@lib/registries/cache";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
-  import Field from "@lib/ui/Field.svelte";
   import Metric from "@lib/ui/Metric.svelte";
+  import NumberField from "@lib/ui/NumberField.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
   import { onDestroy } from "svelte";
@@ -83,74 +90,62 @@
 </script>
 
 <div>
-  <div class={tw.grid2}>
-    <div class={tw.card}>
-      <div class={tw.cardTitle}>{CACHE_TEXT.parameterTitle}</div>
+  <Grid>
+    <Card title={CACHE_TEXT.parameterTitle}>
       <div class={tw.row2}>
-        <Field id="cache-address-bits" label={CACHE_TEXT.addressBitsLabel}>
-          <input id="cache-address-bits" type="number" bind:value={addressBits} min={CACHE_LIMITS.addressBits.min} max={CACHE_LIMITS.addressBits.max}>
-        </Field>
-        <Field id="cache-blocks" label={CACHE_TEXT.cacheBlocksLabel}>
-          <input id="cache-blocks" type="number" bind:value={cacheBlocks} min={CACHE_LIMITS.cacheBlocks.min}>
-        </Field>
+        <NumberField id="cache-address-bits" label={CACHE_TEXT.addressBitsLabel} bind:value={addressBits} min={CACHE_LIMITS.addressBits.min} max={CACHE_LIMITS.addressBits.max} />
+        <NumberField id="cache-blocks" label={CACHE_TEXT.cacheBlocksLabel} bind:value={cacheBlocks} min={CACHE_LIMITS.cacheBlocks.min} />
       </div>
       <div class={tw.row2}>
-        <Field id="cache-block-size" label={CACHE_TEXT.blockSizeLabel}>
-          <input id="cache-block-size" type="number" bind:value={blockSize} min={CACHE_LIMITS.blockSize.min}>
-        </Field>
-        <Field id="cache-hit-time" label={CACHE_TEXT.hitTimeLabel}>
-          <input id="cache-hit-time" type="number" bind:value={hitTime}>
-        </Field>
+        <NumberField id="cache-block-size" label={CACHE_TEXT.blockSizeLabel} bind:value={blockSize} min={CACHE_LIMITS.blockSize.min} />
+        <NumberField id="cache-hit-time" label={CACHE_TEXT.hitTimeLabel} bind:value={hitTime} />
       </div>
-      <Field id="cache-miss-time" label={CACHE_TEXT.missTimeLabel} error={parameterError}>
-        <input id="cache-miss-time" type="number" bind:value={missTime}>
-      </Field>
-      <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={calculateFormat}>{CACHE_TEXT.calculateButton}</button></div>
-    </div>
-    <div class={tw.card}>
-      <div class={tw.cardTitle}>{CACHE_TEXT.formatTitle}</div>
+      <NumberField id="cache-miss-time" label={CACHE_TEXT.missTimeLabel} error={parameterError} bind:value={missTime} />
+      <ButtonRow><Button variant="primary" label={CACHE_TEXT.calculateButton} onclick={calculateFormat} /></ButtonRow>
+    </Card>
+    <Card title={CACHE_TEXT.formatTitle}>
       <div class={tw.steps}>
         {#if formatResult && !formatResult.valid}
-          <div class={tw.err}>{CACHE_TEXT.powerOfTwoError}</div>
+          <ErrorText error={CACHE_TEXT.powerOfTwoError} />
         {:else}
           <VisualizationPane framed={false} title="" {steps} autoplay={true} />
         {/if}
       </div>
-    </div>
-  </div>
+    </Card>
+  </Grid>
 
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{CACHE_TEXT.traceTitle}</div>
-    <Field id="cache-trace" label={CACHE_TEXT.traceLabel} error={traceError}>
-      <input id="cache-trace" bind:value={trace} placeholder={CACHE_DEFAULTS.trace}>
-    </Field>
-    <div class={tw.btnRow}><button class="{tw.btn} {tw.btnPrimary}" onclick={simulateTrace}>{CACHE_TEXT.simulateButton}</button></div>
-  </div>
+  <Card title={CACHE_TEXT.traceTitle}>
+    <TextField id="cache-trace" label={CACHE_TEXT.traceLabel} error={traceError} bind:value={trace} placeholder={CACHE_DEFAULTS.trace} />
+    <ButtonRow><Button variant="primary" label={CACHE_TEXT.simulateButton} onclick={simulateTrace} /></ButtonRow>
+  </Card>
 
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{CACHE_TEXT.resultTitle}</div>
+  <Card title={CACHE_TEXT.resultTitle}>
     {#if simulationResult === null}
-      <div class={tw.err}>{CACHE_TEXT.emptyTraceError}</div>
+      <ErrorText error={CACHE_TEXT.emptyTraceError} />
     {:else if simulationResult}
+      {@const accesses = simulationResult.accesses}
       <PlaybackBar clock={accessClock} />
-      <div class={tw.scrollX}>
-        <table class={tw.tableData}>
-          <thead><tr>
-            <th class={tw.tableHead}>{CACHE_TEXT.tableHeaders[0]}</th><th class={tw.tableHead}>{CACHE_TEXT.tableHeaders[1]}</th>
-            <th class={tw.tableHead}>{cacheSlotHeader(cacheBlockCount)}</th><th class={tw.tableHead}>{CACHE_TEXT.tableHeaders[3]}</th>
-            <th class={tw.tableHead}>{CACHE_TEXT.tableHeaders[4]}</th><th class={tw.tableHead}>{CACHE_TEXT.tableHeaders[5]}</th>
-          </tr></thead>
-          <tbody>
-            {#each simulationResult.accesses as access, index (`${index}-${access.access}`)}
-              <tr>
-                <td class={tw.tableCell}>{access.access}</td><td class={tw.tableCell}>{access.block}</td><td class={tw.tableCell}>{access.slot}</td><td class={tw.tableCell}>{access.tag}</td>
-                <td class="{tw.tableCell} {access.hit ? 'bg-ok text-ok-ink' : 'bg-warn text-warn-ink'}">{access.hit ? CACHE_TEXT.hit : CACHE_TEXT.miss}</td>
-                <td class="{tw.tableCell} text-[11px] text-ink-dim">{cacheAction(access)}</td>
-              </tr>
-            {/each}
-          </tbody>
-        </table>
-      </div>
+      <DataTable
+        headers={[
+          CACHE_TEXT.tableHeaders[0],
+          CACHE_TEXT.tableHeaders[1],
+          cacheSlotHeader(cacheBlockCount),
+          CACHE_TEXT.tableHeaders[3],
+          CACHE_TEXT.tableHeaders[4],
+          CACHE_TEXT.tableHeaders[5],
+        ]}
+        wide
+      >
+        {#snippet rows()}
+          {#each accesses as access, index (`${index}-${access.access}`)}
+            <tr class={tw.tableRow}>
+              <td class={tw.tableCell}>{access.access}</td><td class={tw.tableCell}>{access.block}</td><td class={tw.tableCell}>{access.slot}</td><td class={tw.tableCell}>{access.tag}</td>
+              <td class="{tw.tableCell} {access.hit ? 'bg-ok text-ok-ink' : 'bg-warn text-warn-ink'}">{access.hit ? CACHE_TEXT.hit : CACHE_TEXT.miss}</td>
+              <td class="{tw.tableCell} text-xs text-ink-dim">{cacheAction(access)}</td>
+            </tr>
+          {/each}
+        {/snippet}
+      </DataTable>
       <div class={tw.summaryGrid}>
         <Metric label={CACHE_TEXT.metrics.total} value={simulationResult.total} />
         <Metric label={CACHE_TEXT.metrics.hits} value={simulationResult.hits} tone="ok" />
@@ -160,5 +155,5 @@
         <Metric label={CACHE_TEXT.metrics.noLoadThrough} value={formatCacheNanoseconds(simulationResult.noLoadThroughEat)} />
       </div>
     {/if}
-  </div>
+  </Card>
 </div>

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { z } from "zod";
-  import { tw } from "@lib/ui/tw";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Card from "@lib/ui/Card.svelte";
 
   import {
     RealTimeCapacityStrategy,
@@ -10,7 +12,7 @@
   import { buildEdfSchedule, realTimeTimeline } from "@domain/scheduling/timelines";
   import { formatRealTimeSteps, realTimeRegistry } from "@lib/registries/scheduling";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
-  import Field from "@lib/ui/Field.svelte";
+  import NumberField from "@lib/ui/NumberField.svelte";
   import PlaybackBar from "@lib/ui/visualization/PlaybackBar.svelte";
   import ScheduleGantt from "@lib/ui/visualization/ScheduleGantt.svelte";
   import { PlaybackClock } from "@lib/ui/playback.svelte";
@@ -84,17 +86,14 @@
   onDestroy(() => clock.destroy());
 </script>
 
-<div class="{tw.card} mb-4">
-  <div class={tw.cardTitle}>{realTimeRegistry.text.periodicTasks}</div>
-  <Field id="rtN" label={realTimeRegistry.text.taskCount} {error}>
-    <input id="rtN" type="number" min={realTimeRegistry.limits.taskMin} max={realTimeRegistry.limits.taskMax} bind:value={taskCount} onchange={rebuildTasks} />
-  </Field>
+<Card title={realTimeRegistry.text.periodicTasks} class="mb-4">
+  <NumberField id="rtN" label={realTimeRegistry.text.taskCount} {error} min={realTimeRegistry.limits.taskMin} max={realTimeRegistry.limits.taskMax} bind:value={taskCount} onchange={rebuildTasks} />
   <PeriodicTaskTable headings={realTimeRegistry.headings} {tasks} min={realTimeRegistry.limits.valueMin} />
-  <div class={tw.btnRow}>
-    <button class="{tw.btn} {tw.btnPrimary}" onclick={calculate}>{realTimeRegistry.text.check}</button>
-    <button class={tw.btn} onclick={loadExample}>{realTimeRegistry.text.loadExample}</button>
-  </div>
-</div>
+  <ButtonRow>
+    <Button variant="primary" label={realTimeRegistry.text.check} onclick={calculate} />
+    <Button label={realTimeRegistry.text.loadExample} onclick={loadExample} />
+  </ButtonRow>
+</Card>
 
 <VisualizationPane
   title={realTimeRegistry.text.result}
