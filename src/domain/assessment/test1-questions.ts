@@ -159,7 +159,7 @@ export function createCacheQuestion(random: RandomSource): CalcQuestion {
     { key: "byte", label: "Byte bits", match: { kind: "int", value: byteBits }, display: String(byteBits) },
   ];
   queries.forEach((q, i) => {
-    const addr = `0x${hexOf(q.address, Math.ceil(addressBits / 4))}`;
+    const addr = `${hexOf(q.address, Math.ceil(addressBits / 4))}H`;
     const outcome = q.value === null ? "Miss" : "Hit";
     fields.push({ key: `result${i}`, label: `${addr}: hit or miss`, match: { kind: "choice", value: outcome, options: hitMiss }, display: outcome });
     fields.push({

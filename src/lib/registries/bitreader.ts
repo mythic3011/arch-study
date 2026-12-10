@@ -72,7 +72,7 @@ const bitReaderRegistryValue = Object.freeze({
     groupedNote: (size: BitGroupSize): string => `Grouped from the RIGHT in ${size}-bit blocks.`,
     indexedGroup: (high: number, low: number): string => `bit ${high}..${low}`,
     width: (bits: number): string => `${bits} bits`,
-    hexadecimal: (hex: string): string => `0x${hex}`,
+    hexadecimal: (hex: string): string => `${hex}H`,
     hexGroup: (hex: string): string => `hex ${hex}`,
   }),
   groupLabels: Object.freeze({
@@ -90,7 +90,7 @@ const bitReaderRegistryValue = Object.freeze({
       id: "translate",
       label: "Translate one group at a time",
       value: "0000 | 0000 | 1101 | 0110",
-      note: "0 | 0 | D | 6 → 0x00D6",
+      note: "0 | 0 | D | 6 → 00D6H",
     },
     {
       id: "width",

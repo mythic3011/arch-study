@@ -80,7 +80,7 @@ export class MeasurementService {
 
     const representations = [
       { label: "Decimal", value: value.toString(10) },
-      { label: "Hex", value: `0x${hex}` },
+      { label: "Hex", value: `${hex}H` },
       { label: "Binary", value: binary },
       { label: "Octal", value: octal },
     ];
@@ -105,7 +105,7 @@ export class MeasurementService {
     }
 
     steps.push(
-      { label: "→ Hex", value: `0x${hex}`, tone: "ok", note: "Divide by 16, collect remainders bottom-up" },
+      { label: "→ Hex", value: `${hex}H`, tone: "ok", note: "Divide by 16, collect remainders bottom-up" },
       { label: "→ Binary", value: binary, tone: "ok", note: "Divide by 2, collect remainders" },
     );
 

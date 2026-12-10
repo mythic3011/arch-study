@@ -52,7 +52,7 @@ export function createCacheFollowupQuestion(random: RandomSource): CalcQuestion 
   const inSet = (tags[listSet] ?? []).flatMap((tag) => Array.from({ length: blockBytes }, (_, b) => compose(tag, listSet, b)));
 
   const fields: CalcField[] = [
-    { key: "result", label: `Access 0x${hexOf(accessAddress, width)}: hit or miss?`, match: { kind: "choice", value: hit ? "Hit" : "Miss", options: ["Hit", "Miss"] }, display: hit ? "Hit" : "Miss" },
+    { key: "result", label: `Access ${hexOf(accessAddress, width)}H: hit or miss?`, match: { kind: "choice", value: hit ? "Hit" : "Miss", options: ["Hit", "Miss"] }, display: hit ? "Hit" : "Miss" },
     { key: "value", label: "Byte read (hex; - if miss)", match: { kind: "hexOrNone", value }, display: value === null ? "-" : `${hexOf(value, 2)}H` },
     { key: "setUpdated", label: "Set updated on a miss (- if hit)", match: { kind: "intOrNone", value: hit ? null : accessSet }, display: hit ? "-" : String(accessSet) },
     { key: "tagUpdated", label: "Tag loaded on a miss (hex; - if hit)", match: { kind: "hexOrNone", value: hit ? null : accessTag }, display: hit ? "-" : `${hexOf(accessTag)}H` },
@@ -69,7 +69,7 @@ export function createCacheFollowupQuestion(random: RandomSource): CalcQuestion 
   const mapping = ways === 1 ? "direct-mapped" : `${ways}-way set associative`;
   return {
     kind: "cache-followup",
-    prompt: `A ${mapping} cache has ${sets} sets and ${blockBytes}-byte blocks; the memory address is ${addressBits} bits (tag ${tagBits} | set ${setBits} | byte ${byteBits}). The figure shows the current contents of the cache. (1) The CPU reads address 0x${hexOf(accessAddress, width)}: is it a hit or a miss, and what byte is returned? (2) If it is a miss, which set and which tag are updated? (3) List all memory addresses whose data is currently held in Set ${listSet}.`,
+    prompt: `A ${mapping} cache has ${sets} sets and ${blockBytes}-byte blocks; the memory address is ${addressBits} bits (tag ${tagBits} | set ${setBits} | byte ${byteBits}). The figure shows the current contents of the cache. (1) The CPU reads address ${hexOf(accessAddress, width)}H: is it a hit or a miss, and what byte is returned? (2) If it is a miss, which set and which tag are updated? (3) List all memory addresses whose data is currently held in Set ${listSet}.`,
     blocks: [{ type: "table", head, rows }],
     fields,
   };

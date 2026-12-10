@@ -234,7 +234,7 @@ export class RegistersMediator {
     const shown = Math.min(addressCount, this.repository.maxVisibleAddresses);
     const rows = Array.from({ length: shown }, (_, address) => ({
       binary: address.toString(2).padStart(bits, "0"),
-      address: `0x${address.toString(16).toUpperCase()}`,
+      address: `${address.toString(16).toUpperCase()}H`,
       pointsTo: `${bytesPerAddress} byte${bytesPerAddress > 1 ? "s" : ""}`,
     }));
     return { bits, addressCount, addressableBytes: addressCount * bytesPerAddress, rows, remainingAddresses: addressCount - shown };

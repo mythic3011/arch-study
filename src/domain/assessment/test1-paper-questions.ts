@@ -240,13 +240,13 @@ export function createCacheFormatQuestion(random: RandomSource): CalcQuestion {
     { key: "tag", label: "Tag field (bits)", match: { kind: "int", value: tagBits }, display: String(tagBits) },
     { key: "set", label: "Set field (bits)", match: { kind: "int", value: setBits }, display: String(setBits) },
     { key: "byte", label: "Byte field (bits)", match: { kind: "int", value: byteBits }, display: String(byteBits) },
-    { key: "tagValue", label: `Tag of 0x${hexOf(address, width)} (hex)`, match: { kind: "hex", value: parts.tag }, display: `${hexOf(parts.tag)}H` },
-    { key: "setValue", label: `Set of 0x${hexOf(address, width)} (hex)`, match: { kind: "hex", value: parts.set }, display: `${hexOf(parts.set)}H` },
-    { key: "byteValue", label: `Byte of 0x${hexOf(address, width)} (hex)`, match: { kind: "hex", value: parts.byte }, display: `${hexOf(parts.byte)}H` },
+    { key: "tagValue", label: `Tag of ${hexOf(address, width)}H (hex)`, match: { kind: "hex", value: parts.tag }, display: `${hexOf(parts.tag)}H` },
+    { key: "setValue", label: `Set of ${hexOf(address, width)}H (hex)`, match: { kind: "hex", value: parts.set }, display: `${hexOf(parts.set)}H` },
+    { key: "byteValue", label: `Byte of ${hexOf(address, width)}H (hex)`, match: { kind: "hex", value: parts.byte }, display: `${hexOf(parts.byte)}H` },
   ];
   return {
     kind: "cache-format",
-    prompt: `${cacheText}. ${memoryText}. (1) Show the format of the memory address in terms of tag, set and byte fields (give the size of the address and the width of each field; a fully associative cache has a 0-bit set field). (2) Split the address 0x${hexOf(address, width)} into its tag, set and byte values.`,
+    prompt: `${cacheText}. ${memoryText}. (1) Show the format of the memory address in terms of tag, set and byte fields (give the size of the address and the width of each field; a fully associative cache has a 0-bit set field). (2) Split the address ${hexOf(address, width)}H into its tag, set and byte values.`,
     blocks: [],
     fields,
   };
