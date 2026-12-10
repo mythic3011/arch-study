@@ -2,7 +2,7 @@ import { parseHexBytes, type PriorityEncoder } from "@domain/interrupts/ivt";
 
 export const interruptCopy = {
   title: "Interrupt IVT lab",
-  intro: "Decode real-mode IVT entries and priority encoders the way EIE3343 tests ask them.",
+  intro: "Practice decoding real-mode IVT entries and resolving priority encoder outputs.",
   memoryTitle: "IVT memory dump",
   vectorLabel: "Vector",
   decodeTitle: "Decode steps",
