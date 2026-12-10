@@ -162,6 +162,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+patchedDependencies:
+  zod@4.6.5: 19f194ca27d957fff074905857e72874e0a364881c6028ca8fe27094d0245074
+
 importers:
 
   .:
@@ -171,7 +174,7 @@ importers:
         version: 5.4.21(lightningcss@1.32.0)
       zod:
         specifier: ^4.6.5
-        version: 4.6.5
+        version: 4.6.5(patch_hash=19f194ca27d957fff074905857e72874e0a364881c6028ca8fe27094d0245074)
     devDependencies:
       '@eslint/js':
         specifier: ^10.0.1
@@ -2709,4 +2712,4 @@ snapshots:
 
   zimmerframe@1.1.5: {}
 
-  zod@4.6.5: {}
+  zod@4.6.5(patch_hash=19f194ca27d957fff074905857e72874e0a364881c6028ca8fe27094d0245074): {}
