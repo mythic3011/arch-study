@@ -9,8 +9,13 @@
   import { realTimeDrawCopy as copy } from "@lib/registries/assessment";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import { tw } from "@lib/ui/tw";
+  import DataTable from "@lib/ui/DataTable.svelte";
 
   const random = new RandomSource();
   const POLICY_LABEL = { rm: "Rate monotonic (RM)", edf: "Earliest deadline first (EDF)", fp: "Fixed priority" } as const;
@@ -55,34 +60,31 @@
 <div class={tw.card}>
   <div class="mb-2 text-sm font-semibold text-ink">{POLICY_LABEL[question.policy]}</div>
   <AssessmentPrompt prompt={question.prompt} />
-  <div class="{tw.scrollX} mb-3">
-    <table class={tw.tableData}>
-      <thead>
-        <tr>
-          <th class={tw.tableHead}>Task</th>
-          <th class={tw.tableHead}>Period (T)</th>
-          {#if hasShortDeadline}<th class={tw.tableHead}>Deadline (D)</th>{/if}
-          <th class={tw.tableHead}>Execution</th>
-          {#if question.policy === "fp"}<th class={tw.tableHead}>Priority</th>{/if}
+  <DataTable
+    headers={[
+      "Task",
+      "Period (T)",
+      ...(hasShortDeadline ? ["Deadline (D)"] : []),
+      "Execution",
+      ...(question.policy === "fp" ? ["Priority"] : []),
+    ]}
+  >
+    {#snippet rows()}
+      {#each question.tasks as task, i (i)}
+        <tr class={tw.tableRow}>
+          <td class={tw.tableCell}>{question.schedule.rows[i]}</td>
+          <td class={tw.tableCell}>{task.period}</td>
+          {#if hasShortDeadline}<td class={tw.tableCell}>{task.deadline ?? task.period}</td>{/if}
+          <td class={tw.tableCell}>{task.execution}</td>
+          {#if question.policy === "fp"}<td class={tw.tableCell}>{task.priority}</td>{/if}
         </tr>
-      </thead>
-      <tbody>
-        {#each question.tasks as task, i (i)}
-          <tr>
-            <td class={tw.tableCell}>{question.schedule.rows[i]}</td>
-            <td class={tw.tableCell}>{task.period}</td>
-            {#if hasShortDeadline}<td class={tw.tableCell}>{task.deadline ?? task.period}</td>{/if}
-            <td class={tw.tableCell}>{task.execution}</td>
-            {#if question.policy === "fp"}<td class={tw.tableCell}>{task.priority}</td>{/if}
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+      {/each}
+    {/snippet}
+  </DataTable>
 
   <div class="mb-3 flex flex-wrap gap-2">
-    <button type="button" class="{tw.btn} {tool === 'run' ? tw.btnPrimary : ''}" onclick={() => (tool = "run")}>Run</button>
-    <button type="button" class="{tw.btn} {tool === 'erase' ? tw.btnPrimary : ''}" onclick={() => (tool = "erase")}>Erase</button>
+    <Button variant={tool === "run" ? "primary" : "default"} label="Run" onclick={() => (tool = "run")} />
+    <Button variant={tool === "erase" ? "primary" : "default"} label="Erase" onclick={() => (tool = "erase")} />
   </div>
 
   <TimelineBoard
@@ -97,38 +99,29 @@
 
   <div class="mt-4 flex flex-wrap items-center gap-2 text-sm text-ink">
     <span>{copy.allMet}</span>
-    <button type="button" class="{tw.btn} {answer === 'yes' ? tw.btnPrimary : ''}" disabled={submission !== null} onclick={() => (answer = "yes")}>Yes</button>
-    <button type="button" class="{tw.btn} {answer === 'no' ? tw.btnPrimary : ''}" disabled={submission !== null} onclick={() => (answer = "no")}>No</button>
+    <Button variant={answer === "yes" ? "primary" : "default"} label="Yes" disabled={submission !== null} onclick={() => (answer = "yes")} />
+    <Button variant={answer === "no" ? "primary" : "default"} label="No" disabled={submission !== null} onclick={() => (answer = "no")} />
   </div>
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     {#if submission === null}
       <PrimaryButton label={copy.submit} onclick={submit} />
     {/if}
-    <button type="button" class={tw.btn} onclick={generate}>{copy.generate}</button>
-  </div>
+    <Button label={copy.generate} onclick={generate} />
+  </ButtonRow>
 
   {#if submission !== null}
     {@const s = submission}
     <div class={tw.summaryGrid}>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Time taken</div>
-        <div class={tw.metricV}>{s.elapsed}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Boxes</div>
-        <div class={tw.metricV}>{s.drawing.correctCount}/{s.drawing.expectedCount}{s.drawing.extras.length > 0 ? ` (+${s.drawing.extras.length} extra)` : ""}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Deadlines met?</div>
-        <div class={tw.metricV}>{s.metCorrect ? "✓" : "✗"} {question.allDeadlinesMet ? "yes" : "no"}</div>
-      </div>
+      <Metric label="Time taken" value={s.elapsed} />
+      <Metric label="Boxes" value={`${s.drawing.correctCount}/${s.drawing.expectedCount}${s.drawing.extras.length > 0 ? ` (+${s.drawing.extras.length} extra)` : ""}`} />
+      <Metric label="Deadlines met?" value={`${s.metCorrect ? "✓" : "✗"} ${question.allDeadlinesMet ? "yes" : "no"}`} />
     </div>
     {#if question.schedule.misses.length > 0}
       <div class="mt-3 font-mono text-xs text-bad-ink">
         Misses: {question.schedule.misses.map((m) => `${question.schedule.rows[m.task]} at t=${m.deadline}`).join(", ")}
       </div>
     {/if}
-    <div class={tw.hint}>Dashed amber = box you missed; red outline = box that is not in the answer.</div>
+    <PaneHint>Dashed amber = box you missed; red outline = box that is not in the answer.</PaneHint>
   {/if}
 </div>

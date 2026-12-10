@@ -11,6 +11,11 @@
   import { processTimingCopy, threadTimingCopy as copy } from "@lib/registries/assessment";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import DataTable from "@lib/ui/DataTable.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import { tw } from "@lib/ui/tw";
 
@@ -72,32 +77,24 @@
 
 <div class={tw.card}>
   <AssessmentPrompt prompt={question.prompt} />
-  <div class="{tw.scrollX} mb-3">
-    <table class={tw.tableData}>
-      <thead>
-        <tr>
-          <th class={tw.tableHead}>Thread</th>
-          <th class={tw.tableHead}>Arrival</th>
-          <th class={tw.tableHead}>Service</th>
-          <th class={tw.tableHead}>Request</th>
-        </tr>
-      </thead>
-      <tbody>
+  <div class="mb-3">
+    <DataTable headers={["Thread", "Arrival", "Service", "Request"]}>
+      {#snippet rows()}
         {#each question.tasks as task (task.id)}
-          <tr>
+          <tr class={tw.tableRow}>
             <td class={tw.tableCell}>{task.id}</td>
             <td class={tw.tableCell}>{task.arrival}</td>
             <td class={tw.tableCell}>{task.service}</td>
             <td class={tw.tableCell}>{requestText(task)}</td>
           </tr>
         {/each}
-      </tbody>
-    </table>
+      {/snippet}
+    </DataTable>
   </div>
 
   <div class="mb-3 flex flex-wrap gap-2">
     {#each toolKeys as key (key)}
-      <button type="button" class="{tw.btn} {tool === key ? tw.btnPrimary : ''}" onclick={() => (tool = key)}>{processTimingCopy.tools[key]}</button>
+      <Button variant={tool === key ? "primary" : "default"} label={processTimingCopy.tools[key]} onclick={() => (tool = key)} />
     {/each}
   </div>
 
@@ -118,14 +115,8 @@
     <QueueRecordEditor options={rowIds} bind:rows={rows[i]} disabled={submissions !== null} />
     {#if sub !== undefined}
       <div class={tw.summaryGrid}>
-        <div class={tw.metric}>
-          <div class={tw.metricL}>Boxes</div>
-          <div class={tw.metricV}>{sub.drawing.correctCount}/{sub.drawing.expectedCount}{sub.drawing.extras.length > 0 ? ` (+${sub.drawing.extras.length} extra)` : ""}</div>
-        </div>
-        <div class={tw.metric}>
-          <div class={tw.metricL}>Queue records</div>
-          <div class={tw.metricV}>{sub.queue.correctCount}/{sub.queue.expectedCount}</div>
-        </div>
+        <Metric label="Boxes" value={`${sub.drawing.correctCount}/${sub.drawing.expectedCount}${sub.drawing.extras.length > 0 ? ` (+${sub.drawing.extras.length} extra)` : ""}`} />
+        <Metric label="Queue records" value={`${sub.queue.correctCount}/${sub.queue.expectedCount}`} />
       </div>
       <div class="mt-3 flex flex-col gap-1 font-mono text-xs">
         {#each sub.queue.results as result (result.t)}
@@ -144,17 +135,17 @@
     {/if}
   {/each}
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     {#if submissions === null}
       <PrimaryButton label={copy.submit} onclick={submit} />
     {/if}
-    <button type="button" class={tw.btn} onclick={generate}>{copy.generate}</button>
-  </div>
+    <Button label={copy.generate} onclick={generate} />
+  </ButtonRow>
   {#if submissions !== null}
     <div class="{tw.metric} mt-3">
       <div class={tw.metricL}>Time taken</div>
       <div class={tw.metricV}>{elapsed}</div>
     </div>
-    <div class={tw.hint}>Dashed amber = box you missed; red outline = box that is not in the answer.</div>
+    <PaneHint>Dashed amber = box you missed; red outline = box that is not in the answer.</PaneHint>
   {/if}
 </div>

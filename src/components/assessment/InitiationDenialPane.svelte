@@ -10,6 +10,9 @@
   import { initiationDenialCopy as copy } from "@lib/registries/assessment";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import { tw } from "@lib/ui/tw";
 
@@ -63,9 +66,9 @@
   <div class="text-xs text-ink-muted">Total resources: {question.resourceNames.map((n, j) => `${n}=${question.resources[j]}`).join(", ")}</div>
   <div class="mt-2 flex flex-wrap gap-2">
     {#each question.processes as id, i (id)}
-      <button type="button" class="{tw.btn} {admitted.includes(i) ? tw.btnPrimary : ''}" disabled={submission !== null} onclick={() => toggle(i)}>
+      <Button variant={admitted.includes(i) ? "primary" : "default"} disabled={submission !== null} onclick={() => toggle(i)}>
         {id} ({question.claims[i]?.join(", ")})
-      </button>
+      </Button>
     {/each}
   </div>
   <div class="mt-1 text-xs text-ink-dim">{copy.admit}</div>
@@ -87,35 +90,23 @@
     {/each}
   </div>
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     {#if submission === null}
       <PrimaryButton label={copy.submit} onclick={submit} />
     {/if}
-    <button type="button" class={tw.btn} onclick={generate}>{copy.generate}</button>
-  </div>
+    <Button label={copy.generate} onclick={generate} />
+  </ButtonRow>
 
   {#if submission !== null}
     {@const s = submission}
     <div class={tw.summaryGrid}>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Time taken</div>
-        <div class={tw.metricV}>{s.elapsed}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Claim sum</div>
-        <div class={tw.metricV}>{s.grade.totalClaimCorrect ? "✓" : "✗"} ({question.totalClaim.join(", ")})</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Admitted set</div>
-        <div class={tw.metricV}>
-          {s.grade.maximal ? "✓" : s.grade.admissible ? "✗ not maximal" : "✗ exceeds resources"}
-          · valid: {question.maximalSets.map((set) => set.map((i) => question.processes[i]).join("+")).join(" | ")}
-        </div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Left over</div>
-        <div class={tw.metricV}>{s.grade.remainingCorrect ? "✓" : "✗"} ({s.grade.admissible ? s.grade.expectedRemaining.join(", ") : "n/a"})</div>
-      </div>
+      <Metric label="Time taken" value={s.elapsed} />
+      <Metric label="Claim sum" value={`${s.grade.totalClaimCorrect ? "✓" : "✗"} (${question.totalClaim.join(", ")})`} />
+      <Metric
+        label="Admitted set"
+        value={`${s.grade.maximal ? "✓" : s.grade.admissible ? "✗ not maximal" : "✗ exceeds resources"} · valid: ${question.maximalSets.map((set) => set.map((i) => question.processes[i]).join("+")).join(" | ")}`}
+      />
+      <Metric label="Left over" value={`${s.grade.remainingCorrect ? "✓" : "✗"} (${s.grade.admissible ? s.grade.expectedRemaining.join(", ") : "n/a"})`} />
     </div>
   {/if}
 </div>

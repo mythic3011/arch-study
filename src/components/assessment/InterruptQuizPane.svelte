@@ -11,8 +11,11 @@
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
-  import Field from "@lib/ui/Field.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import type { McGrade } from "@lib/ui/mc";
 
   const copy = interruptQuizCopy;
@@ -37,28 +40,26 @@
 
 <AssessmentIntro title={copy.title} intro={copy.intro} />
 
-<div class={tw.grid2}>
+<Grid>
   <div class={tw.card}>
     <AssessmentPrompt prompt={question.prompt} />
-    <Field id="irq-answer" label={copy.answerLabel}>
-      <input
-        id="irq-answer"
-        class="font-mono"
-        bind:value={answer}
-        oninput={() => {
-          if (grade !== "idle") grade = "idle";
-        }}
-      />
-    </Field>
-    <div class={tw.btnRow}>
+    <TextField
+      id="irq-answer"
+      label={copy.answerLabel}
+      mono
+      bind:value={answer}
+      oninput={() => {
+        if (grade !== "idle") grade = "idle";
+      }}
+    />
+    <ButtonRow>
       <PrimaryButton label={copy.generate} onclick={generate} />
-      <button
-        type="button"
-        class={tw.btn}
+      <Button
+        label={copy.check}
         onclick={check}
         disabled={!answer.trim() || grade !== "idle"}
-      >{copy.check}</button>
-    </div>
+      />
+    </ButtonRow>
     {#if grade !== "idle"}
       <AssessmentGradeBanner
         class="mt-3"
@@ -69,4 +70,4 @@
   </div>
 
   <VisualizationPane {grade} steps={question.steps} />
-</div>
+</Grid>

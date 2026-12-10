@@ -11,6 +11,11 @@
   import { processTimingCopy as copy } from "@lib/registries/assessment";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import DataTable from "@lib/ui/DataTable.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import { tw } from "@lib/ui/tw";
 
@@ -66,20 +71,11 @@
 
 <div class={tw.card}>
   <AssessmentPrompt prompt={question.prompt} />
-  <div class="{tw.scrollX} mb-3">
-    <table class={tw.tableData}>
-      <thead>
-        <tr>
-          <th class={tw.tableHead}>Process</th>
-          <th class={tw.tableHead}>Arrival</th>
-          <th class={tw.tableHead}>Service</th>
-          <th class={tw.tableHead}>Priority</th>
-          <th class={tw.tableHead}>System call</th>
-        </tr>
-      </thead>
-      <tbody>
+  <div class="mb-3">
+    <DataTable headers={["Process", "Arrival", "Service", "Priority", "System call"]}>
+      {#snippet rows()}
         {#each question.tasks as task (task.id)}
-          <tr>
+          <tr class={tw.tableRow}>
             <td class={tw.tableCell}>{task.id}</td>
             <td class={tw.tableCell}>{task.arrival}</td>
             <td class={tw.tableCell}>{task.service}</td>
@@ -87,14 +83,14 @@
             <td class={tw.tableCell}>{task.request === undefined ? "-" : `after ${task.request.atUnit} unit(s)`}</td>
           </tr>
         {/each}
-      </tbody>
-    </table>
+      {/snippet}
+    </DataTable>
   </div>
 
   <div class="mb-2 text-xs text-ink-dim">{copy.drawHeading}</div>
   <div class="mb-3 flex flex-wrap gap-2">
     {#each toolKeys as key (key)}
-      <button type="button" class="{tw.btn} {tool === key ? tw.btnPrimary : ''}" onclick={() => (tool = key)}>{copy.tools[key]}</button>
+      <Button variant={tool === key ? "primary" : "default"} label={copy.tools[key]} onclick={() => (tool = key)} />
     {/each}
   </div>
 
@@ -111,32 +107,23 @@
   <div class="mt-4 mb-2 text-xs text-ink-dim">{copy.queueHeading}</div>
   <QueueRecordEditor options={rowIds} bind:rows disabled={submission !== null} />
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     {#if submission === null}
       <PrimaryButton label={copy.submit} onclick={submit} />
     {/if}
-    <button type="button" class={tw.btn} onclick={generate}>{copy.generate}</button>
-  </div>
+    <Button label={copy.generate} onclick={generate} />
+  </ButtonRow>
 
   {#if submission !== null}
     {@const s = submission}
     <div class={tw.summaryGrid}>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Time taken</div>
-        <div class={tw.metricV}>{s.elapsed}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Boxes</div>
-        <div class={tw.metricV}>{s.drawing.correctCount}/{s.drawing.expectedCount}{s.drawing.extras.length > 0 ? ` (+${s.drawing.extras.length} extra)` : ""}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Queue records</div>
-        <div class={tw.metricV}>{s.queue.correctCount}/{s.queue.expectedCount}</div>
-      </div>
+      <Metric label="Time taken" value={s.elapsed} />
+      <Metric label="Boxes" value={`${s.drawing.correctCount}/${s.drawing.expectedCount}${s.drawing.extras.length > 0 ? ` (+${s.drawing.extras.length} extra)` : ""}`} />
+      <Metric label="Queue records" value={`${s.queue.correctCount}/${s.queue.expectedCount}`} />
     </div>
-    <div class={tw.hint}>
+    <PaneHint>
       Dashed amber = box you missed; red outline = box that is not in the answer.
-    </div>
+    </PaneHint>
     <div class="mt-3 flex flex-col gap-1 font-mono text-xs text-ink-muted">
       {#each s.queue.results as result (result.t)}
         <div class={result.status === "correct" ? "text-ok-ink" : "text-bad-ink"}>

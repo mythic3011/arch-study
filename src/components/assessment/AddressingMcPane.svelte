@@ -10,11 +10,17 @@
     addressingQuestionDefinitions,
     assessmentUi,
   } from "@lib/registries/assessment";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Callout from "@lib/ui/Callout.svelte";
   import Card from "@lib/ui/Card.svelte";
   import ErrorText from "@lib/ui/ErrorText.svelte";
-  import Field from "@lib/ui/Field.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
-  import SelectField from "@lib/ui/SelectField.svelte";
+  import McChoiceList from "@lib/ui/McChoiceList.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import RegisterLayer from "@lib/ui/RegisterLayer.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import { hexString, parseWith } from "@lib/validation";
@@ -36,12 +42,23 @@
   let ds = $state(ui.defaults.ds);
   let result = $state<AddressingResult | null>(null);
   let error = $state("");
+  let editing = $state(false);
+  let showFamily = $state(false);
+
+  const modeChoices = addressingModeChoices.filter((item) => item.value !== "").map((item) => ({ id: String(item.value), label: item.label }));
+  const selectedLabel = $derived(modeChoices.find((item) => item.id === selectedMode)?.label ?? "");
+  const correctLabel = $derived(modeChoices.find((item) => item.id === question?.mode)?.label ?? "");
+  const grade = $derived<"idle" | "ok" | "bad">(result === null ? "idle" : result.grade.tone);
 
   function generate(): void {
     question = factory.create();
     selectedMode = "";
     result = null;
     error = "";
+  }
+
+  function pick(label: string): void {
+    selectedMode = (modeChoices.find((item) => item.label === label)?.id ?? "") as AddressingMode | "";
   }
 
   function run(): void {
@@ -62,37 +79,75 @@
 </script>
 
 <Card title={ui.title} class="mb-4">
-  <div class={tw.hint}>{ui.intro}</div>
+  <PaneHint>{ui.intro}</PaneHint>
 </Card>
 
-<div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{ui.questionTitle}</div>
-    <div class={tw.promptWrap}>{question?.instruction ?? ui.emptyInstruction}</div>
-    <SelectField
-      id="assessment-addressing-choice"
-      label={ui.choiceLabel}
-      bind:value={selectedMode}
-      options={addressingModeChoices}
-    />
-    <div class={tw.btnRow}>
-      <PrimaryButton label={ui.generate} onclick={generate} />
-      <button type="button" class={tw.btn} onclick={run}>{ui.run}</button>
-    </div>
-    <div class={tw.sep}></div>
-    <div class={tw.cardTitle}>{ui.cpuTitle}</div>
-    <div class={tw.row2}>
-      <Field id="assessment-rax" label={ui.fields.rax}><input id="assessment-rax" bind:value={rax} /></Field>
-      <Field id="assessment-bx" label={ui.fields.bx}><input id="assessment-bx" bind:value={bx} /></Field>
-      <Field id="assessment-di" label={ui.fields.di}><input id="assessment-di" bind:value={di} /></Field>
-      <Field id="assessment-ds" label={ui.fields.ds} error={error}>
-        <input id="assessment-ds" bind:value={ds} />
-      </Field>
-    </div>
-  </div>
+<Card title={ui.questionTitle} class="mb-4">
+  <div class="mb-1 text-[13px] text-ink-muted">{ui.stepInstruction}</div>
+  <Callout variant="prompt">{question?.instruction ?? ui.emptyInstruction}</Callout>
 
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{ui.familyTitle}</div>
+  <div class="mb-1 mt-4 flex items-center justify-between gap-2">
+    <div class="text-[13px] font-semibold text-ink">{ui.givenTitle}</div>
+    <button type="button" class="min-h-9 cursor-pointer text-[13px] text-accent hover:underline" aria-expanded={editing} onclick={() => (editing = !editing)}>
+      {editing ? ui.doneEditing : ui.editGiven}
+    </button>
+  </div>
+  {#if editing}
+    <div class={tw.row2}>
+      <TextField id="assessment-rax" label={ui.fields.rax} bind:value={rax} />
+      <TextField id="assessment-bx" label={ui.fields.bx} bind:value={bx} />
+      <TextField id="assessment-di" label={ui.fields.di} bind:value={di} />
+      <TextField id="assessment-ds" label={ui.fields.ds} bind:value={ds} error={error} />
+    </div>
+  {:else}
+    <div class="grid grid-cols-2 gap-2 study:grid-cols-4">
+      <Metric label={ui.fields.rax} value={rax} />
+      <Metric label={ui.fields.bx} value={bx} />
+      <Metric label={ui.fields.di} value={di} />
+      <Metric label={ui.fields.ds} value={ds} />
+    </div>
+    <ErrorText {error} />
+  {/if}
+
+  <div class="mb-2 mt-5 text-[13px] font-semibold text-ink">{ui.choiceLabel}</div>
+  <McChoiceList
+    choices={modeChoices}
+    selected={selectedLabel}
+    {grade}
+    isCorrect={(label) => label === correctLabel}
+    onSelect={pick}
+    ariaLabel={ui.choiceLabel}
+  />
+  <ButtonRow>
+    <PrimaryButton label={ui.run} onclick={run} />
+    <Button label={ui.generate} onclick={generate} />
+  </ButtonRow>
+</Card>
+
+{#if result}
+  <div class="{tw.mcBanner} {result.grade.tone === 'ok' ? tw.mcOk : tw.mcBad} mb-4">{result.grade.message}</div>
+  <Grid>
+    <VisualizationPane title={ui.executionTitle} steps={result.steps} open={true} />
+    <Card title={ui.registerTitle}>
+      <Callout variant="prompt">{ui.raxTransition(result.beforeRax, result.afterRax)}</Callout>
+      <div class={tw.widthMap}>
+        {#each result.registerParts as part (part.name)}
+          <div class={tw.widthCell}>
+            <div class="text-xs text-ink-muted">{ui.partName(part.name, part.width)}</div>
+            <div class="font-mono text-xs font-bold">{ui.valueTransition(part.before, part.after)}</div>
+          </div>
+        {/each}
+      </div>
+      <PaneHint>{ui.gradeHint}</PaneHint>
+    </Card>
+  </Grid>
+{/if}
+
+<Card title={ui.familyTitle} class="mt-4">
+  <button type="button" class="min-h-9 cursor-pointer text-[13px] text-accent hover:underline" aria-expanded={showFamily} onclick={() => (showFamily = !showFamily)}>
+    {showFamily ? ui.hideFamily : ui.showFamily}
+  </button>
+  {#if showFamily}
     <div class={tw.regFamily}>
       {#each family.slice(0, 3) as register (register.name)}
         {#if register.transition}<div class={tw.regDown}>{register.transition}</div>{/if}
@@ -104,43 +159,6 @@
         {/each}
       </div>
     </div>
-    <div class={tw.hint}>{ui.familyHint}</div>
-  </div>
-</div>
-
-<div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{ui.mcTitle}</div>
-    {#if result}
-      <div
-        class="{tw.mcBanner} {result.grade.tone === 'ok' ? tw.mcOk : tw.mcBad}"
-      >{result.grade.message}</div>
-      <div class={tw.hint}>{ui.gradeHint}</div>
-    {/if}
-  </div>
-  <VisualizationPane
-    title={ui.executionTitle}
-    steps={result?.steps ?? []}
-    open={result !== null}
-    idleHint="Run to visualize the addressing steps."
-  />
-</div>
-
-<div class={tw.card}>
-  <div class={tw.cardTitle}>{ui.registerTitle}</div>
-  {#if result}
-    <div class={tw.promptWrap}>{ui.raxTransition(result.beforeRax, result.afterRax)}</div>
-    <div class={tw.widthMap}>
-      {#each result.registerParts as part (part.name)}
-        <div class={tw.widthCell}>
-          <div class="text-[10px] text-ink-dim">
-            {ui.partName(part.name, part.width)}
-          </div>
-          <div class="font-mono text-xs font-bold">
-            {ui.valueTransition(part.before, part.after)}
-          </div>
-        </div>
-      {/each}
-    </div>
+    <Callout>{ui.familyHint}</Callout>
   {/if}
-</div>
+</Card>

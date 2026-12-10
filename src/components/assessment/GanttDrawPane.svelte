@@ -14,8 +14,13 @@
   import { ganttDrawCopy as copy } from "@lib/registries/assessment";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Callout from "@lib/ui/Callout.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import { tw } from "@lib/ui/tw";
+  import DataTable from "@lib/ui/DataTable.svelte";
 
   const random = new RandomSource();
 
@@ -63,30 +68,21 @@
 
 <div class={tw.card}>
   <AssessmentPrompt prompt={question.prompt} />
-  <div class="{tw.scrollX} mb-3">
-    <table class={tw.tableData}>
-      <thead>
-        <tr>
-          <th class={tw.tableHead}>Process</th>
-          <th class={tw.tableHead}>Arrival</th>
-          <th class={tw.tableHead}>Service</th>
+  <DataTable headers={["Process", "Arrival", "Service"]}>
+    {#snippet rows()}
+      {#each question.processes as p (p.id)}
+        <tr class={tw.tableRow}>
+          <td class={tw.tableCell}>{p.id}</td>
+          <td class={tw.tableCell}>{p.arrival}</td>
+          <td class={tw.tableCell}>{p.service}</td>
         </tr>
-      </thead>
-      <tbody>
-        {#each question.processes as p (p.id)}
-          <tr>
-            <td class={tw.tableCell}>{p.id}</td>
-            <td class={tw.tableCell}>{p.arrival}</td>
-            <td class={tw.tableCell}>{p.service}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+      {/each}
+    {/snippet}
+  </DataTable>
 
   <div class="mb-3 flex flex-wrap gap-2">
-    <button type="button" class="{tw.btn} {tool === 'run' ? tw.btnPrimary : ''}" onclick={() => (tool = "run")}>Run</button>
-    <button type="button" class="{tw.btn} {tool === 'erase' ? tw.btnPrimary : ''}" onclick={() => (tool = "erase")}>Erase</button>
+    <Button variant={tool === "run" ? "primary" : "default"} label="Run" onclick={() => (tool = "run")} />
+    <Button variant={tool === "erase" ? "primary" : "default"} label="Erase" onclick={() => (tool = "erase")} />
   </div>
 
   <TimelineBoard
@@ -110,32 +106,23 @@
     </label>
   </div>
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     {#if submission === null}
       <PrimaryButton label={copy.submit} onclick={submit} />
     {/if}
-    <button type="button" class={tw.btn} onclick={generate}>{copy.generate}</button>
-  </div>
+    <Button label={copy.generate} onclick={generate} />
+  </ButtonRow>
 
   {#if submission !== null}
     {@const s = submission}
     <div class={tw.summaryGrid}>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Time taken</div>
-        <div class={tw.metricV}>{s.elapsed}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Boxes</div>
-        <div class={tw.metricV}>{s.drawing.correctCount}/{s.drawing.expectedCount}{s.drawing.extras.length > 0 ? ` (+${s.drawing.extras.length} extra)` : ""}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Averages</div>
-        <div class={tw.metricV}>{Number(s.averages.turnaroundCorrect) + Number(s.averages.waitingCorrect)}/2</div>
-      </div>
+      <Metric label="Time taken" value={s.elapsed} />
+      <Metric label="Boxes" value={`${s.drawing.correctCount}/${s.drawing.expectedCount}${s.drawing.extras.length > 0 ? ` (+${s.drawing.extras.length} extra)` : ""}`} />
+      <Metric label="Averages" value={`${Number(s.averages.turnaroundCorrect) + Number(s.averages.waitingCorrect)}/2`} />
     </div>
     <div class="mt-3 font-mono text-xs text-ink-muted">
       Answer: turnaround {question.schedule.averageTurnaround.toFixed(2)}, waiting {question.schedule.averageWaiting.toFixed(2)}
     </div>
-    <div class={tw.hint}>Dashed amber = box you missed; red outline = box that is not in the answer.</div>
+    <Callout>Dashed amber = box you missed; red outline = box that is not in the answer.</Callout>
   {/if}
 </div>

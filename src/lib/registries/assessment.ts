@@ -1,3 +1,5 @@
+import { createArrayAddressingQuestion } from "@domain/assessment/array-addressing-question";
+import { TEST1_KINDS } from "@domain/assessment/test1-questions";
 import { ADDRESSING_MODES, type AddressingModeId } from "@domain/shared/addressing-modes";
 import { segmentBase } from "@domain/shared/real-mode";
 import {
@@ -272,8 +274,11 @@ export const assessmentUi = {
   addressing: {
     title: "Random Addressing Mode MC",
     intro: "Question code is randomly generated from an instruction library. You choose the addressing mode first. The CPU simulator then executes the actual instruction anyway, so a wrong MC answer does not stop execution. Operand-width errors are shown separately.",
-    questionTitle: "Random question", emptyInstruction: "Press Generate Question", choiceLabel: "Your addressing mode",
-    generate: "Generate Question", run: "Run + Check", cpuTitle: "CPU state",
+    questionTitle: "Random question", emptyInstruction: "Press New question", choiceLabel: "Which addressing mode is the source operand?",
+    generate: "New question", run: "Check answer", cpuTitle: "CPU state",
+    stepInstruction: "Look at the source operand of this instruction.",
+    givenTitle: "Given state (before the instruction runs)", editGiven: "Edit values", doneEditing: "Done",
+    showFamily: "Show register family reference", hideFamily: "Hide reference",
     fields: { rax: "RAX", bx: "BX", di: "DI", ds: "DS" },
     defaults: { ...demoCpuDefaults },
     familyTitle: "Register family — big → small",
@@ -436,4 +441,58 @@ export const initiationDenialCopy = {
   generate: "New question",
   submit: "Submit",
   admit: "Admitted processes (click to add or remove)",
+} as const;
+
+/** Question-type groups for the Test 1 picker, keyed by TEST1_KINDS id (UI grouping only). */
+/** Test 1 question types: the domain list plus the array addressing pattern. */
+export const test1Kinds = [
+  ...TEST1_KINDS,
+  { id: "array-addressing", label: "Addressing: array (ARR[SI], ARR[BX+SI])", create: createArrayAddressingQuestion },
+] as const;
+
+export const test1KindGroups: Readonly<Record<string, string>> = {
+  addressing: "Memory and addressing",
+  "array-addressing": "Memory and addressing",
+  segmentation: "Memory and addressing",
+  "segment-range": "Memory and addressing",
+  descriptor: "Memory and addressing",
+  paging: "Memory and addressing",
+  cache: "Cache",
+  eat: "Cache",
+  "cache-followup": "Cache",
+  "cache-format": "Cache",
+  "cache-slots": "Cache",
+  "cache-loop": "Cache",
+  pipeline: "Pipeline and assembly",
+  "pipeline-speedup": "Pipeline and assembly",
+  "asm-independent": "Pipeline and assembly",
+  "asm-dependent": "Pipeline and assembly",
+  "interrupt-variants": "Interrupts",
+  "interrupt-encoder": "Interrupts",
+  "banker-variants": "Scheduling and deadlock",
+  "realtime-judgement": "Scheduling and deadlock",
+};
+
+export const test2CalcCopy = {
+  title: "Test 2 calculations",
+  intro:
+    "Every question is generated: CPU scheduling (FCFS, SPN, HRRN, round robin) finish times and averages, Banker's algorithm (available, all safe sequences, resource requests) and real-time schedulability (utilisation, RM bound, EDF / RM / fixed priority verdicts). Averages accept 2 decimal places. Your answering time is shown only after you submit.",
+  generate: "New question",
+  submit: "Submit",
+} as const;
+
+export const examCopy = {
+  title: "Exam mode",
+  intro:
+    "A mixed paper drawn from the Test 1 and Test 2 question types. Answer every question before the clock runs out, then submit once: nothing is marked until the end, and the paper is submitted automatically when time is up.",
+  start: "Start exam",
+  submit: "Submit paper",
+  again: "New paper",
+  scopes: [
+    { id: "both", label: "Test 1 + Test 2" },
+    { id: "test1", label: "Test 1 only" },
+    { id: "test2", label: "Test 2 only" },
+  ],
+  counts: [4, 6, 8, 10],
+  minutesPerQuestion: 4,
 } as const;

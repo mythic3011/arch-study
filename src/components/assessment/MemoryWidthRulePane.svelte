@@ -4,10 +4,13 @@
   import { MemoryWidthAssessmentService } from "@domain/assessment/memory-width";
   import type { MemoryRegister, MemoryWidthAnswer } from "@domain/assessment/types";
   import { assessmentUi, memoryWidthCopy, memoryWidthStrategies } from "@lib/registries/assessment";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Callout from "@lib/ui/Callout.svelte";
   import Card from "@lib/ui/Card.svelte";
-  import Field from "@lib/ui/Field.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import SelectField from "@lib/ui/SelectField.svelte";
+  import TextField from "@lib/ui/TextField.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import StepList from "@lib/ui/visualization/StepList.svelte";
   import { hexByteList, hexString, parseWith } from "@lib/validation";
@@ -50,13 +53,12 @@
 </script>
 
 <Card title={ui.title} class="mb-4">
-  <div class={tw.hint}>{ui.intro}</div>
+  <Callout>{ui.intro}</Callout>
 </Card>
 
-<div class={tw.grid2}>
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{ui.exampleTitle}</div>
-    <div class={tw.promptWrap}>{ui.exampleInstruction}</div>
+<Grid>
+  <Card title={ui.exampleTitle}>
+    <Callout variant="prompt">{ui.exampleInstruction}</Callout>
     <div class={tw.memoryLane}>
       {#each ui.exampleMemory as cell, index (cell.address)}
         {#if index > 0}<div class={tw.memArrow}>{ui.memoryArrow}</div>{/if}
@@ -69,22 +71,20 @@
     </div>
     <div class={tw.sep}></div>
     <StepList steps={ui.exampleSteps} />
-  </div>
+  </Card>
 
-  <div class={tw.card}>
-    <div class={tw.cardTitle}>{ui.comparisonTitle}</div>
+  <Card title={ui.comparisonTitle}>
     {#each ui.comparisons as comparison (comparison.instruction)}
-      <div class={tw.promptWrap}>{comparison.instruction}</div>
-      <div class={tw.hint}>{comparison.hint}</div>
+      <Callout variant="prompt">{comparison.instruction}</Callout>
+      <Callout>{comparison.hint}</Callout>
       <div class={tw.sep}></div>
     {/each}
-    <div class={tw.promptWrap}>{ui.alInstruction}</div>
+    <Callout variant="prompt">{ui.alInstruction}</Callout>
     <StepList steps={ui.alSteps} />
-  </div>
-</div>
+  </Card>
+</Grid>
 
-<div class={tw.card}>
-  <div class={tw.cardTitle}>{ui.ruleTitle}</div>
+<Card title={ui.ruleTitle}>
   <div class={tw.widthRuleGrid}>
     {#each ui.rules as rule (rule.register)}
       <div class={tw.widthRuleCard}>
@@ -95,11 +95,10 @@
       </div>
     {/each}
   </div>
-  <div class={tw.hint}>{ui.ruleHint}</div>
-</div>
+  <Callout>{ui.ruleHint}</Callout>
+</Card>
 
-<div class={tw.card}>
-  <div class={tw.cardTitle}>{ui.testerTitle}</div>
+<Card title={ui.testerTitle}>
   <div class={tw.row3}>
     <SelectField
       id="assessment-memory-register"
@@ -107,18 +106,14 @@
       bind:value={register}
       options={registerOptions}
     />
-    <Field id="assessment-memory-address" label={ui.addressLabel}>
-      <input id="assessment-memory-address" bind:value={address} />
-    </Field>
-    <Field id="assessment-memory-bytes" label={ui.bytesLabel} {error}>
-      <input id="assessment-memory-bytes" bind:value={bytes} />
-    </Field>
+    <TextField id="assessment-memory-address" label={ui.addressLabel} bind:value={address} />
+    <TextField id="assessment-memory-bytes" label={ui.bytesLabel} bind:value={bytes} {error} />
   </div>
-  <div class={tw.btnRow}><PrimaryButton label={ui.run} onclick={run} /></div>
+  <ButtonRow><PrimaryButton label={ui.run} onclick={run} /></ButtonRow>
   <VisualizationPane
     title="Visualization"
     steps={result?.steps ?? []}
     open={result !== null}
     idleHint="Run to visualize the memory-width read."
   />
-</div>
+</Card>

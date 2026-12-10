@@ -5,8 +5,12 @@
   import { bankerDrawCopy as copy } from "@lib/registries/assessment";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import { tw } from "@lib/ui/tw";
+  import DataTable from "@lib/ui/DataTable.svelte";
 
   const random = new RandomSource();
   const INPUT = "w-12 rounded border border-line bg-raised px-1 py-0.5 text-center font-mono text-xs text-ink";
@@ -65,32 +69,29 @@
 <div class={tw.card}>
   <AssessmentPrompt prompt={question.prompt} />
 
-  <div class="overflow-x-auto">
-    <table class={tw.tableData}>
-      <thead>
-        <tr>
-          <th class={tw.tableHead}></th>
-          {#each question.resourceNames as name (name)}<th class={tw.tableHead}>Claim {name}</th>{/each}
-          {#each question.resourceNames as name (name)}<th class={tw.tableHead}>Alloc {name}</th>{/each}
-          {#each question.resourceNames as name (name)}<th class={tw.tableHead}>Need {name}</th>{/each}
+  <DataTable
+    headers={[
+      "",
+      ...question.resourceNames.map((name) => `Claim ${name}`),
+      ...question.resourceNames.map((name) => `Alloc ${name}`),
+      ...question.resourceNames.map((name) => `Need ${name}`),
+    ]}
+  >
+    {#snippet rows()}
+      {#each question.processes as id, i (id)}
+        <tr class={tw.tableRow}>
+          <td class={tw.tableCell}>{id}</td>
+          {#each question.claims[i] ?? [] as value, j (j)}<td class={tw.tableCell}>{value}</td>{/each}
+          {#each question.allocations[i] ?? [] as value, j (j)}<td class={tw.tableCell}>{value}</td>{/each}
+          {#each question.resources as _, j (j)}
+            <td class={tw.tableCell}>
+              <input type="number" min="0" class="{INPUT} {cellClass(i, j)}" disabled={submission !== null} bind:value={need[i]![j]} aria-label="Need {id} {question.resourceNames[j]}" />
+            </td>
+          {/each}
         </tr>
-      </thead>
-      <tbody>
-        {#each question.processes as id, i (id)}
-          <tr>
-            <td class={tw.tableCell}>{id}</td>
-            {#each question.claims[i] ?? [] as value, j (j)}<td class={tw.tableCell}>{value}</td>{/each}
-            {#each question.allocations[i] ?? [] as value, j (j)}<td class={tw.tableCell}>{value}</td>{/each}
-            {#each question.resources as _, j (j)}
-              <td class={tw.tableCell}>
-                <input type="number" min="0" class="{INPUT} {cellClass(i, j)}" disabled={submission !== null} bind:value={need[i]![j]} aria-label="Need {id} {question.resourceNames[j]}" />
-              </td>
-            {/each}
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+      {/each}
+    {/snippet}
+  </DataTable>
 
   <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
     <span>Total: {question.resourceNames.map((n, j) => `${n}=${question.resources[j]}`).join(", ")}</span>
@@ -105,9 +106,9 @@
   <div class="mt-4 mb-2 text-xs text-ink-dim">{copy.sequence}</div>
   <div class="flex flex-wrap gap-2">
     {#each question.processes as id, i (id)}
-      <button type="button" class="{tw.btn} {sequence.includes(i) ? tw.btnPrimary : ''}" disabled={submission !== null || declaredUnsafe} onclick={() => toggle(i)}>
+      <Button variant={sequence.includes(i) ? "primary" : "default"} disabled={submission !== null || declaredUnsafe} onclick={() => toggle(i)}>
         {sequence.includes(i) ? `${sequence.indexOf(i) + 1}. ` : ""}{id}
-      </button>
+      </Button>
     {/each}
   </div>
   <label class="mt-2 flex items-center gap-2 text-xs text-ink-muted">
@@ -115,35 +116,23 @@
     {copy.unsafe}
   </label>
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     {#if submission === null}
       <PrimaryButton label={copy.submit} onclick={submit} />
     {/if}
-    <button type="button" class={tw.btn} onclick={generate}>{copy.generate}</button>
-  </div>
+    <Button label={copy.generate} onclick={generate} />
+  </ButtonRow>
 
   {#if submission !== null}
     {@const s = submission}
     <div class={tw.summaryGrid}>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Time taken</div>
-        <div class={tw.metricV}>{s.elapsed}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Available</div>
-        <div class={tw.metricV}>{s.grade.availableCorrect ? "✓" : "✗"} ({question.available.join(", ")})</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Need matrix</div>
-        <div class={tw.metricV}>{s.grade.needCorrect ? "✓" : "✗"}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Safety</div>
-        <div class={tw.metricV}>
-          {s.grade.safetyCorrect ? "✓" : "✗"}
-          {question.safeSequences.length === 0 ? "unsafe" : question.safeSequences.slice(0, 3).map((seq) => seq.map((i) => question.processes[i]).join("→")).join(" | ")}
-        </div>
-      </div>
+      <Metric label="Time taken" value={s.elapsed} />
+      <Metric label="Available" value={`${s.grade.availableCorrect ? "✓" : "✗"} (${question.available.join(", ")})`} />
+      <Metric label="Need matrix" value={s.grade.needCorrect ? "✓" : "✗"} />
+      <Metric
+        label="Safety"
+        value={`${s.grade.safetyCorrect ? "✓" : "✗"} ${question.safeSequences.length === 0 ? "unsafe" : question.safeSequences.slice(0, 3).map((seq) => seq.map((i) => question.processes[i]).join("→")).join(" | ")}`}
+      />
     </div>
   {/if}
 </div>

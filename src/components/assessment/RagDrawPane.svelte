@@ -5,7 +5,12 @@
   import GraphEdgeBoard from "@components/drawing/GraphEdgeBoard.svelte";
   import { ragDrawCopy as copy } from "@lib/registries/assessment";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
+  import RagStatements from "@lib/ui/RagStatements.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
+  import PaneHint from "@lib/ui/PaneHint.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import { tw } from "@lib/ui/tw";
 
@@ -51,11 +56,7 @@
 
 <div class={tw.card}>
   <AssessmentPrompt prompt={question.prompt} />
-  <ul class="mb-3 list-disc pl-5 font-mono text-xs text-ink-muted">
-    {#each question.statements as line (line)}
-      <li>{line}</li>
-    {/each}
-  </ul>
+  <RagStatements statements={question.statements} />
 
   <GraphEdgeBoard
     processes={question.processes}
@@ -69,33 +70,24 @@
   <div class="mt-4 mb-2 text-xs text-ink-dim">{copy.deadlocked}</div>
   <div class="flex flex-wrap gap-2">
     {#each question.processes as id (id)}
-      <button type="button" class="{tw.btn} {picked.includes(id) ? tw.btnPrimary : ''}" disabled={submission !== null} onclick={() => toggle(id)}>{id}</button>
+      <Button variant={picked.includes(id) ? "primary" : "default"} label={id} disabled={submission !== null} onclick={() => toggle(id)} />
     {/each}
   </div>
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     {#if submission === null}
       <PrimaryButton label={copy.submit} onclick={submit} />
     {/if}
-    <button type="button" class={tw.btn} onclick={generate}>{copy.generate}</button>
-  </div>
+    <Button label={copy.generate} onclick={generate} />
+  </ButtonRow>
 
   {#if submission !== null}
     {@const s = submission}
     <div class={tw.summaryGrid}>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Time taken</div>
-        <div class={tw.metricV}>{s.elapsed}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Edges</div>
-        <div class={tw.metricV}>{s.graph.correctCount}/{s.graph.expectedCount}{s.graph.extras.length > 0 ? ` (+${s.graph.extras.length} extra)` : ""}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Deadlock</div>
-        <div class={tw.metricV}>{s.deadlockCorrect ? "✓" : "✗"} {question.deadlocked.length === 0 ? "none" : question.deadlocked.join(", ")}</div>
-      </div>
+      <Metric label="Time taken" value={s.elapsed} />
+      <Metric label="Edges" value={`${s.graph.correctCount}/${s.graph.expectedCount}${s.graph.extras.length > 0 ? ` (+${s.graph.extras.length} extra)` : ""}`} />
+      <Metric label="Deadlock" value={`${s.deadlockCorrect ? "✓" : "✗"} ${question.deadlocked.length === 0 ? "none" : question.deadlocked.join(", ")}`} />
     </div>
-    <div class={tw.hint}>Dashed amber = edge you missed; red = edge that is not in the scenario (or points the wrong way).</div>
+    <PaneHint>Dashed amber = edge you missed; red = edge that is not in the scenario (or points the wrong way).</PaneHint>
   {/if}
 </div>

@@ -13,6 +13,11 @@
   import { interruptCopy as copy } from "@lib/registries/assessment";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import DataTable from "@lib/ui/DataTable.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Callout from "@lib/ui/Callout.svelte";
+  import Metric from "@lib/ui/Metric.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import { tw } from "@lib/ui/tw";
 
@@ -69,27 +74,20 @@
     Address 0000: {question.memory.map(hex).join(" ")} …
   </div>
 
-  <div class="overflow-x-auto">
-    <table class={tw.tableData}>
-      <thead>
-        <tr>
-          {#each ["D3", "D2", "D1", "D0", "A0", "A1", "V"] as h (h)}<th class={tw.tableHead}>{h}</th>{/each}
+  <DataTable headers={["D3", "D2", "D1", "D0", "A0", "A1", "V"]}>
+    {#snippet rows()}
+      {#each ENCODER_TABLE as row, r (r)}
+        <tr class={tw.tableRow}>
+          <td class={tw.tableCell}>X</td>
+          {#each row.input as v, c (c)}<td class={tw.tableCell}>{cell(v)}</td>{/each}
+          <td class={tw.tableCell}>{row.valid ? row.a0 : "X"}</td>
+          <td class={tw.tableCell}>{row.valid ? row.a1 : "X"}</td>
+          <td class={tw.tableCell}>{row.valid ? 1 : 0}</td>
         </tr>
-      </thead>
-      <tbody>
-        {#each ENCODER_TABLE as row, r (r)}
-          <tr>
-            <td class={tw.tableCell}>X</td>
-            {#each row.input as v, c (c)}<td class={tw.tableCell}>{cell(v)}</td>{/each}
-            <td class={tw.tableCell}>{row.valid ? row.a0 : "X"}</td>
-            <td class={tw.tableCell}>{row.valid ? row.a1 : "X"}</td>
-            <td class={tw.tableCell}>{row.valid ? 1 : 0}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
-  <div class={tw.hint}>{copy.assumptions}</div>
+      {/each}
+    {/snippet}
+  </DataTable>
+  <Callout>{copy.assumptions}</Callout>
 
   <div class="mt-4 grid gap-2 sm:grid-cols-2">
     {#each FIELDS as f (f.key)}
@@ -105,28 +103,19 @@
     {/each}
   </div>
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     {#if submission === null}
       <PrimaryButton label={copy.submit} onclick={submit} />
     {/if}
-    <button type="button" class={tw.btn} onclick={generate}>{copy.generate}</button>
-  </div>
+    <Button label={copy.generate} onclick={generate} />
+  </ButtonRow>
 
   {#if submission !== null}
     {@const s = submission}
     <div class={tw.summaryGrid}>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Time taken</div>
-        <div class={tw.metricV}>{s.elapsed}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Fields</div>
-        <div class={tw.metricV}>{s.grade.correctCount}/{s.grade.total}</div>
-      </div>
-      <div class={tw.metric}>
-        <div class={tw.metricL}>Answer</div>
-        <div class={tw.metricV}>{FIELDS.map((f) => expectedText(f.key)).join(" · ")}</div>
-      </div>
+      <Metric label="Time taken" value={s.elapsed} />
+      <Metric label="Fields" value={`${s.grade.correctCount}/${s.grade.total}`} />
+      <Metric label="Answer" value={FIELDS.map((f) => expectedText(f.key)).join(" · ")} />
     </div>
   {/if}
 </div>

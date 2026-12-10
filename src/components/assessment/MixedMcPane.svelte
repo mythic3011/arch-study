@@ -13,6 +13,9 @@
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import McChoiceList from "@lib/ui/McChoiceList.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import type { McGrade } from "@lib/ui/mc";
 
   const copy = mixedMcCopy;
@@ -45,7 +48,7 @@
 
 <AssessmentIntro title={copy.title} intro={copy.intro} />
 
-<div class={tw.grid2}>
+<Grid>
   <div class={tw.card}>
     <AssessmentPrompt topic={question.topic} prompt={question.prompt} />
     <McChoiceList
@@ -55,15 +58,14 @@
       {isCorrect}
       onSelect={select}
     />
-    <div class={tw.btnRow}>
+    <ButtonRow>
       <PrimaryButton label={copy.generate} onclick={generate} />
-      <button
-        type="button"
-        class={tw.btn}
+      <Button
+        label={copy.check}
         onclick={check}
         disabled={!selected || grade !== "idle"}
-      >{copy.check}</button>
-    </div>
+      />
+    </ButtonRow>
     {#if grade !== "idle"}
       <AssessmentGradeBanner class="mt-3" {grade} expected={question.accepted[0]} />
     {:else if !selected}
@@ -72,4 +74,4 @@
   </div>
 
   <VisualizationPane {grade} steps={question.steps} />
-</div>
+</Grid>

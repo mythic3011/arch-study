@@ -1,5 +1,6 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
+  import ProcessTable from "@lib/ui/ProcessTable.svelte";
   import {
     createSchedulingQuiz,
     gradeSchedulingDrawing,
@@ -10,6 +11,8 @@
   import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import type { McGrade } from "@lib/ui/mc";
 
@@ -82,42 +85,15 @@
 
 <div class={tw.card}>
   <AssessmentPrompt prompt={question.prompt} />
-  <div class="mb-1 text-xs text-ink-dim">{question.presetLabel}</div>
-  <div class="{tw.scrollX} mb-3">
-    <table class={tw.tableData}>
-      <thead>
-        <tr>
-          <th class={tw.tableHead}>Process</th>
-          <th class={tw.tableHead}>Arrival</th>
-          <th class={tw.tableHead}>Service</th>
-        </tr>
-      </thead>
-      <tbody>
-        {#each question.processes as process (process.id)}
-          <tr>
-            <td class={tw.tableCell}>{process.id}</td>
-            <td class={tw.tableCell}>{process.arrival}</td>
-            <td class={tw.tableCell}>{process.service}</td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-  </div>
+  <div class="mb-1 text-[13px] text-ink-muted">{question.presetLabel}</div>
+  <ProcessTable processes={question.processes} />
 
-  <div class="mb-2 text-xs text-ink-dim">{copy.palette}</div>
+  <div class="mb-2 text-[13px] text-ink-muted">{copy.palette}</div>
   <div class="mb-3 flex flex-wrap gap-2">
     {#each question.processes as process, index (process.id)}
-      <button
-        type="button"
-        class="{tw.btn} {brush === index ? tw.btnPrimary : ''}"
-        onclick={() => (brush = index)}>{process.id}</button
-      >
+      <Button variant={brush === index ? "primary" : "default"} label={process.id} onclick={() => (brush = index)} />
     {/each}
-    <button
-      type="button"
-      class={tw.btn}
-      onclick={() => (brush = -1)}>Erase</button
-    >
+    <Button label="Erase" onclick={() => (brush = -1)} />
   </div>
 
   <div class="mb-2 flex gap-1 overflow-x-auto pb-1">
@@ -127,7 +103,7 @@
         class={cellClass(index, cell)}
         onclick={() => paint(index)}
       >
-        <span class="text-[9px] text-ink-dim">{index}</span>
+        <span class="text-[11px] text-ink-muted">{index}</span>
         <span class="font-semibold">
           {cell === null ? "·" : question.processes[cell]?.id}
         </span>
@@ -135,15 +111,11 @@
     {/each}
   </div>
 
-  <div class={tw.btnRow}>
+  <ButtonRow>
     <PrimaryButton label={copy.generate} onclick={generate} />
-    <button type="button" class={tw.btn} onclick={check}>
-      {copy.check}
-    </button>
-    <button type="button" class={tw.btn} onclick={clear}>
-      {copy.clear}
-    </button>
-  </div>
+    <Button label={copy.check} onclick={check} />
+    <Button label={copy.clear} onclick={clear} />
+  </ButtonRow>
 
   {#if grade !== "idle"}
     <AssessmentGradeBanner

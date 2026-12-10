@@ -10,6 +10,9 @@
   import AssessmentGradeBanner from "@lib/ui/AssessmentGradeBanner.svelte";
   import AssessmentIntro from "@lib/ui/AssessmentIntro.svelte";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
+  import Button from "@lib/ui/Button.svelte";
+  import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import Grid from "@lib/ui/Grid.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import type { McGrade } from "@lib/ui/mc";
@@ -76,7 +79,7 @@
 
 <AssessmentIntro title={copy.title} intro={copy.intro} />
 
-<div class={tw.grid2}>
+<Grid>
   <div class={tw.card}>
     <AssessmentPrompt prompt={question.prompt} />
     <div class="mb-2 text-xs text-ink-dim">{copy.bank}</div>
@@ -105,7 +108,7 @@
             if (dragging) dropOn(index);
           }}
         >
-          <span class="text-[10px] uppercase text-ink-dim">
+          <span class="text-xs text-ink-dim">
             low→high #{index}{index === 0 ? " (TOS)" : ""}
           </span>
           <span class="font-mono text-sm font-semibold">
@@ -115,15 +118,11 @@
       {/each}
     </div>
 
-    <div class="{tw.btnRow} mt-3">
+    <ButtonRow>
       <PrimaryButton label={copy.generate} onclick={generate} />
-      <button type="button" class={tw.btn} onclick={check}>
-        {copy.check}
-      </button>
-      <button type="button" class={tw.btn} onclick={clear}>
-        {copy.clear}
-      </button>
-    </div>
+      <Button label={copy.check} onclick={check} />
+      <Button label={copy.clear} onclick={clear} />
+    </ButtonRow>
     {#if grade !== "idle"}
       <AssessmentGradeBanner
         class="mt-3"
@@ -138,4 +137,4 @@
     steps={question.steps}
     idleHint="Check to reveal PUSH order and SP changes."
   />
-</div>
+</Grid>
