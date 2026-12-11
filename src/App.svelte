@@ -4,10 +4,14 @@
     paneGroupCatalog,
     type PaneId,
   } from "@lib/registries/panes";
+  import { loadLastPane, saveLastPane } from "@lib/last-pane";
   import ContentPane from "@lib/ui/ContentPane.svelte";
   import StudyShell from "@lib/ui/StudyShell.svelte";
 
-  let activePane = $state<PaneId>("p-unit");
+  const storage = typeof localStorage === "undefined" ? undefined : localStorage;
+  let activePane = $state<PaneId>(
+    loadLastPane(storage, paneDefinitions.map((pane) => pane.id), "p-unit"),
+  );
 
   const activeDefinition = $derived(
     paneDefinitions.find((pane) => pane.id === activePane) ?? paneDefinitions[0],
@@ -20,6 +24,7 @@
 
   function selectPane(id: PaneId): void {
     activePane = id;
+    saveLastPane(storage, id);
   }
 </script>
 
