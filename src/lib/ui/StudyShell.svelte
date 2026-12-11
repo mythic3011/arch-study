@@ -107,7 +107,7 @@
       aria-hidden={!navOpen ? true : undefined}
     >
       <div class="flex shrink-0 items-center justify-between border-b border-line px-4 py-3">
-        <span class="text-xs font-semibold text-ink-dim">{studyShell.navigationLabel}</span>
+        <span class="text-[13px] font-semibold text-ink-muted">{studyShell.navigationLabel}</span>
         <button
           type="button"
           class="panel-lit inline-flex size-9 items-center justify-center rounded-md border text-ink hover:border-accent/50"
@@ -134,7 +134,7 @@
             >☰</button>
           {/if}
           <div class="min-w-0 flex-1">
-            <p class="mb-1 text-xs font-semibold text-ink-dim">{studyShell.groupLabel}</p>
+            <p class="mb-1 text-[13px] font-semibold text-ink-muted">{studyShell.groupLabel}</p>
             <h2 class="truncate text-lg font-semibold tracking-tight text-ink">{activeLabel}</h2>
           </div>
           {#if activeGroupLabel}

@@ -149,7 +149,7 @@
   {#if formattedAllocation}
     <Card title={formattedAllocation.availableTitle} class="mb-3">
       <div class="font-mono text-[13px] text-accent-ink">{formattedAllocation.available}</div>
-      <div class="mt-1 text-[11px] text-ink-dim">{formattedAllocation.needTitle}</div>
+      <div class="mt-1 text-[13px] text-ink-muted">{formattedAllocation.needTitle}</div>
       {#each formattedAllocation.needs as need, index (`${index}-${need}`)}<div class="font-mono text-xs text-ink-muted">{need}</div>{/each}
     </Card>
     <div class="mt-1 mb-2"><span class="{tw.tag} {formattedAllocation.safe ? tw.tagOk : tw.tagBad}">{formattedAllocation.state}</span></div>
@@ -162,7 +162,7 @@
         <div class="flex flex-wrap gap-1.5">
           {#each walkFrames as frame, index (`walk-${frame.processIndex}-${index}`)}
             <div class="rounded-md border px-2.5 py-1.5 font-mono text-xs {index === clock.playhead ? 'border-accent bg-accent-fill text-accent-ink' : 'border-line bg-raised text-ink-muted'}">P{frame.processIndex + 1}</div>
-            {#if index < walkFrames.length - 1}<div class="flex items-center text-[11px] text-ink-dim">→</div>{/if}
+            {#if index < walkFrames.length - 1}<div class="flex items-center text-[13px] text-ink-muted">→</div>{/if}
           {/each}
         </div>
         {#if currentFrame}

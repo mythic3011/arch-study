@@ -97,7 +97,7 @@
           <div class={tw.binaryGroup}>
             <div class="font-mono text-base font-bold tracking-[0.12em]">{group.bits}</div>
             {#if group.hexadecimal}<div class="mt-0.5 font-mono text-xs text-ok-ink">{bitReaderRegistry.templates.hexGroup(group.hexadecimal)}</div>{/if}
-            <div class="mt-0.5 text-[9px] text-ink-dim">{group.positionLabel}</div>
+            <div class="mt-0.5 text-[13px] text-ink-muted">{group.positionLabel}</div>
           </div>
         {/each}
       </div>

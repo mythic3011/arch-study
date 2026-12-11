@@ -103,7 +103,7 @@
     {/each}
   </div>
 
-  <div class="mt-4 mb-2 text-xs text-ink-dim">{copy.sequence}</div>
+  <div class="mt-4 mb-2 text-[13px] text-ink-muted">{copy.sequence}</div>
   <div class="flex flex-wrap gap-2">
     {#each question.processes as id, i (id)}
       <Button variant={sequence.includes(i) ? "primary" : "default"} disabled={submission !== null || declaredUnsafe} onclick={() => toggle(i)}>

@@ -1,8 +1,9 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
 
+  import { visibleError } from "@domain/x86-descriptors/error-visibility";
   import { X86DescriptorsFacade, type CalculationOutput, type DescriptorGeneration } from "@domain/x86-descriptors/services";
-  import { descriptorExamples, descriptorGenerations, descriptorPane } from "@lib/registries/x86Descriptors";
+  import { descriptorExamples, descriptorGenerations, descriptorPane, x86DescriptorMessages } from "@lib/registries/x86Descriptors";
   import BitFieldList from "@lib/ui/BitFieldList.svelte";
   import Button from "@lib/ui/Button.svelte";
   import ButtonRow from "@lib/ui/ButtonRow.svelte";
@@ -21,6 +22,7 @@
   let offset = $state("");
   let output = $state<CalculationOutput | null>(null);
   let error = $state("");
+  let dirty = $state(false);
 
   function decode(): void {
     const result = facade.decodeDescriptor({ segmentRegister, descriptor, offset, generation });
@@ -33,11 +35,16 @@
     output = result;
   }
 
+  function markDirty(): void {
+    dirty = true;
+  }
+
   function loadExample(): void {
     const example = descriptorExamples[generation];
     segmentRegister = example.segmentRegister;
     descriptor = example.descriptor;
     offset = example.offset;
+    dirty = true;
   }
 
   const captions = $derived<Readonly<Record<number, string>>>(
@@ -50,15 +57,15 @@
 <Card title={descriptorPane.inputTitle} class="mb-4">
   <SelectField id="descGen" label={descriptorPane.generationLabel} bind:value={generation} options={descriptorGenerations} />
   <div class={tw.row3}>
-    <TextField id="s286" label={descriptorPane.segmentLabel} placeholder={descriptorPane.segmentPlaceholder} bind:value={segmentRegister} />
-    <TextField id="d286" label={descriptorPane.descriptorLabel} placeholder={descriptorPane.descriptorPlaceholder} bind:value={descriptor} />
-    <TextField id="o286" label={descriptorPane.offsetLabel} placeholder={descriptorPane.offsetPlaceholder} bind:value={offset} />
+    <TextField id="s286" label={descriptorPane.segmentLabel} placeholder={descriptorPane.segmentPlaceholder} bind:value={segmentRegister} oninput={markDirty} />
+    <TextField id="d286" label={descriptorPane.descriptorLabel} placeholder={descriptorPane.descriptorPlaceholder} bind:value={descriptor} oninput={markDirty} />
+    <TextField id="o286" label={descriptorPane.offsetLabel} placeholder={descriptorPane.offsetPlaceholder} bind:value={offset} oninput={markDirty} />
   </div>
   <ButtonRow>
     <PrimaryButton label={descriptorPane.submitLabel} onclick={decode} />
     <Button label={descriptorPane.exampleLabel} onclick={loadExample} />
   </ButtonRow>
-  <ErrorText {error} />
+  <ErrorText error={visibleError(dirty, error, x86DescriptorMessages.descriptorRequired)} />
 </Card>
 
 <VisualizationPane

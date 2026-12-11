@@ -13,8 +13,8 @@
 </script>
 
 <div>
-  {#if title}<div class="mb-1 text-[11px] text-ink-dim">{title}</div>{/if}
-  <div class="mb-1 grid gap-1.5 text-[11px] text-ink-dim" style:grid-template-columns={template}>
+  {#if title}<div class="mb-1 text-[13px] text-ink-muted">{title}</div>{/if}
+  <div class="mb-1 grid gap-1.5 text-[13px] text-ink-muted" style:grid-template-columns={template}>
     <div>{firstHeader}</div>
     {#each { length: columns } as _, column ("col-" + column)}
       <div class="text-center">{columnPrefix}{column + 1}</div>

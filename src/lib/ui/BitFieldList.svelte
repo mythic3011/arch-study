@@ -14,7 +14,7 @@
 {#each fields as field, index (index)}
   <div class="mt-2">
     {#if captions[index]}
-      <div class="mb-1 text-[11px] text-ink-dim">{captions[index]}</div>
+      <div class="mb-1 text-[13px] text-ink-muted">{captions[index]}</div>
     {/if}
     <BitField {field} />
   </div>

@@ -2,6 +2,7 @@
   import type { CalcGrade, CalcQuestion } from "@domain/assessment/calc-question";
   import AssessmentPrompt from "@lib/ui/AssessmentPrompt.svelte";
   import DataTable from "@lib/ui/DataTable.svelte";
+  import FigureView from "@lib/ui/figures/FigureView.svelte";
   import { tw } from "@lib/ui/tw";
 
   interface Props {
@@ -24,7 +25,9 @@
     {#each block.lines as line (line)}<div class="font-mono text-xs text-ink">{line}</div>{/each}
   {:else if block.type === "code"}
     <pre class="mb-3 overflow-x-auto rounded border border-line bg-raised p-2 font-mono text-xs text-ink">{block.lines.join("\n")}</pre>
-  {:else}
+  {:else if block.type === "figure"}
+    <FigureView figure={block.figure} />
+  {:else if block.type === "table"}
     {@const tableRows = block.rows}
     <div class="mb-3">
       <DataTable headers={block.head}>

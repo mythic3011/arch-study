@@ -82,7 +82,7 @@
 <Grid>
   <div class={tw.card}>
     <AssessmentPrompt prompt={question.prompt} />
-    <div class="mb-2 text-xs text-ink-dim">{copy.bank}</div>
+    <div class="mb-2 text-[13px] text-ink-muted">{copy.bank}</div>
     <div class="mb-3 flex flex-wrap gap-2">
       {#each remaining as label (label)}
         <button
@@ -108,7 +108,7 @@
             if (dragging) dropOn(index);
           }}
         >
-          <span class="text-xs text-ink-dim">
+          <span class="text-[13px] text-ink-muted">
             low→high #{index}{index === 0 ? " (TOS)" : ""}
           </span>
           <span class="font-mono text-sm font-semibold">

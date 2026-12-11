@@ -26,6 +26,9 @@ function buildMemoryRows(base: number, rowCount: number, stride: number): readon
 export const MEMORY_BASE = 0x20000;
 export const MEMORY_ROW_STRIDE = 8;
 
+export const outsideShownMemoryMessage = (physicalHex: string): string =>
+  `Address ${physicalHex}H is outside shown memory — no value to read.`;
+
 export const immediateDemo = Object.freeze({
   value: 0xf231,
   hexLabel: "F231H",

@@ -10,13 +10,17 @@
     intVectorAddresses,
     ivtDecodeSteps,
     parseHexBytes,
-    resolvePriority,
     type IvtEntry,
   } from "@domain/interrupts/ivt";
+  import { ENCODER_FIXTURES, resolveEncoder } from "@domain/interrupts/encoder";
+  import { encoderTableFigure, ivtDumpFigure } from "@domain/figures/figure-spec";
   import { formatHex } from "@domain/shared/numbers";
   import { segmentBase } from "@domain/shared/real-mode";
   import type { StepContract } from "@lib/contracts/presentation";
-  import { encoderTest2a, encoderTut3, interruptCopy, ivtPresets } from "@lib/registries/interrupts";
+  import { interruptCopy, ivtPresets } from "@lib/registries/interrupts";
+  import EncoderTruthTable from "@lib/ui/figures/EncoderTruthTable.svelte";
+  import InterruptCircuitFigure from "@lib/ui/figures/InterruptCircuitFigure.svelte";
+  import IvtDumpFigure from "@lib/ui/figures/IvtDumpFigure.svelte";
   import PageHeader from "@lib/ui/PageHeader.svelte";
   import PageWorkspace from "@lib/ui/PageWorkspace.svelte";
   import StepStage from "@lib/ui/visualization/StepStage.svelte";
@@ -32,8 +36,11 @@
   let dumpText = $state(ivtPresets[0]!.bytes.map((b) => formatHex(b, 2)).join(" "));
   let vector = $state(0);
   let intHex = $state("20");
-  let encoderId = $state<"test2a" | "tut3">("test2a");
-  let requests = $state<boolean[]>([false, false, true]);
+  let encoderId = $state(ENCODER_FIXTURES[0]!.id);
+  // Requests per encoder fixture, so switching fixtures keeps each one's checkboxes.
+  let requestsById = $state<Record<string, boolean[]>>(
+    Object.fromEntries(ENCODER_FIXTURES.map((fixture) => [fixture.id, fixture.devices.map(() => false)])),
+  );
   let decodeSteps = $state<readonly StepContract[]>([]);
   let encoderSteps = $state<readonly StepContract[]>([]);
   let intSteps = $state<readonly StepContract[]>([]);
@@ -44,7 +51,19 @@
   let rawOpen = $state(false);
 
   const baseOptions = (["hex", "dec"] as const).map((id) => ({ id, label: copy.base[id] }));
-  const encoder = $derived(encoderId === "test2a" ? encoderTest2a : encoderTut3);
+  const encoder = $derived.by(() => {
+    const found = ENCODER_FIXTURES.find((fixture) => fixture.id === encoderId);
+    if (found === undefined) throw new Error(`Unknown encoder ${encoderId}`);
+    return found;
+  });
+  const requests = $derived.by(() => {
+    const found = requestsById[encoder.id];
+    if (found === undefined) throw new Error(`No requests for encoder ${encoder.id}`);
+    return found;
+  });
+  const resolution = $derived(resolveEncoder(encoder, requests));
+  const encoderTable = $derived(encoderTableFigure(encoder));
+  const encoderOptions = ENCODER_FIXTURES.map((fixture) => ({ label: `${fixture.cpu} (${fixture.figureCaption} / ${fixture.tableCaption})`, value: fixture.id }));
 
   const selected = $derived(entries.find((item) => item.vector === vector));
 
@@ -81,7 +100,7 @@
   }
 
   function runEncoder(): void {
-    const result = resolvePriority(encoder, requests);
+    const result = resolution;
     encoderSteps = result.steps;
     if (result.vector !== null) {
       vector = result.vector;
@@ -140,6 +159,9 @@
   {/snippet}
 
   {#snippet primary()}
+    {#if memory.length > 0}
+      <IvtDumpFigure figure={ivtDumpFigure(memory, `Memory from address 0000H (${ivtPresets.find((p) => p.id === presetId)?.label ?? "edited dump"})`)} />
+    {/if}
     <div class={tw.railTitle}>{copy.strip}</div>
     <div class="mb-6 flex flex-col gap-1.5 font-mono text-sm">
       {#each entries as entry (entry.vector)}
@@ -191,7 +213,7 @@
         {/each}
       {/snippet}
     </DataTable>
-    <p class="mt-2 text-xs text-ink-dim">{copy.tableHint}</p>
+    <p class="mt-2 text-[13px] text-ink-muted">{copy.tableHint}</p>
 
     {#if selected}
       <div class="mt-5">
@@ -219,23 +241,19 @@
 
 <Grid class="mt-8">
   <Card title={copy.encoderTitle}>
-    <SelectField
-      id="enc-preset"
-      label="Encoder"
-      bind:value={encoderId}
-      options={[
-        { label: "Test 2A", value: "test2a" },
-        { label: "Tut04 3-device", value: "tut3" },
-      ]}
-    />
+    <SelectField id="enc-preset" label="Encoder" bind:value={encoderId} options={encoderOptions} />
+    <InterruptCircuitFigure {encoder} />
+    <EncoderTruthTable figure={encoderTable} activeRow={resolution.rowIndex} />
+    <p class="mb-2 font-mono text-xs text-ink">Winner: {resolution.winnerText}</p>
     <div class="mb-2 flex flex-wrap gap-2">
-      {#each encoder.deviceLabels as label, index (label)}
+      {#each encoder.devices as label, index (label)}
         <label class="flex items-center gap-2 rounded-md border border-line px-2 py-1 text-xs">
           <input
             type="checkbox"
             checked={requests[index]}
             onchange={(event) => {
-              requests = requests.map((value, i) => (i === index ? event.currentTarget.checked : value));
+              const checked = event.currentTarget.checked;
+              requestsById = { ...requestsById, [encoder.id]: requests.map((value, i) => (i === index ? checked : value)) };
             }}
           />
           {label}

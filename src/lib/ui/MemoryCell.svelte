@@ -14,7 +14,7 @@
 
 {#if plain}
   <div class={tw.fakeBox}>
-    <div class="font-mono text-[11px] text-ink-dim">{address}</div>
+    <div class="font-mono text-[13px] text-ink-muted">{address}</div>
     <div class="mt-1 font-mono text-xl font-bold">{value}</div>
   </div>
 {:else}

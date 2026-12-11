@@ -52,6 +52,10 @@
     clock.configure(next.makespan);
   }
 
+  function onAlgorithmChange(): void {
+    if (schedule) run();
+  }
+
   onDestroy(() => clock.destroy());
 </script>
 
@@ -62,7 +66,7 @@
 <Card title={copy.setupTitle}>
   <div class="mb-3 grid grid-cols-1 gap-2 study:grid-cols-2">
     <SelectField id="uni-preset" label={copy.presetLabel} bind:value={presetId} options={uniprocessorPresets} onchange={loadPreset} />
-    <SelectField id="uni-alg" label={copy.algorithmLabel} bind:value={algorithm} options={uniprocessorAlgorithms} />
+    <SelectField id="uni-alg" label={copy.algorithmLabel} bind:value={algorithm} options={uniprocessorAlgorithms} onchange={onAlgorithmChange} />
     {#if algorithm === "rr"}
       <NumberField id="uni-q" label={copy.quantumLabel} mono min="1" bind:value={quantum} />
     {/if}

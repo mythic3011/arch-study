@@ -22,7 +22,7 @@
 </script>
 
 {#if length > 0}
-  {#if caption}<div class="mb-2 text-[11px] text-ink-dim">{caption}</div>{/if}
+  {#if caption}<div class="mb-2 text-[13px] text-ink-muted">{caption}</div>{/if}
   <div class={tw.scrollX}>
     <div class="inline-grid gap-px pb-1" style={`grid-template-columns: 2.4rem repeat(${length}, minmax(1.25rem, 1fr));`}>
       <div></div>

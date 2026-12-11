@@ -13,7 +13,7 @@
   import TextField from "@lib/ui/TextField.svelte";
   import KvRow from "@lib/ui/KvRow.svelte";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
-  import { digitsForBase, parseWith, radix } from "@lib/validation";
+  import { parseWith, radix } from "@lib/validation";
 
   const service = new MeasurementService();
 
@@ -29,13 +29,7 @@
       output = null;
       return;
     }
-    const parsedDigits = parseWith(digitsForBase(parsedBase.value), value);
-    if (!parsedDigits.ok) {
-      error = parsedDigits.error;
-      output = null;
-      return;
-    }
-    const result = service.convertNumber(parsedDigits.value, parsedBase.value);
+    const result = service.convertNumber(value, parsedBase.value);
     if ("error" in result) {
       error = result.error;
       output = null;
@@ -82,7 +76,7 @@
 >
   {#if bitField}
     <div class="mt-2">
-      <div class="mb-1 text-[11px] text-ink-dim">Bit visual — nibble groups</div>
+      <div class="mb-1 text-[13px] text-ink-muted">Bit visual — nibble groups</div>
       <BitField field={bitField} />
     </div>
   {/if}

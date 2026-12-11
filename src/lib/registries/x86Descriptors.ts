@@ -1,3 +1,6 @@
+import { formatHex } from "@domain/shared/numbers";
+import { PAPER_PAGING_DIRECTORY_BASE, PAPER_PAGING_DUMP, PAPER_PAGING_LINEAR, walkPagingDump } from "@domain/x86-descriptors/memory-dump";
+
 export const descriptorGenerations = Object.freeze([
   { id: "286", label: "80286" },
   { id: "386", label: "80386 and above" },
@@ -10,23 +13,35 @@ export const descriptorExamples = Object.freeze({
 
 export const descriptorExample = descriptorExamples["386"];
 
+const paperPagingWalk = walkPagingDump(PAPER_PAGING_DUMP, PAPER_PAGING_DIRECTORY_BASE, PAPER_PAGING_LINEAR);
+
+/** The Test 1 paging figure example; entries are read from PAPER_PAGING_DUMP, not copied. */
 export const pagingExample = Object.freeze({
-  linearAddress: "000CA004",
-  pageDirectoryBase: "2000",
-  pageDirectoryEntry: "00003003",
-  pageTableEntry: "00112003",
+  linearAddress: formatHex(PAPER_PAGING_LINEAR, 8),
+  pageDirectoryBase: formatHex(PAPER_PAGING_DIRECTORY_BASE, 4),
+  pageDirectoryEntry: formatHex(paperPagingWalk.directoryEntry, 8),
+  pageTableEntry: formatHex(paperPagingWalk.pageEntry, 8),
 });
 
-export const descriptorTypeDescriptions = Object.freeze([
-  "read-only",
-  "read-only accessed",
-  "read/write",
-  "read/write accessed",
-  "expand-down RO",
-  "expand-down RO acc",
-  "expand-down RW",
-  "expand-down RW acc",
-]);
+/** Words for the access-byte type field (bits 3–0) of a code/data descriptor (S = 1). */
+export const descriptorTypeDescriptions = Object.freeze({
+  system: "system segment (S = 0, type not decoded here)",
+  data: "data",
+  code: "code",
+  readOnly: "read-only",
+  readWrite: "read/write",
+  expandUp: "expand-up",
+  expandDown: "expand-down",
+  executeOnly: "execute-only",
+  executeRead: "execute/read",
+  conforming: "conforming",
+  nonConforming: "non-conforming",
+  accessed: "accessed",
+  notAccessed: "not accessed",
+  dataBits: "Bit 3 = 0 data · bit 2 = E (expand-down) · bit 1 = W (writable) · bit 0 = A (accessed)",
+  codeBits: "Bit 3 = 1 code · bit 2 = C (conforming) · bit 1 = R (readable) · bit 0 = A (accessed)",
+  systemBits: "S = 0: system descriptor, type field has a different meaning",
+});
 
 export const descriptorPane = Object.freeze({
   inputTitle: "Input",
@@ -69,4 +84,5 @@ export const x86DescriptorMessages = Object.freeze({
   segmentHex: "Segment register must be hex",
   descriptorLength: "Descriptor must be exactly 16 hex chars",
   pagingHex: "Values must be hex",
+  descriptorRequired: "Enter a segment register and a descriptor first",
 });

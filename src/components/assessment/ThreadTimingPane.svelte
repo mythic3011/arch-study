@@ -111,7 +111,7 @@
       missing={sub === undefined ? [] : sub.drawing.results.filter((r) => r.status === "missing").map((r) => r.segment)}
       wrong={sub?.drawing.extras ?? []}
     />
-    <div class="mt-3 mb-2 text-xs text-ink-dim">{processTimingCopy.queueHeading}</div>
+    <div class="mt-3 mb-2 text-[13px] text-ink-muted">{processTimingCopy.queueHeading}</div>
     <QueueRecordEditor options={rowIds} bind:rows={rows[i]} disabled={submissions !== null} />
     {#if sub !== undefined}
       <div class={tw.summaryGrid}>
@@ -128,7 +128,7 @@
           <div class="text-warn-ink">{sub.queue.extras.length} extra / invalid row(s) ignored.</div>
         {/if}
       </div>
-      <details class="mt-3 text-xs text-ink-dim">
+      <details class="mt-3 text-[13px] text-ink-muted">
         <summary>Official-style queue lines</summary>
         <pre class={tw.terminal}>{part.result.snapshots.map(formatQueueLine).join("\n")}</pre>
       </details>

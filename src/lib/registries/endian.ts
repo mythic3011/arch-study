@@ -90,15 +90,15 @@ function endianClassVisual() {
   const highH = hex(high, 2);
   const wordH = hex(word, 4);
   return {
-    coreCells: [
-      { address: "low address", value: lowH, role: "LOW byte" },
-      { address: "high address", value: highH, role: "HIGH byte" },
-    ],
-    registerBytes: [
-      { name: "AH", value: highH, role: "high byte" },
-      { name: "AL", value: lowH, role: "low byte" },
-    ],
-    result: { label: "AX", value: wordH },
+    coreLabels: {
+      lowRole: "LOW byte",
+      highRole: "HIGH byte",
+      highRegister: "AH",
+      highRegisterRole: "high byte",
+      lowRegister: "AL",
+      lowRegisterRole: "low byte",
+      resultLabel: "AX",
+    },
     traps: [
       { label: "Memory order", value: `${formatHex(low, 2)} ${formatHex(high, 2)}`, note: "low address → high address", bad: false },
       { label: "Register value", value: wordH, note: "human-readable high byte first", bad: false },

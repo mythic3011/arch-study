@@ -71,7 +71,7 @@ export function formatInitiationResult(result: InitiationDenialResult) {
   return {
     title: "Process initiation denial",
     admissions: result.admissions.map((admission) => ({
-      text: `P${admission.processIndex + 1}: claim (${admission.claim.join(",")}) ≤ R (${result.resources.join(",")}) ?`,
+      text: `P${admission.processIndex + 1}: started (${admission.startedClaim.join(",")}) + claim (${admission.claim.join(",")}) = total (${admission.candidateTotal.join(",")}) ${admission.admitted ? "≤" : "not ≤"} R (${result.resources.join(",")})`,
       admitted: admission.admitted,
       status: admission.admitted ? "ADMIT" : "DENY",
     })),
@@ -99,6 +99,9 @@ const pipelineRegistryValue = {
     capped: "Showing the first 8 operations",
   },
 } as const;
+
+/** Drops floating-point noise from a displayed operand (0.7000000000000001 -> 0.7). */
+const trim = (value: number): string => String(Number(value.toFixed(6)));
 
 export function formatPipelineSteps(result: PipelineResult): StepContract[] {
   const steps: StepContract[] = [
@@ -130,7 +133,7 @@ export function formatPipelineSteps(result: PipelineResult): StepContract[] {
     label: `Minimum n for speedup ≥ ${result.requiredSpeedup}`,
     value: `Solving: n×T / ((n-1)×clock + sumStages) ≥ ${result.requiredSpeedup}`,
     tone: "warn",
-    note: "Rearrange: n(T - ratio×clock) ≥ ratio×sumStages",
+    note: "Rearrange: n(T - ratio×clock) ≥ ratio×(sumStages - clock)",
   });
   if (result.minimumExact === null) {
     steps.push({
@@ -142,7 +145,7 @@ export function formatPipelineSteps(result: PipelineResult): StepContract[] {
   } else {
     steps.push({
       label: "Minimum n",
-      value: `n ≥ ${result.minimumExact.toFixed(4)} → minimum n = ${result.minimumOperations}`,
+      value: `n(${trim(result.sequentialTime)} - ${result.requiredSpeedup}×${trim(result.clockCycle)}) ≥ ${result.requiredSpeedup}×(${trim(result.stageTimeSum)} - ${trim(result.clockCycle)}) → n ≥ ${result.minimumExact.toFixed(4)} → minimum n = ${result.minimumOperations}`,
       tone: "ok",
       note: "Smallest integer satisfying the inequality",
     });
@@ -170,7 +173,13 @@ const realTimeRegistryValue = {
   },
 } as const;
 
-export function formatRealTimeSteps(result: RealTimeResult): StepContract[] {
+/** First RMS deadline miss (task index, deadline instant) from a simulation, or null when none occurs. */
+export interface RmsFirstMiss {
+  readonly task: number;
+  readonly deadline: number;
+}
+
+export function formatRealTimeSteps(result: RealTimeResult, rmsFirstMiss: RmsFirstMiss | null): StepContract[] {
   const steps: StepContract[] = result.tasks.map((task, index) => ({
     label: `T${index + 1} utilisation`,
     value: `E/P = ${task.execution}/${task.period} = ${result.utilisations[index].toFixed(4)}`,
@@ -190,6 +199,27 @@ export function formatRealTimeSteps(result: RealTimeResult): StepContract[] {
       note: result.underCapacity
         ? "Necessary capacity check passed"
         : "Impossible on one CPU: utilisation exceeds 100%",
+    },
+    {
+      label: `RMS bound n(2^(1/n) - 1), n = ${result.tasks.length}`,
+      value: `${result.totalUtilisation.toFixed(3)} ${result.rmsGuaranteed ? "≤" : ">"} ${result.rmsBound.toFixed(3)}`,
+      tone: result.rmsGuaranteed ? "ok" : "warn",
+      note: result.rmsGuaranteed
+        ? "RMS schedulability guaranteed by the Liu & Layland bound"
+        : "RMS not guaranteed by the bound (sufficient test only, not proof of unschedulable)",
+    },
+    ...(result.rmsGuaranteed
+      ? []
+      : [
+          rmsFirstMiss === null
+            ? { label: "RMS simulation", value: "No deadline miss over the simulated horizon", tone: "ok" as const }
+            : { label: "RMS simulation", value: `T${rmsFirstMiss.task + 1} misses its deadline at t = ${rmsFirstMiss.deadline}`, tone: "bad" as const },
+        ]),
+    {
+      label: "EDF check (U ≤ 1)",
+      value: `${result.totalUtilisation.toFixed(3)} ${result.edfSchedulable ? "≤ 1 ✓" : "> 1 ✗"}`,
+      tone: result.edfSchedulable ? "ok" : "bad",
+      note: result.edfSchedulable ? "EDF with D = P is schedulable" : "EDF cannot schedule this set on one CPU",
     },
     result.underCapacity
       ? {

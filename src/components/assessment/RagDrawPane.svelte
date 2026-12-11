@@ -67,7 +67,7 @@
     wrong={submission?.graph.extras ?? []}
   />
 
-  <div class="mt-4 mb-2 text-xs text-ink-dim">{copy.deadlocked}</div>
+  <div class="mt-4 mb-2 text-[13px] text-ink-muted">{copy.deadlocked}</div>
   <div class="flex flex-wrap gap-2">
     {#each question.processes as id (id)}
       <Button variant={picked.includes(id) ? "primary" : "default"} label={id} disabled={submission !== null} onclick={() => toggle(id)} />

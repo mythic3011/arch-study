@@ -87,7 +87,7 @@
     </DataTable>
   </div>
 
-  <div class="mb-2 text-xs text-ink-dim">{copy.drawHeading}</div>
+  <div class="mb-2 text-[13px] text-ink-muted">{copy.drawHeading}</div>
   <div class="mb-3 flex flex-wrap gap-2">
     {#each toolKeys as key (key)}
       <Button variant={tool === key ? "primary" : "default"} label={copy.tools[key]} onclick={() => (tool = key)} />
@@ -104,7 +104,7 @@
     wrong={submission?.drawing.extras ?? []}
   />
 
-  <div class="mt-4 mb-2 text-xs text-ink-dim">{copy.queueHeading}</div>
+  <div class="mt-4 mb-2 text-[13px] text-ink-muted">{copy.queueHeading}</div>
   <QueueRecordEditor options={rowIds} bind:rows disabled={submission !== null} />
 
   <ButtonRow>
@@ -134,7 +134,7 @@
         <div class="text-warn-ink">{s.queue.extras.length} extra / invalid row(s) ignored.</div>
       {/if}
     </div>
-    <details class="mt-3 text-xs text-ink-dim">
+    <details class="mt-3 text-[13px] text-ink-muted">
       <summary>Official-style queue lines</summary>
       <pre class={tw.terminal}>{expectedQueueLines(question).join("\n")}</pre>
     </details>

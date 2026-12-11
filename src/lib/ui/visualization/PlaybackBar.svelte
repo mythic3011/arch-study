@@ -16,6 +16,6 @@
       <Button variant="primary" label={studyShell.playback.play} onclick={() => clock.play()} />
     {/if}
     <Button label={studyShell.playback.replay} onclick={() => clock.replay()} />
-    <span class="font-mono text-[11px] text-ink-dim">{Math.min(clock.playhead + 1, clock.length)} / {clock.length}</span>
+    <span class="font-mono text-[13px] text-ink-muted">{Math.min(clock.playhead + 1, clock.length)} / {clock.length}</span>
   </div>
 {/if}

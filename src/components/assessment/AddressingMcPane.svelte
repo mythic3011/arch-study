@@ -16,7 +16,6 @@
   import Card from "@lib/ui/Card.svelte";
   import ErrorText from "@lib/ui/ErrorText.svelte";
   import Grid from "@lib/ui/Grid.svelte";
-  import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import McChoiceList from "@lib/ui/McChoiceList.svelte";
   import Metric from "@lib/ui/Metric.svelte";
   import PaneHint from "@lib/ui/PaneHint.svelte";
@@ -50,6 +49,13 @@
   const correctLabel = $derived(modeChoices.find((item) => item.id === question?.mode)?.label ?? "");
   const grade = $derived<"idle" | "ok" | "bad">(result === null ? "idle" : result.grade.tone);
 
+  const destinationChange = $derived.by(() => {
+    if (result === null || question === null) return null;
+    const part = result.registerParts.find((candidate) => candidate.name === question?.destination);
+    if (!part) throw new Error(`Destination ${question.destination} missing from register result`);
+    return part;
+  });
+
   function generate(): void {
     question = factory.create();
     selectedMode = "";
@@ -62,8 +68,8 @@
   }
 
   function run(): void {
-    if (!question) { generate(); return; }
-    for (const [label, value] of [["RAX", rax], ["BX", bx], ["DI", di], ["DS", ds]] as const) {
+    if (!question) throw new Error("Check requires a generated question");
+    for (const [label, value] of [[ui.fields.rax, rax], ["BX", bx], ["DI", di], ["DS", ds]] as const) {
       const parsed = parseWith(hexString, value);
       if (!parsed.ok) {
         error = `${label}: ${parsed.error}`;
@@ -119,7 +125,7 @@
     ariaLabel={ui.choiceLabel}
   />
   <ButtonRow>
-    <PrimaryButton label={ui.run} onclick={run} />
+    <button type="button" class="{tw.btn} {tw.btnPrimary} disabled:cursor-not-allowed disabled:opacity-50" disabled={question === null} onclick={run}>{ui.run}</button>
     <Button label={ui.generate} onclick={generate} />
   </ButtonRow>
 </Card>
@@ -129,7 +135,9 @@
   <Grid>
     <VisualizationPane title={ui.executionTitle} steps={result.steps} open={true} />
     <Card title={ui.registerTitle}>
-      <Callout variant="prompt">{ui.raxTransition(result.beforeRax, result.afterRax)}</Callout>
+      {#if destinationChange}
+        <Callout variant="prompt">{ui.destinationTransition(destinationChange.name, destinationChange.before, destinationChange.after)}</Callout>
+      {/if}
       <div class={tw.widthMap}>
         {#each result.registerParts as part (part.name)}
           <div class={tw.widthCell}>

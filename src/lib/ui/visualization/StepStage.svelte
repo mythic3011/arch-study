@@ -73,7 +73,7 @@
         class="min-w-32 flex-1 border-0 bg-transparent p-0 accent-accent"
         oninput={(event) => go(Number(event.currentTarget.value))}
       />
-      <span class="font-mono text-xs text-ink-dim">{index + 1} / {clock.length}</span>
+      <span class="font-mono text-[13px] text-ink-muted">{index + 1} / {clock.length}</span>
     </div>
 
     {#if showAll}

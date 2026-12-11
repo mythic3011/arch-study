@@ -1,12 +1,13 @@
 <script lang="ts">
   import { tw } from "@lib/ui/tw";
 
-  import { AddressingCommandService, X86MemoryRepository, type AddressingModeId, type AddressingStep } from "@domain/x86-memory/services";
+  import { runAddressing, type AddressingResult, type AddressingModeId, type AddressingStep } from "@domain/x86-memory/services";
   import { parseHex } from "@domain/shared/numbers";
   import { addressingModes, editableRegisters, immediateDemo, initialMemory, initialRegisters, memoryOffsetHeaders, memoryRows, MEMORY_ROW_STRIDE, registerNames } from "@lib/registries/x86Memory";
   import Button from "@lib/ui/Button.svelte";
   import Callout from "@lib/ui/Callout.svelte";
   import Card from "@lib/ui/Card.svelte";
+  import ErrorText from "@lib/ui/ErrorText.svelte";
   import Field from "@lib/ui/Field.svelte";
   import Grid from "@lib/ui/Grid.svelte";
   import ModeToggle from "@lib/ui/ModeToggle.svelte";
@@ -14,12 +15,11 @@
   import { formatHex } from "@domain/shared/numbers";
   import { hexString, parseWith } from "@lib/validation";
 
-  const repository = new X86MemoryRepository();
-  const service = new AddressingCommandService(repository);
-
+  /** User-entered input registers; every run starts from these, never from a previous result. */
+  let inputs = $state({ ...initialRegisters });
   let registers = $state({ ...initialRegisters });
   let mode = $state<AddressingModeId>("immediate");
-  let output = $state<ReturnType<AddressingCommandService["execute"]> | null>(null);
+  let output = $state<AddressingResult | null>(null);
   let animatedSteps = $state<readonly AddressingStep[]>([]);
   let resultVisible = $state(false);
   let lastMode = $state<AddressingModeId>("immediate");
@@ -32,13 +32,14 @@
       return;
     }
     registerError = "";
-    registers = { ...registers, [name]: parseHex(parsed.value) };
-    repository.setRegister(name, registers[name]);
+    inputs = { ...inputs, [name]: parseHex(parsed.value) };
+    registers = { ...registers, [name]: inputs[name] };
   }
 
   function run(): void {
-    output = service.execute(mode);
-    registers = { ...repository.getRegisters() };
+    const ran = runAddressing(mode, inputs);
+    output = ran.output;
+    registers = { ...ran.registers };
     animatedSteps = output.steps;
     resultVisible = true;
     lastMode = mode;
@@ -74,7 +75,7 @@
     <div class={tw.row3}>
       {#each editableRegisters as name (name)}
         <Field id="addr-{name}" label={name} error={registerError.startsWith(name + ":") ? registerError.slice(name.length + 2) : ""}>
-          <input id="addr-{name}" value={formatHex(registers[name])} oninput={(event) => updateRegister(name, event.currentTarget.value)} />
+          <input id="addr-{name}" value={formatHex(inputs[name])} oninput={(event) => updateRegister(name, event.currentTarget.value)} />
         </Field>
       {/each}
     </div>
@@ -85,6 +86,7 @@
   <ModeToggle options={addressingModes} value={mode} onselect={(id) => { mode = id as AddressingModeId; run(); }} />
   <Callout variant="code">{output?.instruction ?? immediateDemo.instruction}</Callout>
   <Button variant="primary" label="▶ Run animation" onclick={run} />
+  {#if output?.error}<ErrorText error={output.error} />{/if}
 </Card>
 
 <Grid>

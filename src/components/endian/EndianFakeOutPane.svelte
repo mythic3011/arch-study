@@ -4,7 +4,7 @@
   import StepCard from "@lib/ui/StepCard.svelte";
 
   import { RandomSource } from "@domain/shared/numbers";
-  import { EndianFakeOutService, type EndianAnswerResult, type EndianQuestion } from "@domain/endian/EndianFakeOutService";
+  import { EndianFakeOutService, endianCoreVisual, type EndianAnswerResult, type EndianQuestion } from "@domain/endian/EndianFakeOutService";
   import { endianContent as content, endianMessages, endianQuestionRanges, endianQuestionStrategies } from "@lib/registries/endian";
   import Button from "@lib/ui/Button.svelte";
   import ButtonRow from "@lib/ui/ButtonRow.svelte";
@@ -21,6 +21,7 @@
 
   function generate(): void { question = service.createQuestion(); selected = ""; result = null; }
   function check(): void { if (!question) { generate(); return; } result = service.answer(question, selected === "" ? null : Number(selected)); }
+  const core = $derived(question ? endianCoreVisual(question) : null);
   $effect(() => { generate(); });
 </script>
 
@@ -37,9 +38,11 @@
   </Card>
   <Card title={content.visualTitle}>
     <Callout variant="code">{content.visualHeading}</Callout>
-    <div class={tw.memoryLane}>{#each content.coreCells as cell, index (cell.address)}<MemoryCell address={cell.address} value={cell.value} role={cell.role} />{#if index === 0}<div class={tw.memArrow}>+</div>{/if}{/each}</div>
-    <div class={tw.flowArrow}>{content.flow}</div><div class="{tw.regSplit}">{#each content.registerBytes as byte (byte.name)}<RegisterLayer name={byte.name} width={byte.value} note={byte.role} minHeight={true} />{/each}</div>
-    <div class={tw.result}><div class={tw.resultL}>{content.result.label}</div><div class={tw.resultV}>{content.result.value}</div></div>
+    {#if core}
+    <div class={tw.memoryLane}><MemoryCell address={core.lowAddress} value={core.lowByte} role={content.coreLabels.lowRole} /><div class={tw.memArrow}>+</div><MemoryCell address={core.highAddress} value={core.highByte} role={content.coreLabels.highRole} /></div>
+    <div class={tw.flowArrow}>{content.flow}</div><div class="{tw.regSplit}"><RegisterLayer name={content.coreLabels.highRegister} width={core.highByte} note={content.coreLabels.highRegisterRole} minHeight={true} /><RegisterLayer name={content.coreLabels.lowRegister} width={core.lowByte} note={content.coreLabels.lowRegisterRole} minHeight={true} /></div>
+    <div class={tw.result}><div class={tw.resultL}>{content.coreLabels.resultLabel}</div><div class={tw.resultV}>{core.word}</div></div>
+    {:else}<PaneHint>{endianMessages.emptyQuestion}</PaneHint>{/if}
   </Card>
 </Grid>
 <Card title={content.whyTitle}><Grid cols={3}>{#each content.traps as trap (trap.label)}<StepCard label={trap.label} value={trap.value} note={trap.note} tone={trap.bad ? "bad" : "ink"} />{/each}</Grid></Card>

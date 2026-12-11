@@ -13,6 +13,7 @@
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
   import Button from "@lib/ui/Button.svelte";
   import ButtonRow from "@lib/ui/ButtonRow.svelte";
+  import FigureView from "@lib/ui/figures/FigureView.svelte";
   import Grid from "@lib/ui/Grid.svelte";
   import PrimaryButton from "@lib/ui/PrimaryButton.svelte";
   import TextField from "@lib/ui/TextField.svelte";
@@ -43,6 +44,9 @@
 <Grid>
   <div class={tw.card}>
     <AssessmentPrompt prompt={question.prompt} />
+    {#each question.figures as figure, i (i)}
+      <FigureView {figure} />
+    {/each}
     <TextField
       id="irq-answer"
       label={copy.answerLabel}

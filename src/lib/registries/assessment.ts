@@ -279,7 +279,7 @@ export const assessmentUi = {
     stepInstruction: "Look at the source operand of this instruction.",
     givenTitle: "Given state (before the instruction runs)", editGiven: "Edit values", doneEditing: "Done",
     showFamily: "Show register family reference", hideFamily: "Hide reference",
-    fields: { rax: "RAX", bx: "BX", di: "DI", ds: "DS" },
+    fields: { rax: "Accumulator (initial, hex)", bx: "BX", di: "DI", ds: "DS" },
     defaults: { ...demoCpuDefaults },
     familyTitle: "Register family — big → small",
     family: REGISTER_FAMILY.filter((member) => member.inFamilyDiagram).map((member) => {
@@ -288,7 +288,7 @@ export const assessmentUi = {
     }),
     familyHint: "Think Docker partial update: RAX = whole container state. AX/AH/AL update only a slice. EAX is special in x86-64: writing it zeroes the upper half of RAX.",
     mcTitle: "MC result", executionTitle: "Execution trace", registerTitle: "Register result",
-    raxTransition: (before: string, after: string) => `RAX: ${before} → ${after}`,
+    destinationTransition: (destination: string, before: string, after: string) => `${destination}: ${before} → ${after}`,
     partName: (name: string, width: number) => `${name} (${width}-bit)`,
     valueTransition: (before: string, after: string) => `${before} → ${after}`,
     gradeHint: "The addressing mode describes where the source operand comes from. Operand-width validity is checked separately.",
@@ -423,7 +423,7 @@ export const interruptCopy = {
   generate: "New question",
   submit: "Submit",
   assumptions:
-    "Vector index = A1A0 as a binary number (A0 is the LSB); each vector is 4 bytes, LSB first: IP (2 bytes) then CS (2 bytes). Physical address = CS x 10H + IP.",
+    "Requests are ANDed with the mask register (0 = masked); the first matching truth-table row wins. Vector = the encoder outputs as a binary number with A0 as the LSB (A1A0 or A2A1A0); vector address = vector x 4. Each vector is 4 bytes, LSB first: IP (2 bytes) then CS (2 bytes). Physical address = CS x 10H + IP.",
 } as const;
 
 export const test1CalcCopy = {

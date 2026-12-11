@@ -91,7 +91,7 @@
         <b class="font-mono text-base">{rule.register}</b>
         <span class="text-[11px] text-ink-muted">{rule.width}</span>
         <code class="font-mono text-ok-ink">{rule.bytes}</code>
-        <small class="text-[10px] text-ink-dim">{rule.range}</small>
+        <small class="text-[13px] text-ink-muted">{rule.range}</small>
       </div>
     {/each}
   </div>

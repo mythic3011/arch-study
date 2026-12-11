@@ -1,4 +1,4 @@
-import { parseHexBytes, type PriorityEncoder } from "@domain/interrupts/ivt";
+import { parseHexBytes } from "@domain/interrupts/ivt";
 
 export const interruptCopy = {
   title: "Interrupt IVT lab",
@@ -32,7 +32,7 @@ export const ivtPresets = [
     id: "test2a",
     label: "Test 2A dump",
     bytes: parseHexBytes("20 2F 2E 2D 2C 2B 2A 29 28 27 26 25 24 23 22 21"),
-    note: "LSB-first; D2 wins encoder → vector 0",
+    note: "Test 2A: D2 requesting → Figure 1 encoder gives vector 0",
   },
   {
     id: "tut04-3",
@@ -41,26 +41,3 @@ export const ivtPresets = [
     note: "Tutorial 4 Figure 3",
   },
 ] as const;
-
-export const encoderTest2a: PriorityEncoder = {
-  deviceLabels: ["D0", "D1", "D2"],
-  rows: [
-    { inputs: [null, null, 1], addressBits: [0, 0], valid: true },
-    { inputs: [null, 1, 0], addressBits: [1, 0], valid: true },
-    { inputs: [1, 0, 0], addressBits: [0, 1], valid: true },
-    { inputs: [0, 0, 0], addressBits: [0, 0], valid: false },
-  ],
-  vectorFromCode: { 0: 0, 1: 1, 2: 2 },
-};
-
-export const encoderTut3: PriorityEncoder = {
-  deviceLabels: ["D0", "D1", "D2"],
-  rows: [
-    { inputs: [null, null, 1], addressBits: [0, 0], valid: true },
-    { inputs: [1, 0, 0], addressBits: [1, 0], valid: true },
-    { inputs: [0, 1, 0], addressBits: [0, 1], valid: true },
-    { inputs: [1, 1, 0], addressBits: [1, 1], valid: true },
-    { inputs: [0, 0, 0], addressBits: [0, 0], valid: false },
-  ],
-  vectorFromCode: { 0: 0, 1: 1, 2: 2, 3: 3 },
-};

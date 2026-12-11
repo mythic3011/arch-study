@@ -11,7 +11,7 @@
 </script>
 
 <div class="mt-3">
-  <div class="mb-2 grid grid-cols-4 gap-1.5 text-[11px] text-ink-dim">
+  <div class="mb-2 grid grid-cols-4 gap-1.5 text-[13px] text-ink-muted">
     {#each headings as heading (heading)}<div>{heading}</div>{/each}
   </div>
   {#each tasks as _, index ("task-" + index)}

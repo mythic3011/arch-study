@@ -9,6 +9,7 @@
     SchedulingCalculator,
     type PeriodicTask,
   } from "@domain/scheduling/schedulingService";
+  import { simulateRealTime } from "@domain/scheduling/realtime-simulator";
   import { buildEdfSchedule, realTimeTimeline } from "@domain/scheduling/timelines";
   import { formatRealTimeSteps, realTimeRegistry } from "@lib/registries/scheduling";
   import VisualizationPane from "@lib/ui/visualization/VisualizationPane.svelte";
@@ -70,8 +71,10 @@
     error = "";
     const result = calculator.execute(parsed.value);
     if (!result.ok) return;
-    steps = formatRealTimeSteps(result.value);
     schedule = buildEdfSchedule(parsed.value);
+    const rms = simulateRealTime(parsed.value, "rm", schedule.horizon);
+    const firstMiss = rms.misses[0];
+    steps = formatRealTimeSteps(result.value, firstMiss === undefined ? null : { task: firstMiss.task, deadline: firstMiss.deadline });
     clock.configure(schedule.horizon);
   }
 

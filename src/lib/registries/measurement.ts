@@ -57,3 +57,9 @@ export const measurementHints = Object.freeze({
   conversion:
     "1 byte = 8 bits · 1 KB = 1024 bytes · little-endian word: low byte first",
 });
+
+export const numberBaseMessages = Object.freeze({
+  valueRequired: "Value required",
+  invalidDigits: (base: number): string => `Invalid for base ${base}`,
+  invalidHexSuffix: "Hex needs at least one digit before the H suffix",
+});

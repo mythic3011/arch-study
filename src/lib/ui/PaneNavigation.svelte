@@ -141,7 +141,7 @@
             </button>
           </li>
         {:else}
-          <li class="px-2.5 py-2 text-xs text-ink-dim" role="presentation">No matching topics</li>
+          <li class="px-2.5 py-2 text-[13px] text-ink-muted" role="presentation">No matching topics</li>
         {/each}
       </ul>
     {/if}
@@ -184,7 +184,7 @@
     </div>
     {#if hiddenGroups.length > 0}
       <div class="mt-3 border-t border-line-soft pt-3">
-        <p class="mb-1.5 px-2 text-xs font-semibold text-ink-dim">Hidden groups</p>
+        <p class="mb-1.5 px-2 text-[13px] font-semibold text-ink-muted">Hidden groups</p>
         <div class="flex flex-col gap-1">
           {#each hiddenGroups as group (group.id)}
             <button

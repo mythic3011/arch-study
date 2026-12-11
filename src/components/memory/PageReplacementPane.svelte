@@ -56,6 +56,10 @@
     result = next;
     steps = formatReplacementSteps(next);
   }
+
+  function onPolicyChange(): void {
+    if (result) run();
+  }
 </script>
 
 <Card title={copy.title} class="mb-4">
@@ -65,7 +69,7 @@
 <div class={tw.card}>
   <div class="mb-3 grid grid-cols-1 gap-2 study:grid-cols-2">
     <SelectField id="pr-preset" label={copy.presetLabel} bind:value={presetId} options={pageReplacementPresets} onchange={loadPreset} />
-    <SelectField id="pr-policy" label={copy.policyLabel} bind:value={policy} options={pageReplacementPolicies} />
+    <SelectField id="pr-policy" label={copy.policyLabel} bind:value={policy} options={pageReplacementPolicies} onchange={onPolicyChange} />
     <NumberField id="pr-frames" label={copy.framesLabel} mono min="1" bind:value={frames} />
     <TextField id="pr-refs" label={copy.refsLabel} mono bind:value={refsText} />
   </div>

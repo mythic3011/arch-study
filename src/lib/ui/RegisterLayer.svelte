@@ -14,5 +14,5 @@
 <div class="{tw.regLayer} {minHeight ? 'min-h-[72px]' : ''}">
   <span class="font-mono font-bold">{name}</span>
   <b class="font-mono text-[11px] text-ok-ink">{width}</b>
-  <small class="text-[10px] text-ink-dim">{note}</small>
+  <small class="text-[13px] text-ink-muted">{note}</small>
 </div>

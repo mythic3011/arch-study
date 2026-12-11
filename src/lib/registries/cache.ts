@@ -34,7 +34,7 @@ export const CACHE_TEXT = {
   miss: "MISS",
   noAction: "—",
   stepPrefix: "step",
-  tableHeaders: ["Access", "Block #", "Slot", "Cache tag", "Result", "Action"],
+  tableHeaders: ["Access", "Block #", "Set", "Tag", "Result", "Action"],
   metrics: {
     total: "Total accesses",
     hits: "Hits",
@@ -81,12 +81,12 @@ export function cacheFormatSteps(format: AddressFormat): readonly CacheFormatSte
   ];
 }
 
-export function cacheSlotHeader(cacheBlocks: number): string {
-  return `Slot (mod ${cacheBlocks})`;
+export function cacheSetHeader(cacheBlocks: number): string {
+  return `Set (block mod ${cacheBlocks})`;
 }
 
 export function cacheAction(access: CacheAccess): string {
-  return access.hit ? CACHE_TEXT.noAction : `Load block ${access.block} → slot ${access.slot}`;
+  return access.hit ? CACHE_TEXT.noAction : `Load block ${access.block} → set ${access.set}`;
 }
 
 export function formatCachePercent(value: number): string {

@@ -19,7 +19,7 @@
     CACHE_TEXT,
     cacheAction,
     cacheFormatSteps,
-    cacheSlotHeader,
+    cacheSetHeader,
     formatCacheNanoseconds,
     formatCachePercent,
   } from "@lib/registries/cache";
@@ -129,7 +129,7 @@
         headers={[
           CACHE_TEXT.tableHeaders[0],
           CACHE_TEXT.tableHeaders[1],
-          cacheSlotHeader(cacheBlockCount),
+          cacheSetHeader(cacheBlockCount),
           CACHE_TEXT.tableHeaders[3],
           CACHE_TEXT.tableHeaders[4],
           CACHE_TEXT.tableHeaders[5],
@@ -139,9 +139,9 @@
         {#snippet rows()}
           {#each accesses as access, index (`${index}-${access.access}`)}
             <tr class={tw.tableRow}>
-              <td class={tw.tableCell}>{access.access}</td><td class={tw.tableCell}>{access.block}</td><td class={tw.tableCell}>{access.slot}</td><td class={tw.tableCell}>{access.tag}</td>
+              <td class={tw.tableCell}>{access.access}</td><td class={tw.tableCell}>{access.block}</td><td class={tw.tableCell}>{access.set}</td><td class={tw.tableCell}>{access.tag}</td>
               <td class="{tw.tableCell} {access.hit ? 'bg-ok text-ok-ink' : 'bg-warn text-warn-ink'}">{access.hit ? CACHE_TEXT.hit : CACHE_TEXT.miss}</td>
-              <td class="{tw.tableCell} text-xs text-ink-dim">{cacheAction(access)}</td>
+              <td class="{tw.tableCell} text-[13px] text-ink-muted">{cacheAction(access)}</td>
             </tr>
           {/each}
         {/snippet}

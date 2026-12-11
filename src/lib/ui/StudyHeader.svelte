@@ -30,7 +30,7 @@
         {studyShell.subtitle}
       </span>
     </div>
-    <div class="mt-0.5 flex min-w-0 items-center gap-2 text-[12px] text-ink-dim">
+    <div class="mt-0.5 flex min-w-0 items-center gap-2 text-[13px] text-ink-muted">
       <span class="truncate font-medium text-ink study:hidden">{activeLabel}</span>
       {#if activeGroupLabel}
         <span class="shrink-0 rounded-full border border-tertiary/40 bg-tertiary-soft px-2 py-0.5 text-xs text-tertiary study:hidden">
@@ -41,7 +41,7 @@
   </div>
 
   <div class="panel-lit-cyan hidden min-w-0 max-w-sm items-center gap-2 rounded-xl border border-l-2 border-l-accent px-3 py-1.5 study:flex">
-    <span class="shrink-0 text-xs font-semibold text-ink-dim">
+    <span class="shrink-0 text-[13px] font-semibold text-ink-muted">
       {studyShell.currentTopicLabel}
     </span>
     <span class="truncate text-[13px] font-medium text-ink">{activeLabel}</span>

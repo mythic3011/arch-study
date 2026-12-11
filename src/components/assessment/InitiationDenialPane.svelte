@@ -71,7 +71,7 @@
       </Button>
     {/each}
   </div>
-  <div class="mt-1 text-xs text-ink-dim">{copy.admit}</div>
+  <div class="mt-1 text-[13px] text-ink-muted">{copy.admit}</div>
 
   <div class="mt-3 flex flex-wrap items-center gap-2 text-xs text-ink-muted">
     <span>Sum of all claims:</span>
