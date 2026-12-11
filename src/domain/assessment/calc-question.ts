@@ -2,10 +2,13 @@
  * Shared shape for the Test 1 "calculation" questions: a prompt, some context
  * blocks to show, and a list of typed answer fields. Pure; no display concerns.
  */
+import type { FigureSpec } from "@domain/figures/figure-spec";
+
 export type ContextBlock =
   | { readonly type: "text"; readonly lines: readonly string[] }
   | { readonly type: "code"; readonly lines: readonly string[] }
-  | { readonly type: "table"; readonly head: readonly string[]; readonly rows: readonly (readonly string[])[] };
+  | { readonly type: "table"; readonly head: readonly string[]; readonly rows: readonly (readonly string[])[] }
+  | { readonly type: "figure"; readonly figure: FigureSpec };
 
 export type FieldMatch =
   | { readonly kind: "hex"; readonly value: number }

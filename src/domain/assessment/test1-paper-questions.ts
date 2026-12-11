@@ -3,6 +3,7 @@
  * direct-mapped cache slot mapping, and the direct-mapped loop hit-rate / EAT
  * question. Fully generated from the injected RandomSource; pure.
  */
+import { descriptorLayoutFigure } from "@domain/figures/figure-spec";
 import type { RandomSource } from "@domain/shared/numbers";
 import { hexOf, type CalcField, type CalcQuestion } from "./calc-question";
 
@@ -39,8 +40,8 @@ export function createDescriptorQuestion(random: RandomSource): CalcQuestion {
   ];
   return {
     kind: "descriptor",
-    prompt: `An assembly instruction is found in an 80286, and its segment register holds ${hexOf(segmentRegister, 4)}H. (1) Find the selector in protected mode. The descriptor of that selector is ${descriptor} (hex; bytes 7..0 = 0000, access right, base B23-B16, base B15-B0, limit). (2) Is it possible that the offset register is ${hexOf(testOffset, 4)}H? (3) Decode the access right (access byte = P | DPL(2) | S | type(3) | A; S is 1; type bits are E, ED/C, W/R). (4) What is the linear address if the offset register is ${hexOf(linearOffset, 4)}H?`,
-    blocks: [],
+    prompt: `An assembly instruction is found in an 80286, and its segment register holds ${hexOf(segmentRegister, 4)}H. (1) Find the selector in protected mode. The descriptor of that selector is ${descriptor} (hex; bytes 7..0 = 0000, access right, base B23-B16, base B15-B0, limit; see Fig. 1). (2) Is it possible that the offset register is ${hexOf(testOffset, 4)}H? (3) Decode the access right (access byte = P | DPL(2) | S | type(3) | A; S is 1; type bits are E, ED/C, W/R). (4) What is the linear address if the offset register is ${hexOf(linearOffset, 4)}H?`,
+    blocks: [{ type: "figure", figure: descriptorLayoutFigure() }],
     fields,
   };
 }

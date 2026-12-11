@@ -85,14 +85,22 @@ function formatOperand(source: AddressingSource, values: OperandValues): string 
   return memoryOperand(source.form, values.displacement);
 }
 
+/** The quiz is 16-bit only: wider destinations (EAX/RAX) are never asked. */
+const WIDE_REGISTER = /^[RE][A-Z]{2}$/;
+
 /** Factory Method: creates a complete randomized Question from a registry definition. */
 export class AddressingQuestionFactory {
+  private readonly definitions: readonly AddressingQuestionDefinition[];
+
   constructor(
-    private readonly definitions: readonly AddressingQuestionDefinition[],
+    definitions: readonly AddressingQuestionDefinition[],
     private readonly random: RandomSource,
-  ) {}
+  ) {
+    this.definitions = definitions.filter((definition) => !WIDE_REGISTER.test(definition.destination));
+  }
 
   create(): AddressingQuestion {
+    if (this.definitions.length === 0) throw new Error("Addressing question registry must not be empty");
     const definition = this.definitions[this.random.int(0, this.definitions.length - 1)];
     if (!definition) throw new Error("Addressing question registry must not be empty");
 

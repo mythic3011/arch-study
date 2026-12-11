@@ -13,6 +13,8 @@ import { createInterruptVariantsQuestion } from "./interrupt-variants-question";
 import { createSegmentRangeQuestion } from "./segment-range-question";
 import { createPipelineAnalysisQuestion } from "./pipeline-analysis-questions";
 import { createRealTimeJudgementQuestion } from "./realtime-judgement-question";
+import { descriptorLayoutFigure, memoryDumpFigure } from "@domain/figures/figure-spec";
+import { pagingDumpFor, walkPagingDump } from "@domain/x86-descriptors/memory-dump";
 import { hexOf, type CalcField, type CalcQuestion } from "./calc-question";
 
 const pick = <T>(random: RandomSource, items: readonly T[]): T => {
@@ -76,8 +78,8 @@ export function createSegmentationQuestion(random: RandomSource): CalcQuestion {
   const descriptor = `0000${hexOf(0x92, 2)}${hexOf(baseHigh, 2)}${hexOf(baseLow, 4)}FFFF`;
   return {
     kind: "segmentation",
-    prompt: `In an 80286 system the segment and offset of a logical address are ${hexOf(segment, 4)}H and ${hexOf(offset, 4)}H. (The selector is the first 13 bits of the segment value.) The descriptor of that selector is ${descriptor}H (bytes 7..0: 0000, access rights, base B23-B16, base B15-B0, limit).`,
-    blocks: [],
+    prompt: `In an 80286 system the segment and offset of a logical address are ${hexOf(segment, 4)}H and ${hexOf(offset, 4)}H. (The selector is the first 13 bits of the segment value.) The descriptor of that selector is ${descriptor}H (bytes 7..0: 0000, access rights, base B23-B16, base B15-B0, limit; see Fig. 1).`,
+    blocks: [{ type: "figure", figure: descriptorLayoutFigure() }],
     fields: [
       { key: "selector", label: "Selector (hex)", match: { kind: "hex", value: index }, display: `${hexOf(index, 4)}H` },
       { key: "linear", label: "Linear address (hex)", match: { kind: "hex", value: base + offset }, display: `${hexOf(base + offset, 6)}H` },
@@ -96,29 +98,19 @@ export function createPagingQuestion(random: RandomSource): CalcQuestion {
   const offset = random.int(0, 0xfff);
   const frame = random.int(0x10, 0x7ffff) * 0x1000;
   const linear = dirIndex * 0x400000 + pageIndex * 0x1000 + offset;
-  const dirEntryAddress = dirBase + dirIndex * 4;
-  const pageEntryAddress = tableBase + pageIndex * 4;
-  const flags = 3;
+  const dump = pagingDumpFor({ directoryBase: dirBase, directoryIndex: dirIndex, pageTableBase: tableBase, pageIndex, frame, flags: 3 });
+  const walk = walkPagingDump(dump, dirBase, linear);
   return {
     kind: "paging",
-    prompt: `Using the memory contents shown, find the physical address of the linear address ${hexOf(linear, 8)}H. The page directory base address is ${hexOf(dirBase, 4)}H. Linear address = 10-bit directory | 10-bit page | 12-bit offset; each entry is 4 bytes, the low 12 bits of an entry are flags, and the rest is the base of the next level.`,
-    blocks: [
-      {
-        type: "table",
-        head: ["Memory address", "Memory content"],
-        rows: [
-          [`${hexOf(dirEntryAddress, 8)}`, `${hexOf(tableBase + flags, 8)}`],
-          [`${hexOf(pageEntryAddress, 8)}`, `${hexOf(frame + flags, 8)}`],
-        ],
-      },
-    ],
+    prompt: `Using the memory contents shown in the figure, find the physical address of the linear address ${hexOf(linear, 8)}H. The page directory base address is ${hexOf(dirBase, 4)}H. Linear address = 10-bit directory | 10-bit page | 12-bit offset; each entry is 4 bytes, the low 12 bits of an entry are flags, and the rest is the base of the next level.`,
+    blocks: [{ type: "figure", figure: memoryDumpFigure(dump) }],
     fields: [
-      { key: "dir", label: "Directory index (hex)", match: { kind: "hex", value: dirIndex }, display: `${hexOf(dirIndex)}H` },
-      { key: "page", label: "Page index (hex)", match: { kind: "hex", value: pageIndex }, display: `${hexOf(pageIndex)}H` },
-      { key: "offset", label: "Offset (hex)", match: { kind: "hex", value: offset }, display: `${hexOf(offset)}H` },
-      { key: "dirEntry", label: "Page directory entry address (hex)", match: { kind: "hex", value: dirEntryAddress }, display: `${hexOf(dirEntryAddress)}H` },
-      { key: "pageEntry", label: "Page table entry address (hex)", match: { kind: "hex", value: pageEntryAddress }, display: `${hexOf(pageEntryAddress)}H` },
-      { key: "physical", label: "Physical address (hex)", match: { kind: "hex", value: frame + offset }, display: `${hexOf(frame + offset)}H` },
+      { key: "dir", label: "Directory index (hex)", match: { kind: "hex", value: walk.directoryIndex }, display: `${hexOf(walk.directoryIndex)}H` },
+      { key: "page", label: "Page index (hex)", match: { kind: "hex", value: walk.pageIndex }, display: `${hexOf(walk.pageIndex)}H` },
+      { key: "offset", label: "Offset (hex)", match: { kind: "hex", value: walk.offset }, display: `${hexOf(walk.offset)}H` },
+      { key: "dirEntry", label: "Page directory entry address (hex)", match: { kind: "hex", value: walk.directoryEntryAddress }, display: `${hexOf(walk.directoryEntryAddress)}H` },
+      { key: "pageEntry", label: "Page table entry address (hex)", match: { kind: "hex", value: walk.pageEntryAddress }, display: `${hexOf(walk.pageEntryAddress)}H` },
+      { key: "physical", label: "Physical address (hex)", match: { kind: "hex", value: walk.physical }, display: `${hexOf(walk.physical)}H` },
     ],
   };
 }

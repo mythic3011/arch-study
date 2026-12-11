@@ -53,6 +53,10 @@ export interface AllocationSafetyResult {
 export interface ProcessAdmission {
   readonly processIndex: number;
   readonly claim: readonly number[];
+  /** Sum of claims of the processes already started before this one. */
+  readonly startedClaim: readonly number[];
+  /** startedClaim + claim: the total that must fit within R to start this process. */
+  readonly candidateTotal: readonly number[];
   readonly admitted: boolean;
 }
 
@@ -102,11 +106,15 @@ export class AllocationSafetyStrategy extends BankerStrategy<AllocationSafetyRes
 /** Strategy implementation for process-initiation denial. */
 export class InitiationDenialStrategy extends BankerStrategy<InitiationDenialResult> {
   calculate(input: BankerInput): InitiationDenialResult {
-    const admissions = input.claims.map((claim, processIndex) => ({
-      processIndex,
-      claim,
-      admitted: claim.every((value, resourceIndex) => value <= input.resources[resourceIndex]),
-    }));
+    // Start P_k only if R >= C_k + sum of the claims of the processes already started.
+    let started: readonly number[] = input.resources.map(() => 0);
+    const admissions: ProcessAdmission[] = input.claims.map((claim, processIndex) => {
+      const startedClaim = started;
+      const candidateTotal = startedClaim.map((value, resourceIndex) => value + (claim[resourceIndex] ?? 0));
+      const admitted = candidateTotal.every((value, resourceIndex) => value <= input.resources[resourceIndex]);
+      if (admitted) started = candidateTotal;
+      return { processIndex, claim, startedClaim, candidateTotal, admitted };
+    });
     const totalClaim = input.resources.map((_, resourceIndex) =>
       input.claims.reduce((sum, claim) => sum + (claim[resourceIndex] ?? 0), 0),
     );
@@ -150,6 +158,9 @@ export interface PipelineResult {
   readonly maximumSpeedup: number;
 }
 
+/** Absorbs floating-point error before rounding a bound up (e.g. 12.000000000000002 -> 12). */
+const CEILING_EPSILON = 1e-9;
+
 /** Strategy implementation for pipeline timing and speedup calculations. */
 export class PipelineStrategy implements SchedulingStrategy<PipelineInput, PipelineResult> {
   validate(input: PipelineInput): SchedulingError | null {
@@ -168,7 +179,14 @@ export class PipelineStrategy implements SchedulingStrategy<PipelineInput, Pipel
     const totalSequentialTime =
       input.operationCount === null ? null : input.operationCount * input.sequentialTime;
     const denominator = input.sequentialTime - input.requiredSpeedup * clockCycle;
-    const minimumExact = denominator <= 0 ? null : (input.requiredSpeedup * stageTimeSum) / denominator;
+    // n*T / (sumStages + (n-1)*clock) >= r  <=>  n(T - r*clock) >= r(sumStages - clock)
+    const numerator = input.requiredSpeedup * (stageTimeSum - clockCycle);
+    const minimumExact =
+      denominator > CEILING_EPSILON
+        ? numerator / denominator
+        : Math.abs(denominator) <= CEILING_EPSILON && numerator <= CEILING_EPSILON
+          ? 1 // single-stage limit: the speedup is constant and equals the ratio for every n
+          : null;
 
     return {
       stageTimes: input.stageTimes,
@@ -182,7 +200,7 @@ export class PipelineStrategy implements SchedulingStrategy<PipelineInput, Pipel
         pipelineTime === null || totalSequentialTime === null ? null : totalSequentialTime / pipelineTime,
       requiredSpeedup: input.requiredSpeedup,
       minimumExact,
-      minimumOperations: minimumExact === null ? null : Math.ceil(minimumExact),
+      minimumOperations: minimumExact === null ? null : Math.max(1, Math.ceil(minimumExact - CEILING_EPSILON)),
       maximumSpeedup: input.sequentialTime / clockCycle,
     };
   }
@@ -199,6 +217,18 @@ export interface RealTimeResult {
   readonly utilisations: readonly number[];
   readonly totalUtilisation: number;
   readonly underCapacity: boolean;
+  /** Liu & Layland RMS utilisation bound n(2^(1/n) - 1). */
+  readonly rmsBound: number;
+  /** True when U <= rmsBound: RMS schedulability is guaranteed. False means "not guaranteed", not "unschedulable". */
+  readonly rmsGuaranteed: boolean;
+  /** EDF with implicit deadlines (D = P) is schedulable iff U <= 1. */
+  readonly edfSchedulable: boolean;
+}
+
+/** Liu & Layland bound for n tasks under rate-monotonic scheduling. */
+export function rmsUtilisationBound(taskCount: number): number {
+  if (!Number.isInteger(taskCount) || taskCount < 1) throw new RangeError(`Task count must be a positive integer, got ${taskCount}`);
+  return taskCount * (2 ** (1 / taskCount) - 1);
 }
 
 /** Strategy implementation for the real-time CPU utilisation capacity test. */
@@ -210,6 +240,15 @@ export class RealTimeCapacityStrategy implements SchedulingStrategy<readonly Per
   calculate(tasks: readonly PeriodicTask[]): RealTimeResult {
     const utilisations = tasks.map((task) => task.execution / task.period);
     const totalUtilisation = utilisations.reduce((sum, utilisation) => sum + utilisation, 0);
-    return { tasks, utilisations, totalUtilisation, underCapacity: totalUtilisation <= 1 };
+    const rmsBound = rmsUtilisationBound(tasks.length);
+    return {
+      tasks,
+      utilisations,
+      totalUtilisation,
+      underCapacity: totalUtilisation <= 1,
+      rmsBound,
+      rmsGuaranteed: totalUtilisation <= rmsBound,
+      edfSchedulable: totalUtilisation <= 1,
+    };
   }
 }

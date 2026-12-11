@@ -1,4 +1,5 @@
 import {
+  numberBaseMessages,
   storageUnits,
   unitNames,
   type StorageUnit,
@@ -20,6 +21,32 @@ export interface NumberBaseResult {
   readonly steps: readonly StepContract[];
   readonly bits: string;
   readonly nibbles: readonly string[];
+}
+
+const DIGIT_ALPHABET = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+/**
+ * Parses an unsigned integer in the given base. Hex (base 16) also accepts a trailing
+ * h/H suffix (e.g. "1FH"). Invalid input returns an explicit error, never NaN/0.
+ */
+export function parseNumberInput(
+  rawValue: string,
+  base: number,
+): { readonly digits: string; readonly value: number } | { readonly error: string } {
+  let digits = rawValue.trim();
+  if (digits === "") return { error: numberBaseMessages.valueRequired };
+  if (base === 16 && /h$/i.test(digits)) {
+    digits = digits.slice(0, -1);
+    if (digits === "") return { error: numberBaseMessages.invalidHexSuffix };
+  }
+  const alphabet = DIGIT_ALPHABET.slice(0, base);
+  const upper = digits.toUpperCase();
+  for (const char of upper) {
+    if (!alphabet.includes(char)) return { error: numberBaseMessages.invalidDigits(base) };
+  }
+  const value = Number.parseInt(upper, base);
+  if (!Number.isSafeInteger(value)) return { error: numberBaseMessages.invalidDigits(base) };
+  return { digits: upper, value };
 }
 
 /**
@@ -68,9 +95,10 @@ export class MeasurementService {
   }
 
   convertNumber(rawValue: string, base: number): NumberBaseResult | { error: string } {
-    const trimmed = rawValue.trim();
-    const value = Number.parseInt(trimmed, base);
-    if (Number.isNaN(value) || value < 0) return { error: `Invalid for base ${base}` };
+    const parsed = parseNumberInput(rawValue, base);
+    if ("error" in parsed) return parsed;
+    const { value } = parsed;
+    const trimmed = parsed.digits;
 
     const hexWidth = Math.ceil(value.toString(16).length / 2) * 2;
     const hex = value.toString(16).toUpperCase().padStart(hexWidth, "0");

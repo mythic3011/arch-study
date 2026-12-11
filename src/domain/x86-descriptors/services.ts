@@ -29,6 +29,41 @@ export interface CalculationOutput {
 
 export type CalculationResult = CalculationOutput | { readonly error: string };
 
+export interface AccessTypeDescription {
+  readonly segmentClass: "system" | "code" | "data";
+  /** Type field, access-byte bits 3–0 (accessed bit included). */
+  readonly type: number;
+  readonly accessed: boolean;
+  /** e.g. "data, read/write, expand-up, not accessed". */
+  readonly summary: string;
+  /** Meaning of each type bit for this segment class. */
+  readonly bitGuide: string;
+}
+
+/**
+ * Decodes the type field of an access-rights byte.
+ * S (bit 4) = 1 means code/data. Bit 3 = 1 code, 0 data.
+ * Data: bit 2 = expand-down, bit 1 = writable. Code: bit 2 = conforming, bit 1 = readable.
+ * Bit 0 = accessed.
+ */
+export function describeAccessType(access: number): AccessTypeDescription {
+  const words = descriptorTypeDescriptions;
+  const type = access & 0x0f;
+  const accessed = (access & 1) === 1;
+  if (((access >> 4) & 1) === 0) {
+    return { segmentClass: "system", type, accessed, summary: words.system, bitGuide: words.systemBits };
+  }
+  const bit2 = (access >> 2) & 1;
+  const bit1 = (access >> 1) & 1;
+  const accessedWord = accessed ? words.accessed : words.notAccessed;
+  if ((access >> 3) & 1) {
+    const summary = [words.code, bit1 ? words.executeRead : words.executeOnly, bit2 ? words.conforming : words.nonConforming, accessedWord].join(", ");
+    return { segmentClass: "code", type, accessed, summary, bitGuide: words.codeBits };
+  }
+  const summary = [words.data, bit1 ? words.readWrite : words.readOnly, bit2 ? words.expandDown : words.expandUp, accessedWord].join(", ");
+  return { segmentClass: "data", type, accessed, summary, bitGuide: words.dataBits };
+}
+
 function descriptorHex(value: string): string {
   return value.replace(/\s/g, "");
 }
@@ -79,9 +114,7 @@ export class Descriptor80286Service {
     const present = (access >> 7) & 1;
     const privilege = (access >> 5) & 3;
     const segmentKind = (access >> 4) & 1;
-    const type = (access >> 1) & 7;
-    const accessed = access & 1;
-    const typeDescription = descriptorTypeDescriptions[type];
+    const accessType = describeAccessType(access);
     const baseLow = (bytes[3] << 8) | bytes[2];
     const baseMid = bytes[4];
 
@@ -131,11 +164,11 @@ export class Descriptor80286Service {
     }
 
     steps.push(
-      { label: "Access rights byte", value: `${formatHex(access, 2)}H = ${formatBinary(access, 8)}B`, note: `P=${present} DPL=${privilege} S=${segmentKind} Type=${formatBinary(type, 3)}(${typeDescription}) A=${accessed}` },
+      { label: "Access rights byte", value: `${formatHex(access, 2)}H = ${formatBinary(access, 8)}B`, note: `P=${present} DPL=${privilege} S=${segmentKind} Type=${formatBinary(accessType.type, 4)}B (${accessType.summary})` },
       { label: "P (bit 7)", value: `P = ${present} → ${present ? "Segment present" : "Not present"}`, tone: present ? "ok" : "bad" },
       { label: "DPL (bits 6–5)", value: `Level ${privilege}`, note: privilege === 0 ? "Kernel level" : "User/intermediate level" },
       { label: "S (bit 4)", value: `S = ${segmentKind} → ${segmentKind ? "Code or data segment" : "System segment"}` },
-      { label: "Type (bits 3–1)", value: `${formatBinary(type, 3)}B = ${typeDescription}`, note: "Data segment type field" },
+      { label: "Type (bits 3–0)", value: `${formatBinary(accessType.type, 4)}B = ${accessType.summary}`, note: accessType.bitGuide },
     );
 
     if (offsetValue && isHex(offsetValue)) {

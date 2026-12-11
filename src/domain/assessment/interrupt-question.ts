@@ -2,41 +2,29 @@
  * Game 7: interrupt vector lookup (modelled on Test 2A Q1). Fully generated
  * from the injected RandomSource. Pure; no display concerns.
  *
- * Priority encoder (Table 1): rows are matched on D2..D0 (D3 is "X" in every
- * row and is always 0 here). Vector index = A1A0 read as a binary number with
- * A0 as the LSB; each vector is 4 bytes, LSB first: IP (2 bytes) then CS
- * (2 bytes). Physical address = CS * 16 + IP.
+ * The encoder is one of the paper fixtures (8086 Figure 1/2 or 8088 Figure
+ * 4/5), resolved by `resolveEncoder`: requests AND the mask register, then the
+ * first matching truth-table row. Vector = the encoder outputs with A0 as bit
+ * 0; each vector is 4 bytes, LSB first: IP (2 bytes) then CS (2 bytes).
+ * Physical address = CS * 16 + IP.
  */
-import type { RandomSource } from "@domain/shared/numbers";
-
-export interface EncoderRow {
-  /** Required value of D2, D1, D0; null = don't care. */
-  readonly input: readonly [boolean | null, boolean | null, boolean | null];
-  readonly a0: 0 | 1;
-  readonly a1: 0 | 1;
-  readonly valid: boolean;
-}
-
-/** Table 1 of Test 2A; the first matching row wins. */
-export const ENCODER_TABLE: readonly EncoderRow[] = [
-  { input: [true, null, null], a0: 0, a1: 0, valid: true },
-  { input: [false, false, false], a0: 0, a1: 0, valid: false },
-  { input: [false, false, true], a0: 1, a1: 0, valid: true },
-  { input: [false, true, false], a0: 0, a1: 0, valid: true },
-  { input: [false, true, true], a0: 0, a1: 1, valid: true },
-];
+import { encoderTableFigure, interruptCircuitFigure, ivtDumpFigure, type FigureSpec } from "@domain/figures/figure-spec";
+import {
+  ENCODER_FIXTURES,
+  allRequestCombinations,
+  encoderVectors,
+  resolveEncoder,
+  type Bit,
+  type EncoderDefinition,
+} from "@domain/interrupts/encoder";
+import { formatHex, type RandomSource } from "@domain/shared/numbers";
 
 export const VECTOR_BYTES = 4;
 
-export interface InterruptLines {
-  readonly d2: boolean;
-  readonly d1: boolean;
-  readonly d0: boolean;
-}
-
 export interface InterruptExpected {
-  readonly a0: number;
-  readonly a1: number;
+  /** Encoder output bits by name (A0, A1, A2). */
+  readonly outputs: Readonly<Record<string, Bit>>;
+  readonly vector: number;
   readonly vectorAddress: number;
   readonly ip: number;
   readonly cs: number;
@@ -44,43 +32,84 @@ export interface InterruptExpected {
 }
 
 export interface InterruptQuestion {
-  /** The first 16 bytes of memory (address 0 upward). */
+  readonly encoder: EncoderDefinition;
+  /** Memory from address 0 upward: every vector the encoder can produce. */
   readonly memory: readonly number[];
-  readonly lines: InterruptLines;
+  /** Raw requests, same order as `encoder.devices` (before the mask). */
+  readonly requests: readonly boolean[];
   readonly expected: InterruptExpected;
   readonly prompt: string;
+  /** Circuit figure, truth table and memory dump, in display order. */
+  readonly figures: readonly FigureSpec[];
 }
 
-export function encode(lines: InterruptLines): EncoderRow {
-  const row = ENCODER_TABLE.find((r) => {
-    const [d2, d1, d0] = r.input;
-    return (d2 === null || d2 === lines.d2) && (d1 === null || d1 === lines.d1) && (d0 === null || d0 === lines.d0);
-  });
-  if (row === undefined) throw new Error("Encoder table has no row for the given lines");
-  return row;
+export interface InterruptFieldSpec {
+  readonly key: string;
+  readonly label: string;
 }
 
-export function createInterruptQuestion(random: RandomSource): InterruptQuestion {
-  const memory = Array.from({ length: 16 }, () => random.int(0x10, 0xef));
-  const mask = random.int(1, 7); // at least one line raised
-  const lines: InterruptLines = { d2: (mask & 4) !== 0, d1: (mask & 2) !== 0, d0: (mask & 1) !== 0 };
-  const row = encode(lines);
-  if (!row.valid) throw new Error("Generated lines did not raise an interrupt");
-  const vectorAddress = (row.a1 * 2 + row.a0) * VECTOR_BYTES;
-  const byte = (offset: number): number => {
-    const value = memory[vectorAddress + offset];
-    if (value === undefined) throw new Error(`Vector byte ${vectorAddress + offset} is outside the memory dump`);
-    return value;
-  };
+const HEX_FIELDS = ["vectorAddress", "ip", "cs", "physical"] as const;
+type HexField = (typeof HEX_FIELDS)[number];
+const HEX_LABELS: Readonly<Record<HexField, string>> = {
+  vectorAddress: "Vector address (hex)",
+  ip: "IP (hex)",
+  cs: "CS (hex)",
+  physical: "Physical address (hex)",
+};
+
+const outputKey = (name: string): string => name.toLowerCase();
+
+/** Answer fields: one per encoder output (table order), then the address chain. */
+export function interruptFields(encoder: EncoderDefinition): readonly InterruptFieldSpec[] {
+  return [
+    ...encoder.tableOutputs.map((name) => ({ key: outputKey(name), label: `${name} (0 or 1)` })),
+    ...HEX_FIELDS.map((key) => ({ key, label: HEX_LABELS[key] })),
+  ];
+}
+
+function memoryByte(memory: readonly number[], address: number): number {
+  const value = memory[address];
+  if (value === undefined) throw new Error(`Vector byte ${formatHex(address, 4)}H is outside the memory dump`);
+  return value;
+}
+
+/** Builds a question for one encoder: a random request set that raises V = 1. */
+export function createInterruptQuestionFor(random: RandomSource, encoder: EncoderDefinition): InterruptQuestion {
+  const candidates = allRequestCombinations(encoder).filter((requests) => resolveEncoder(encoder, requests).valid);
+  if (candidates.length === 0) throw new Error(`Encoder ${encoder.id} never raises an interrupt`);
+  const requests = candidates[random.int(0, candidates.length - 1)]!;
+  const result = resolveEncoder(encoder, requests);
+  if (result.vector === null || result.outputs === null) throw new Error("Generated requests did not raise an interrupt");
+
+  const maxVector = Math.max(...encoderVectors(encoder));
+  const memory = Array.from({ length: (maxVector + 1) * VECTOR_BYTES }, () => random.int(0x10, 0xef));
+  const vectorAddress = result.vector * VECTOR_BYTES;
+  const byte = (offset: number): number => memoryByte(memory, vectorAddress + offset);
   const ip = byte(0) | (byte(1) << 8);
   const cs = byte(2) | (byte(3) << 8);
-  const raised = [lines.d2 ? "D2" : null, lines.d1 ? "D1" : null, lines.d0 ? "D0" : null].filter((x) => x !== null).join(", ");
+  const raised = encoder.devices.filter((_, i) => requests[i]).join(", ");
   return {
+    encoder,
     memory,
-    lines,
-    expected: { a0: row.a0, a1: row.a1, vectorAddress, ip, cs, physical: cs * 16 + ip },
-    prompt: `The first 16 bytes of memory are shown (LSB first, hexadecimal). Using Table 1 and Fig. 1, find the starting address of the interrupt service routine. Interrupt lines raised: ${raised}. D3 is not raised.`,
+    requests,
+    expected: { outputs: result.outputs, vector: result.vector, vectorAddress, ip, cs, physical: cs * 16 + ip },
+    prompt:
+      `The ${encoder.cpu} interrupt circuit is shown in ${encoder.figureCaption} and the priority encoder truth table in ${encoder.tableCaption}. ` +
+      `Memory from address 0000H is shown (LSB first, hexadecimal). Interrupt requests raised: ${raised}; the other devices are not requesting. ` +
+      `Find the encoder outputs and the starting address of the interrupt service routine.`,
+    figures: [
+      interruptCircuitFigure(encoder),
+      encoderTableFigure(encoder),
+      ivtDumpFigure(memory, "Memory from address 0000H (hexadecimal)"),
+    ],
   };
+}
+
+/** Picks a paper encoder fixture at random, then a request set. */
+export function createInterruptQuestion(random: RandomSource, fixtures: readonly EncoderDefinition[] = ENCODER_FIXTURES): InterruptQuestion {
+  const encoder = fixtures[random.int(0, fixtures.length - 1)];
+  if (encoder === undefined) throw new Error("No encoder fixtures to choose from");
+  return createInterruptQuestionFor(random, encoder);
 }
 
 /** Parses "1F100", "1F100H" or "0x1f100"; null when blank or not hexadecimal. */
@@ -90,34 +119,39 @@ export function parseHex(text: string): number | null {
   return Number.parseInt(cleaned, 16);
 }
 
-export interface InterruptAnswer {
-  readonly a0: string;
-  readonly a1: string;
-  readonly vectorAddress: string;
-  readonly ip: string;
-  readonly cs: string;
-  readonly physical: string;
-}
-
-export type InterruptField = keyof InterruptAnswer;
+/** Learner answers keyed by `interruptFields(...).key`. */
+export type InterruptAnswer = Readonly<Record<string, string>>;
 
 export interface InterruptGrade {
-  readonly fields: Readonly<Record<InterruptField, boolean>>;
+  readonly fields: Readonly<Record<string, boolean>>;
   readonly correctCount: number;
   readonly total: number;
 }
 
+function expectedOutput(question: InterruptQuestion, key: string): Bit {
+  const name = question.encoder.tableOutputs.find((n) => outputKey(n) === key);
+  const value = name === undefined ? undefined : question.expected.outputs[name];
+  if (value === undefined) throw new Error(`Unknown interrupt answer field ${key}`);
+  return value;
+}
+
+const isHexField = (key: string): key is HexField => (HEX_FIELDS as readonly string[]).includes(key);
+
+/** The correct answer for one field, as shown after submit. */
+export function expectedDisplay(question: InterruptQuestion, key: string): string {
+  if (isHexField(key)) return `${question.expected[key].toString(16).toUpperCase()}H`;
+  return String(expectedOutput(question, key));
+}
+
 export function gradeInterruptAnswer(question: InterruptQuestion, answer: InterruptAnswer): InterruptGrade {
-  const e = question.expected;
   const bit = (text: string): number | null => (/^[01]$/.test(text.trim()) ? Number(text.trim()) : null);
-  const fields: Record<InterruptField, boolean> = {
-    a0: bit(answer.a0) === e.a0,
-    a1: bit(answer.a1) === e.a1,
-    vectorAddress: parseHex(answer.vectorAddress) === e.vectorAddress,
-    ip: parseHex(answer.ip) === e.ip,
-    cs: parseHex(answer.cs) === e.cs,
-    physical: parseHex(answer.physical) === e.physical,
-  };
+  const fields = Object.fromEntries(
+    interruptFields(question.encoder).map(({ key }) => {
+      const given = answer[key] ?? "";
+      const ok = isHexField(key) ? parseHex(given) === question.expected[key] : bit(given) === expectedOutput(question, key);
+      return [key, ok];
+    }),
+  );
   const values = Object.values(fields);
   return { fields, correctCount: values.filter(Boolean).length, total: values.length };
 }

@@ -9,6 +9,7 @@ import {
   immediateDemo,
   initialMemory,
   initialRegisters,
+  outsideShownMemoryMessage,
   registerAddressingLabs,
 } from "@lib/registries/x86Memory";
 
@@ -23,6 +24,8 @@ export interface AddressingResult {
   readonly instruction: string;
   readonly steps: readonly AddressingStep[];
   readonly result: { readonly value: string; readonly note: string };
+  /** Set when the access cannot be performed (e.g. address outside shown memory); no value is read. */
+  readonly error?: string;
 }
 
 export class X86MemoryRepository {
@@ -40,8 +43,32 @@ export class X86MemoryRepository {
   getRegister(name: string): number { return this.registers[name] ?? 0; }
   setRegister(name: string, value: number): void { this.registers[name] = value; }
   getRegisters(): Readonly<Record<string, number>> { return { ...this.registers }; }
-  readByte(address: number): number { return this.memory[address] ?? 0xff; }
+  isShown(address: number): boolean { return this.memory[address] !== undefined; }
+  readByte(address: number): number {
+    const byte = this.memory[address];
+    if (byte === undefined) throw new RangeError(outsideShownMemoryMessage(formatHex(address, 5)));
+    return byte;
+  }
   readWord(address: number): number { return combineLittleEndianWord(this.readByte(address), this.readByte(address + 1)); }
+}
+
+/**
+ * Runs one addressing mode on a fresh repository built from the input registers,
+ * so no state (e.g. AL) leaks from a previous run.
+ */
+export function runAddressing(
+  mode: AddressingModeId,
+  inputs: Readonly<Record<string, number>> = initialRegisters,
+  memory: Readonly<Record<number, number>> = initialMemory,
+): { readonly output: AddressingResult; readonly registers: Readonly<Record<string, number>> } {
+  const repository = new X86MemoryRepository({ ...inputs }, memory);
+  const output = new AddressingCommandService(repository).execute(mode);
+  return { output, registers: repository.getRegisters() };
+}
+
+function outsideMemory(instruction: string, steps: readonly AddressingStep[], physical: number): AddressingResult {
+  const error = outsideShownMemoryMessage(formatHex(physical, 5));
+  return { instruction, steps, result: { value: "—", note: error }, error };
 }
 
 /**
@@ -80,6 +107,12 @@ export class AddressingCommandService {
       }
       case "direct": {
         const address = base + 8;
+        if (!r.isShown(address)) {
+          return outsideMemory("MOV AH, [8H]", [
+            { label: "Instruction", value: "MOV AH, [8H]", note: "Fixed offset from DS segment" },
+            { label: "Physical = DS×10H + disp", value: `${formatHex(address, 5)}H`, tone: "bad", note: outsideShownMemoryMessage(formatHex(address, 5)) },
+          ], address);
+        }
         const loaded = r.readByte(address);
         const ax = (loaded << 8) | asByte8(r.getRegister("AX"));
         r.setRegister("AX", ax);
@@ -113,6 +146,14 @@ export class AddressingCommandService {
       mode === "based-index" ? bx + di : sourceValue + (lab.displacement ?? 0),
     );
     const physical = base + ea;
+    if (!r.isShown(physical) || !r.isShown(physical + 1)) {
+      const bad = r.isShown(physical) ? physical + 1 : physical;
+      return outsideMemory(lab.instruction, [
+        { label: "Instruction", value: lab.instruction, note: lab.eaNote },
+        { label: "EA", value: formatHex(ea), tone: "accent", note: `Source value ${formatHex(sourceValue)}H` },
+        { label: "Physical = DS×10H + EA", value: `${formatHex(physical, 5)}H`, tone: "bad", note: outsideShownMemoryMessage(formatHex(bad, 5)) },
+      ], bad);
+    }
     const word = r.readWord(physical);
     r.setRegister("AX", word);
     const modeName = addressingModeLabel(mode);

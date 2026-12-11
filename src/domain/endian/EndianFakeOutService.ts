@@ -1,4 +1,4 @@
-import { RandomSource } from "@domain/shared/numbers";
+import { RandomSource, formatHex } from "@domain/shared/numbers";
 import { combineLittleEndianWord } from "@domain/shared/little-endian";
 
 export interface EndianQuestionContext {
@@ -24,11 +24,35 @@ export interface EndianQuestion {
   readonly visual: EndianQuestionVisual;
   readonly options: readonly EndianAnswerOption[];
   readonly explanation: string;
+  /** Concrete bytes/address this question was generated from; drives the core visual. */
+  readonly context: EndianQuestionContext;
+}
+
+export interface EndianCoreVisual {
+  readonly lowAddress: string;
+  readonly highAddress: string;
+  readonly lowByte: string;
+  readonly highByte: string;
+  readonly word: string;
+}
+
+const hexH = (value: number, width: number): string => `${formatHex(value, width)}H`;
+
+/** Pure: core visual data for the question's own value; memory low→high is lowByte, highByte. */
+export function endianCoreVisual(question: Pick<EndianQuestion, "context">): EndianCoreVisual {
+  const { address, lowByte, highByte, value } = question.context;
+  return {
+    lowAddress: hexH(address, 4),
+    highAddress: hexH(address + 1, 4),
+    lowByte: hexH(lowByte, 2),
+    highByte: hexH(highByte, 2),
+    word: hexH(value, 4),
+  };
 }
 
 export interface EndianQuestionStrategy {
   readonly kind: string;
-  create(context: EndianQuestionContext): Omit<EndianQuestion, "kind">;
+  create(context: EndianQuestionContext): Omit<EndianQuestion, "kind" | "context">;
 }
 
 export interface EndianQuestionRanges {
@@ -60,9 +84,10 @@ export class EndianFakeOutService {
     const lowByte = this.random.int(this.ranges.byteMin, this.ranges.byteMax);
     const highByte = this.random.int(this.ranges.byteMin, this.ranges.byteMax);
     const address = this.random.int(this.ranges.addressMin, this.ranges.addressMax);
-    const product = strategy.create({ lowByte, highByte, address, value: combineLittleEndianWord(lowByte, highByte) });
+    const context: EndianQuestionContext = { lowByte, highByte, address, value: combineLittleEndianWord(lowByte, highByte) };
+    const product = strategy.create(context);
 
-    return { ...product, kind: strategy.kind, options: this.shuffle(product.options) };
+    return { ...product, kind: strategy.kind, context, options: this.shuffle(product.options) };
   }
 
   answer(question: EndianQuestion, selectedIndex: number | null): EndianAnswerResult {

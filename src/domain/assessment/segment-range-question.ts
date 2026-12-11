@@ -9,6 +9,7 @@
  * 1 = LDT), bits 1..0 = RPL. Descriptor bytes 7..0: 0000, access, base
  * B23-B16, base B15-B0, limit. Segment range = base .. base + limit.
  */
+import { descriptorLayoutFigure } from "@domain/figures/figure-spec";
 import type { RandomSource } from "@domain/shared/numbers";
 import { hexOf, type CalcField, type CalcQuestion } from "./calc-question";
 
@@ -32,8 +33,8 @@ export function createSegmentRangeQuestion(random: RandomSource): CalcQuestion {
   ];
   return {
     kind: "segment-range",
-    prompt: `An 80286 instruction accesses memory through a segment register holding ${hexOf(segmentRegister, 4)}H. (1) Find the selector (the first 13 bits) and the descriptor table named by the TI bit (bit 2: 0 = GDT, 1 = LDT). (2) The descriptor of the selector is ${descriptor} (hex; bytes 7..0 = 0000, access right, base B23-B16, base B15-B0, limit). Give the start and end address of the segment (start = base, end = base + limit). (3) Give the linear address when the offset is ${hexOf(offset, 4)}H.`,
-    blocks: [],
+    prompt: `An 80286 instruction accesses memory through a segment register holding ${hexOf(segmentRegister, 4)}H. (1) Find the selector (the first 13 bits) and the descriptor table named by the TI bit (bit 2: 0 = GDT, 1 = LDT). (2) The descriptor of the selector is ${descriptor} (hex; bytes 7..0 = 0000, access right, base B23-B16, base B15-B0, limit; see Fig. 1). Give the start and end address of the segment (start = base, end = base + limit). (3) Give the linear address when the offset is ${hexOf(offset, 4)}H.`,
+    blocks: [{ type: "figure", figure: descriptorLayoutFigure() }],
     fields,
   };
 }

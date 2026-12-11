@@ -11,18 +11,6 @@ export interface IvtEntry {
   readonly physical: number;
 }
 
-export interface PriorityRow {
-  readonly inputs: readonly (0 | 1 | null)[];
-  readonly addressBits: readonly number[];
-  readonly valid: boolean;
-}
-
-export interface PriorityEncoder {
-  readonly deviceLabels: readonly string[];
-  readonly rows: readonly PriorityRow[];
-  readonly vectorFromCode: Readonly<Record<number, number>>;
-}
-
 export function parseHexBytes(text: string): number[] {
   return text
     .trim()
@@ -38,8 +26,13 @@ export function parseHexBytes(text: string): number[] {
 export function decodeIvtEntry(memory: readonly number[], vector: number, base = 0): IvtEntry {
   const slotAddress = base + vector * 4;
   const i = slotAddress - base;
-  const offset = combineLittleEndianWord(memory[i] ?? 0, memory[i + 1] ?? 0);
-  const segment = combineLittleEndianWord(memory[i + 2] ?? 0, memory[i + 3] ?? 0);
+  const byte = (k: number): number => {
+    const value = memory[i + k];
+    if (value === undefined) throw new Error(`Vector ${vector} needs byte ${formatHex(slotAddress + k, 5)}H, which is outside the dump`);
+    return value;
+  };
+  const offset = combineLittleEndianWord(byte(0), byte(1));
+  const segment = combineLittleEndianWord(byte(2), byte(3));
   return { vector, slotAddress, offset, segment, physical: physicalAddress20(segment, offset) };
 }
 
@@ -69,32 +62,4 @@ export function intVectorAddresses(vector: number) {
       { label: "Logical", value: `0000:${formatHex(physical, 4)}` },
     ] satisfies StepContract[],
   };
-}
-
-export function resolvePriority(encoder: PriorityEncoder, requests: readonly boolean[]) {
-  const bits = requests.map((on) => (on ? 1 : 0));
-  for (const row of encoder.rows) {
-    if (!row.valid) continue;
-    if (!row.inputs.every((expected, index) => expected === null || expected === bits[index])) continue;
-    let code = 0;
-    row.addressBits.forEach((bit, index) => { code |= (bit & 1) << index; });
-    let chosen = -1;
-    for (let index = 0; index < requests.length; index += 1) {
-      if (requests[index] && row.inputs[index] !== 0) { chosen = index; break; }
-    }
-    if (chosen < 0) chosen = requests.findIndex(Boolean);
-    const vector = encoder.vectorFromCode[code] ?? code;
-    return {
-      deviceIndex: chosen >= 0 ? chosen : null,
-      code,
-      vector,
-      steps: [
-        { label: "Requests", value: encoder.deviceLabels.map((l, i) => `${l}=${requests[i] ? 1 : 0}`).join(" "), tone: "accent" as const },
-        { label: "Encoder", value: `code=${code}, V=1` },
-        { label: "Winner", value: chosen >= 0 ? encoder.deviceLabels[chosen]! : "none", tone: "ok" as const },
-        { label: "Vector", value: `${vector} (${formatHex(vector, 2)}H)`, tone: "ok" as const },
-      ] satisfies StepContract[],
-    };
-  }
-  return { deviceIndex: null, code: null, vector: null, steps: [{ label: "No request", value: "V=0", tone: "warn" as const }] satisfies StepContract[] };
 }

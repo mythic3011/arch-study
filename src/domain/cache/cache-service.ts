@@ -22,7 +22,9 @@ export type AddressFormatResult =
 export interface CacheAccess {
   readonly access: number;
   readonly block: number;
-  readonly slot: number;
+  /** Set index = block mod sets (direct-mapped: one block per set). */
+  readonly set: number;
+  /** Tag = floor(block / sets). */
   readonly tag: number;
   readonly hit: boolean;
 }
@@ -73,12 +75,13 @@ export class DirectMappedCacheSimulation {
     let hits = 0;
 
     const accesses = blocks.map((block, index): CacheAccess => {
-      const slot = block % parameters.cacheBlocks;
-      const hit = cache[slot] === block;
+      const set = block % parameters.cacheBlocks;
+      const tag = Math.floor(block / parameters.cacheBlocks);
+      const hit = cache[set] === block;
       if (hit) hits += 1;
-      else cache[slot] = block;
+      else cache[set] = block;
 
-      return { access: index + 1, block, slot, tag: block, hit };
+      return { access: index + 1, block, set, tag, hit };
     });
 
     const total = blocks.length;
